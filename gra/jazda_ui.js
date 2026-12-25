@@ -7,6 +7,7 @@ const {sin, cos, abs, min, max, exp, PI, sign, hypot, floor} = Math, V = (x, y, 
 const plat = rys => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); if (g) rys(g); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 const okr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }; // bez roundRect: starsze iPhone'y go nie maja
 
+const MT = new T.MeshBasicMaterial({forceSinglePass: true, vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -5});
 export class JazdaUI {
   constructor(gra, o) {
     Object.assign(this, {gra, ...o, sw: gra.sw, t: 0, v0: 7, vZn: new Map(), swieci: new Map(), stop: 0, wolno: 0, ostWolno: -99, z: {}, lekcja: 0, lekcjaT: 0, lekcji: 0, lisc: 0, reka: null}); this.umie = gra.zap.nauka.umie ||= {}; const sc = gra.scena;
@@ -17,10 +18,11 @@ export class JazdaUI {
     this.cien = new T.Mesh(new T.PlaneGeometry(4, 2.3), new T.MeshBasicMaterial({map: cm, transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -8})); this.cien.geometry.rotateX(-PI / 2); this.kreska = new T.Mesh(new T.BoxGeometry(2.7, .07, .12), new T.MeshBasicMaterial({color: '#fffaf0', transparent: true, opacity: .9}));
     for (const m of [this.cien, this.kreska]) { m.visible = false; m.frustumCulled = false; m.renderOrder = 4; m.userData.styl = false; m.name = 'cien_ladowania'; sc.add(m); }
   }
+  static wzor() { return new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(9, 3)).setAttribute('color', new T.Float32BufferAttribute(12, 4)), MT); }
   
   namaluj(Z) {
     this.tor?.removeFromParent(); this.tor?.geometry.dispose(); this.tor = null; const H = Z?.kto === 'motor' && Z.trasa?.hopki?.filter(h => h.typ !== 'mulda') || []; if (!H.length) return; const Pp = [], C = [], I = [], pas = (a, b, w, k, n) => { const m = 6, p0 = Pp.length / 3; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const s = a + (b - a) * i / n, q = Z.sp.w((s + Z.sp.dl) % Z.sp.dl), e = (j / m - .5) * 2 * w, x = q.x - sin(q.kat) * e, y = q.y + cos(q.kat) * e; Pp.push(x - OX, this.sw.grunt(x, y) + .06, OY - y); C.push(1, .97, .9, k * (j && j < m ? 1 : .15) * (n > 2 && (i === 0 || i === n) ? .2 : 1)); if (i && j) { const u = p0 + i * (m + 1) + j; I.push(u, u - 1, u - m - 1, u - 1, u - m - 2, u - m - 1); } } };
-    for (const h of H) { const w = Z.trasa.szer / 2 - .25; pas(h.kraw - .22, h.kraw + .2, w, .95, 2); pas(h.kraw + h.stol, h.kraw + h.stol + h.zjazd * .8, w * .85, .3, 7); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(Pp, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 4)); g.setIndex(I); const m = this.tor = new T.Mesh(g, new T.MeshBasicMaterial({vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -5})); m.name = 'krawedzie_hopek'; m.renderOrder = 2; m.userData.styl = false; this.gra.scena.add(m);
+    for (const h of H) { const w = Z.trasa.szer / 2 - .25; pas(h.kraw - .22, h.kraw + .2, w, .95, 2); pas(h.kraw + h.stol, h.kraw + h.stol + h.zjazd * .8, w * .85, .3, 7); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(Pp, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 4)); g.setIndex(I); const m = this.tor = new T.Mesh(g, MT); m.name = 'krawedzie_hopek'; m.renderOrder = 2; m.userData.styl = false; this.gra.scena.add(m);
   }
   zacznij(Z = null) { this.namaluj(Z); this.z = {}; this.vZn.clear(); this.swieci.clear(); this.lekcja = this.lekcjaT = this.lekcji = 0; this.stop = this.wolno = 0; this.hud.dlon(null); this.hud.pierscien(null); this.hud.wLocie(0); }
   ma(k, ile = 1) { this.umie[k] = (this.umie[k] || 0) + ile; }

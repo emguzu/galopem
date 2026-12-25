@@ -9,16 +9,17 @@ export class Kamera {
   constructor(cam, S, sw, {ox = 0, oy = 0} = {}) { Object.assign(this, {cam, K: S.kamera, sw, ox, oy, widok: 'za', kat: 0, z: 0, zGr: 0, sciana: 1, fov: 52, kop: 0, film: null, przej: 1, zimny: true, p: [0, 0, 0], c: [0, 0, 0], p0: [0, 0, 0], c0: [0, 0, 0], f0: 52, lot: 0, zak: 0, W: 844, H: 390, pamiec: {}}); }
   ekran(W, H) { this.W = W; this.H = H; }
   nastepny() { this.widok = WIDOKI[(WIDOKI.indexOf(this.widok) + 1) % WIDOKI.length]; return this.widok; }
-  skocz(a) { this.kat = a.kat; this.z = this.zGr = a.z; this.zimny = true; this.lot = this.zak = 0; this.kop = 0; }
+  skocz(a) { this.kat = a.kat; this.z = this.zGr = a.z; this.zimny = true; this.lot = this.zak = 0; this.kop = 0; this.celOst = null; }
   
   opcje(w, kto) { const pion = this.H > this.W, k = w + kto + pion; if (!this.pamiec[k]) { const q = this.K[w]; this.pamiec[k] = {...q, ...(q[kto] || {}), ...(pion ? q.wPionie || {} : {})}; } return this.pamiec[k]; }
   
   kopnij(ile = 1) { this.kop = max(this.kop, ile); }
   aktualizuj(dt, a, o = {}) {
-    const pi = o.tryb === 'pieszo', w = pi ? 'pieszo' : this.widok, kto = o.kto || 'kon', K = this.opcje(w, kto), zim = this.zimny; this.zimny = false; this.ostA = a; if (this.film) return this.kadrFilmu(dt, a, zim); if (w === 'oczy') return this.zOczu(dt, a, o, K, zim);
+    const pi = o.tryb === 'pieszo', w = pi ? 'pieszo' : this.widok, kto = o.kto || 'kon', K = this.opcje(w, kto), zim = this.zimny; this.zimny = false; this.ostA = a; if (this.film || w === 'oczy') this.celOst = null; if (this.film) return this.kadrFilmu(dt, a, zim); if (w === 'oczy') return this.zOczu(dt, a, o, K, zim);
 
     this.zak += ((K.zakret || 0) * PI / 180 * (o.skret || 0) - this.zak) * (zim ? 1 : ZW(7, dt)); const cel = a.kat - this.zak;
-    this.kat += roznica(cel, this.kat) * (zim ? 1 : ZW(K.obrot * (pi ? kl(a.v / 3, 0, 1) * (o.rozglada ? 0 : 1) : .35 + .65 * kl(a.v / 4, 0, 1)), dt)); if (pi) this.kat -= o.obrot || 0;
+
+    const R = K.obrot * (pi ? kl(a.v / 3, 0, 1) * (o.rozglada ? 0 : 1) : .35 + .65 * kl(a.v / 4, 0, 1)), c0 = this.celOst ?? cel, dc = roznica(cel, c0), Rt = R * dt; if (zim || abs(dc) > .6) this.kat += roznica(cel, this.kat) * (zim ? 1 : ZW(R, dt)); else this.kat += roznica(c0, this.kat) * (1 - exp(-Rt)) + dc * (Rt > 1e-4 ? 1 - (1 - exp(-Rt)) / Rt : 0); this.celOst = cel; if (pi) this.kat -= o.obrot || 0;
 
     const gr = a.wPow ? min(a.z, max(this.sw.grunt(a.x, a.y, a.z + .3), this.zGr - 1.2)) : a.z; this.zGr += (gr - this.zGr) * (zim ? 1 : ZW(a.wPow ? 2.4 : K.pion || 4.5, dt)); this.lot += ((a.wPow ? 1 : 0) - this.lot) * ZW(a.wPow ? 5 : 3.2, dt);
     this.z = this.zGr + (a.wPow || this.lot > .05 ? max(0, a.z - this.zGr) * (K.wLocie ?? .35) : 0);

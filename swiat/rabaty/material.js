@@ -20,9 +20,12 @@ const F_NAGL = 'float gBiel=0.; uniform float uRim; varying vec3 vL,vK,vS; varyi
 
 const biel = f => zam(f, '#ifdef LISCIE\n  cc+=alb*uPolcien*.2;', 'cc=mix(cc,alb*dot(tc,vec3(.2126,.7152,.0722))*vec3(1.9,1.8,1.55)+alb*uSwiatlo*vec3(.1,.085,.055),.62*gBiel);\n  #ifdef LISCIE\n  cc+=alb*uPolcien*.2;');
 const przeswit = f => zam(zam(f, 'uLisMoc); }', '0.); }'), 'k+=alb*uSwiatlo*PRZESWIT', 'k+=min(vLis,1.)*alb*uSwiatlo*PRZESWIT');
-let mR, mD, mC; const uN = {value: null};
-export function materialRabat(S = STYL) {
-  return mR ||= latka(S.malowany({name: 'rabaty', map: atlas(), alphaTest: .42, side: T.DoubleSide, liscie: true, rim: .16, przeswit: .7, wind: {sila: .4, od: 0, do: 1}}), 'rabaty', s => {
+let mR, mG, mD, mC; const uN = {value: null};
+
+export const materialGruntu = (S = STYL) => mG ||= zrobRabat(S);
+export const materialRabat = (S = STYL) => mR ||= zrobRabat(S);
+function zrobRabat(S) {
+  return latka(S.malowany({name: 'rabaty', map: atlas(), alphaTest: .42, side: T.DoubleSide, liscie: true, rim: .16, przeswit: .7, wind: {sila: .4, od: 0, do: 1}}), 'rabaty', s => {
     s.vertexShader = zam(zam(zam(zam(zam(s.vertexShader, '#include <common>', '#include <common>\n' + NAGL), 'float wg=smoothstep(WIATR_OD,WIATR_DO,position.y);', 'float wg=cecha.x;'), 'pSw=modelMatrix*pSw; vLos=', POZ), '#include <begin_vertex>', '#include <begin_vertex>\n' + KOL), '#include <normal_vertex>', '#include <normal_vertex>\nif(cecha.z!=0.) vNormal=normalize(vec3(sign(cecha.zw)*.8,.75)+mat3(viewMatrix)*vec3(0.,.25,0.));');
     s.fragmentShader = zam(zam(zam(biel(przeswit(s.fragmentShader)), 'uniform float uRim;', F_NAGL), 'diffuseColor*=tx;', 'diffuseColor.a*=tx.a;'), '#include <color_fragment>', `
     { vec3 kl=vL*(.18+1.1*tx.r+.22*tx.b*(1.-tx.g)), kk=mix(vK,vS,tx.b)*(.1+.95*tx.r); diffuseColor.rgb=mix(kl,kk,tx.g); gBiel=tx.g*max(.42,max(smoothstep(.22,.55,min(vK.r,min(vK.g,vK.b*1.3))),.7*smoothstep(.25,.55,dot(vK,vec3(.3,.6,.1)))));

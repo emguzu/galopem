@@ -107,7 +107,7 @@ const G_UNI = Object.entries(U).filter(([k]) => !['uLampP', 'uLampK', 'uPedzel']
 const G_NIEBO = `
 vec3 nieboGrad(vec3 d){
   float h=max(d.y,0.); vec3 k=mix(uNDol,uNSrodek,smoothstep(0.,.22,h)); k=mix(k,uNGora,smoothstep(.16,.75,h));
-  float s=max(dot(d,uSlonce),0.); return k+uPoswiata*uPoswMoc*(pow(s,6.)*.22+pow(s,40.)*.3);
+  float s=max(dot(d,uSlonce),0.), s2=s*s, s4=s2*s2, s8=s4*s4, s32=s8*s8; s32*=s32; return k+uPoswiata*uPoswMoc*(s4*s2*.22+s32*s8*.3);
 }
 
 const vec3 LU=vec3(.2126,.7152,.0722);
@@ -129,7 +129,8 @@ vec3 winieta(vec3 k){
 vec3 zamglij(vec3 k, vec3 P){
   vec3 v=P-cameraPosition; float d=length(v); vec3 r=v/max(d,.001); float q=uMglaP.w, dy=clamp(v.y*q,-30.,30.), a=exp(clamp(-(cameraPosition.y-uMglaY)*q,-6.,3.)), c=abs(dy)<.01?1.:(1.-exp(-dy))/dy;
   float o=max(d-uMglaP.x,0.)*uMglaP.y+max(d-uMglaP.x*.35,0.)*uMglaP.z*a*min(c,8.);
-  vec3 km=mix(uMgla,nieboGrad(normalize(vec3(r.x,max(r.y,0.)*.6+.02,r.z))),smoothstep(60.,420.,d)*.85+.15); return mix(k,km,1.-exp(-o));
+  o=1.-exp(-o); if(o<.003) return k;
+  vec3 km=mix(uMgla,nieboGrad(normalize(vec3(r.x,max(r.y,0.)*.6+.02,r.z))),smoothstep(60.,420.,d)*.85+.15); return mix(k,km,o);
 }`;
 const G_WIATR = `
 vec3 podmuch(vec3 p, float w, vec3 faza){
@@ -219,12 +220,12 @@ vec4 pedzel(vec3 p, vec3 n){
 #ifdef TANIO
   vec3 q=abs(n); vec2 u=q.y>max(q.x,q.z)?p.xz:q.x>q.z?p.zy:p.xy; return texture2D(uPedzel,u*.125)-.5;
 #else
-  vec3 dk=vSw-cameraPosition; float d2=max(dot(dk,dk),.01), po=.5*log2(d2)+log2(66.*uEkran.y)-.5*log2(max(abs(dot(dk,n))/sqrt(d2),.15));
+  vec3 dk=vSw-cameraPosition; float d2=max(dot(dk,dk),.01), po=.5*log2(d2*4356.*uEkran.y*uEkran.y/max(abs(dot(dk,n))*inversesqrt(d2),.15));
   #ifdef PED_OBIEKT
   po+=log2(PED_OBIEKT);
   #endif
   #ifndef PED_OBIEKT
-  if(d2>530.){ vec3 q=abs(n); vec2 u=q.y>max(q.x,q.z)?p.xz:q.x>q.z?p.zy:p.xy; return textureLod(uPedzel,u*.125,.5*log2(d2)+log2(66.*uEkran.y))-.5; }
+  if(d2>530.){ vec3 q=abs(n); vec2 u=q.y>max(q.x,q.z)?p.xz:q.x>q.z?p.zy:p.xy; return textureLod(uPedzel,u*.125,.5*log2(d2*4356.*uEkran.y*uEkran.y))-.5; }
   #endif
   vec3 w=n*n; w*=w; w/=w.x+w.y+w.z; vec4 s=vec4(0.); if(w.x>.02) s+=(textureLod(uPedzel,p.zy*.125,po)-.5)*w.x; if(w.y>.02) s+=(textureLod(uPedzel,p.xz*.125,po)-.5)*w.y; if(w.z>.02) s+=(textureLod(uPedzel,p.xy*.125,po)-.5)*w.z; return s/sqrt(dot(w,w));
 #endif
@@ -309,7 +310,7 @@ void main(){
   float mapa=cienMapa(vec2(b.g,b.r+b.b*.5)*.3*uPoszarp);
   #endif
   #if defined(GRUNT_JASNY) && !defined(TANIO)
-  if(uPlamy>0.){ vec4 pl=textureLod(uPedzel,vPed.xz*.036,max(0.,log2(od*19.*uEkran.y*3.)))-.5; mapa=max(mapa,uPlamy*smoothstep(.13,.19,pl.a*.8+pl.b*.25+b.g*.06)*smoothstep(34.,20.,od)); }
+  if(uPlamy>0.&&mapa<.995&&od<34.){ vec4 pl=textureLod(uPedzel,vPed.xz*.036,max(0.,log2(od*19.*uEkran.y*3.)))-.5; mapa=max(mapa,uPlamy*smoothstep(.13,.19,pl.a*.8+pl.b*.25+b.g*.06)*smoothstep(34.,20.,od)); }
   #endif
   #ifdef PED_OBIEKT
   mapa=mix(1.,mapa,uBohater.y);
@@ -349,12 +350,12 @@ void main(){
   #ifndef STYL_B
   { float r=prog(1.-ndv+szer*.35,.68,.05)*uRim*(.25+.75*mapa)*smoothstep(-.5,.45,ndl+.25); k+=uObrys*r*(alb*.7+.12); }
   #endif
-  vec3 k0=k; if(uLampN>.5) for(int i=0;i<${LAMP};i++){ if(float(i)>=uLampN) break; vec3 d=uLampP[i].xyz-vSw; float l=length(d), a=max(0.,1.-l/uLampP[i].w); if(a<=0.) continue; a*=a; float s=a*(dot(N,d/max(l,.01))*.65+.35)+szer*a*.5; k+=mix(alb,vec3(dot(alb,LU))*1.15,.5)*uLampK[i]*(smoothstep(.012,.05,s)*.2+smoothstep(.11,.2,s)*.38+smoothstep(.36,.5,s)*.62);
+  vec3 k0=k; float lam=0.; if(uLampN>.5) for(int i=0;i<${LAMP};i++){ if(float(i)>=uLampN) break; vec3 d=uLampP[i].xyz-vSw; float l=dot(d,d); if(l>=uLampP[i].w*uLampP[i].w) continue; l=sqrt(l); float a=1.-l/uLampP[i].w; a*=a; lam=1.; float s=a*(dot(N,d/max(l,.01))*.65+.35)+szer*a*.5; k+=mix(alb,vec3(dot(alb,LU))*1.15,.5)*uLampK[i]*(smoothstep(.012,.05,s)*.2+smoothstep(.11,.2,s)*.38+smoothstep(.36,.5,s)*.62);
   #ifdef PED_OBIEKT
   k+=uLampK[i]*smoothstep(.0,.12,a)*smoothstep(.5,.72,1.-ndv+szer*.2)*smoothstep(-.25,.35,dot(N,d/max(l,.01)))*(alb*.8+.07)*.8;
   #endif
   }
-  if(uLampN>.5){ vec3 dl=max(k-k0,vec3(0.)); dl=mix(dl,alb*dot(dl,LU)/max(dot(alb,LU),.03),.38); float mx=max(max(dl.r,dl.g),dl.b); if(mx>.26) dl*=(.26+.4*(1.-exp((.26-mx)/.55)))/mx; k=k0+dl; }
+  if(lam>.5){ vec3 dl=max(k-k0,vec3(0.)); dl=mix(dl,alb*dot(dl,LU)/max(dot(alb,LU),.03),.38); float mx=max(max(dl.r,dl.g),dl.b); if(mx>.26) dl*=(.26+.4*(1.-exp((.26-mx)/.55)))/mx; k=k0+dl; }
   #ifdef SZKLO
   { vec3 r=reflect(-V,N), ng=nieboGrad(normalize(vec3(r.x,abs(r.y)+.05,r.z))); float f=.16+.6*pow(1.-ndv,3.); k=mix(k*.75,ng,f*(prog(b.b+b.g*.5+.12,0.,.05)*.6+.4));
     vec2 ok=floor((vPed.xz+vPed.y*vec2(.03,.21))*.42); float h=fract(sin(dot(ok,vec2(41.3,17.7)))*9371.3); k+=uOkna*(step(.35,h)*.8+.08)*(.75+b.g*.4); }

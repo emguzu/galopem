@@ -20,8 +20,8 @@ export function zeroSiatka(sk = 1) { const g = new T.TorusGeometry(.145, .033, 7
 export const naSiatke = f => zGeo(f);
 function zGeo(f) { const z = new Zbior('kowal', {ziarno: 9}); z.k = 'blisko'; z.K.blisko = {p: [], n: [], u: [], c: [], i: [], w: []}; z.w(OX, OY, 0, 0, () => f(z)); const b = z.K.blisko, g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(b.u, 2)); g.setAttribute('color', new T.Float32BufferAttribute(b.c, 3)); g.setIndex(b.i); const m = new T.Mesh(g, materialy().bryla); m.userData.styl = false; m.receiveShadow = true; m.castShadow = true; return m; }
 const kula = (z, x, y, h, a, b, c, o, n = 12) => z.tocz(x, y, h, Array.from({length: 7}, (_, i) => { const t = -PI / 2 + i / 6 * PI; return [max(0, cos(t)) * a, sin(t) * c]; }), n, {...o, sp: [1, b / a], j: .05});
-function figura() {
-  const KOSZ = '#93402f', FAR = '#6e4a32', POR = '#4b4a5c', BRO = '#6a3a22';
+export function figura() {
+  const KOSZ = '#8d7f5c', FAR = '#6e4a32', POR = '#55503e', BRO = '#8d867e';
   const cialo = zGeo(z => {
     for (const s of [-1, 1]) { z.rura([[0, s * .15, .82], [.03, s * .19, .46], [0, s * .2, .12]], [.15, .125, .105], 9, {c: POR}); kula(z, .07, s * .2, .08, .19, .11, .1, {c: '#3c2a24'}, 9); }
     z.tocz(0, 0, 0, [[.2, .72], [.33, .84], [.4, 1.05], [.41, 1.25], [.36, 1.44], [.2, 1.56], [.1, 1.62]], 16, {c: KOSZ, sp: [.88, 1.08], j: .04});
@@ -29,7 +29,7 @@ function figura() {
     for (let q = 0; q < R.length - 1; q++) for (let i = 0; i < 6; i++) { const sz = q > 2 ? .62 : 1.02, a = -sz + i * sz / 3, b = a + sz / 3; z.quad(pt(a, R[q]), pt(b, R[q]), pt(b, R[q + 1]), pt(a, R[q + 1]), {c: FAR, j: .05, dwa: q < 2}); }
     for (const s of [-1, 1]) z.rura([[.34, s * .2, 1.38], [.2, s * .24, 1.52], [-.12, s * .2, 1.52]], .025, 5, {c: '#4d3222'}); z.rura(Array.from({length: 13}, (_, i) => pt(i * TAU / 12, [.415, .98])), .03, 5, {c: '#3f2a20', bezk: 1}); z.box(.41, 0, .94, .03, .1, .09, {c: ZLOTE});
     z.tocz(0, 0, 1.52, [[.12, 0], [.11, .16]], 10, {c: SKO}); kula(z, .02, 0, 1.8, .175, .165, .2, {c: SKO}, 14); kula(z, .2, 0, 1.79, .05, .045, .042, {c: '#d98a68'}, 8); for (const s of [-1, 1]) { kula(z, 0, s * .17, 1.79, .035, .025, .05, {c: '#d98a68'}, 7); kula(z, .155, s * .062, 1.835, .032, .03, .036, {c: '#fffaf0'}, 8); kula(z, .184, s * .06, 1.832, .012, .015, .02, {c: '#2b2036'}, 6); z.rura([[.17, s * .015, 1.885], [.175, s * .07, 1.9], [.14, s * .12, 1.882]], .016, 5, {c: BRO}); z.rura([[.2, 0, 1.745], [.19, s * .07, 1.735], [.15, s * .14, 1.765]], [.032, .03, .008], 6, {c: BRO}); }
-    kula(z, .075, 0, 1.655, .135, .145, .125, {c: BRO}, 12); kula(z, .11, 0, 1.55, .075, .085, .11, {c: BRO}, 9); z.tocz(-.01, 0, 1.87, [[.185, 0], [.195, .045], [.17, .1], [.1, .14], [0, .15]], 14, {c: '#4b3a3a', sp: [1, .95]}); z.box(.17, 0, 1.885, .13, .24, .022, {c: '#3c2c2c', ry: 9});
+    kula(z, .075, 0, 1.655, .135, .145, .125, {c: BRO}, 12); kula(z, .11, 0, 1.55, .075, .085, .11, {c: BRO}, 9); z.tocz(-.025, 0, 1.885, [[.172, 0], [.178, .03], [.15, .085], [.085, .122], [0, .132]], 14, {c: '#99938a', sp: [1, .98]}); for (const s of [-1, 1]) kula(z, -.05, s * .15, 1.85, .07, .035, .08, {c: '#99938a'}, 7);
     z.rura([[0, .4, 1.42], [.09, .5, 1.17]], [.125, .115], 9, {c: KOSZ}); z.rura([[.09, .5, 1.17], [.34, .34, 1.02]], [.085, .07], 8, {c: SKO}); kula(z, .4, .3, 1.0, .075, .07, .07, {c: SKO}, 8); for (const d of [-.012, .012]) z.rura([[.3, .36 + d, 1.05], [.62, .16 + d, .93], [.84, .05 - d * 2, .9]], .014, 4, {c: ZEL});
   }), reka = zGeo(z => { z.rura([[0, 0, 0], [.13, -.09, -.25]], [.128, .115], 9, {c: KOSZ}); z.rura([[.13, -.09, -.25], [.42, .05, -.38]], [.088, .07], 8, {c: SKO}); kula(z, .47, .08, -.4, .08, .075, .075, {c: SKO}, 8); z.rura([[.4, .03, -.4], [.82, .32, -.41]], .019, 6, {c: '#a5763f'}); z.w(.8, .3, -.41, 34, () => { z.box(0, 0, -.1, .1, .1, .21, {c: '#6d6a78', spod: 1}); z.box(0, 0, -.115, .115, .115, .03, {c: '#a9a8b4', spod: 1}); }); });
   for (const m of [cialo, reka]) { const k = m.geometry.attributes.color.array; for (let i = 0; i < k.length; i++) k[i] = min(1.25, k[i] * 1.5); }
@@ -38,6 +38,9 @@ function figura() {
 let F = null, zeroM = null, tryb = 'kuje', faza = 0, chce = 0, H = () => 0, MOW = 0; const SL = [];
 export const naUderzenie = f => { SL.push(f); }; const nadaj = (gdzie, p) => { for (const f of SL) f({gdzie, x: p[0], y: p[1], z: p[2]}); };
 export function ustawKowala(t) { tryb = t; faza = 0; chce = 0; stan(); } export const kowalTryb = () => tryb; export const mlot = () => { chce++; };
+
+let PYT = null, srodek = false, licz = 0; export const naDworze = f => { PYT = f; }, wSrodku = () => srodek && tryb === 'kuje';
+function gdzieKowal(d) { if (!PYT || licz++ % 20) return; const tu = PYT(); if (tu) srodek = false; else if (!srodek && (d > 26 || licz < 60)) srodek = true; }
 export function ustawZero(b) { if (zeroM) zeroM.visible = !!b; }
 function stan() { if (!F) return; if (tryb === 'drabina') { const [x, y] = naPlan(CY.s + .3, YB - .8); F.g.position.set(x - OX, H(x, y) + 1.52, OY - y); F.g.rotation.set(0, (KAT + 90) * RAD, 0); } else { const [x, y] = KOWAL.p; F.g.position.set(x - OX, H(x, y), OY - y); F.g.rotation.set(0, KOWAL.kat, 0); } }
 const RAZ = .5, rzut = f => f < .55 ? 1.35 * sin(f / .55 * PI / 2) : f < .72 ? 1.35 * (1 - ((f - .55) / .17) ** 2) : -.03 * sin((f - .72) / .28 * PI);
@@ -70,10 +73,10 @@ export default function (h) {
   const cyf = zGeo(z => { for (const [k, x] of [['1', -.67], ['9', -.35], ['2', .37]]) for (const L of CYFRY[k]) z.rura(L.map(([a, q]) => [-.0, -(x + a * .62), q * CY.h - CY.h / 2]), .033, 6, {c: ZLOTE, t: 'gladkie', j: 0}); }); cyf.material = zlote(); cyf.castShadow = false; cyf.name = 'cyfry_19_2'; cyf.position.copy(zeroM.position); cyf.rotation.y = KOWAL.kat + PI;
   const k = new T.Vector3(); let ost = 9; W.push(F.g, zeroM, cyf);
   return {siatki: W, aktualizuj(dt, kam) {
-    kam.getWorldPosition(k); const d = hypot(k.x - F.g.position.x, k.z - F.g.position.z); F.g.visible = d < 60; cyf.visible = d < 48; if (d > 60 || !dt) return; let u = 0;
+    kam.getWorldPosition(k); const d = hypot(k.x - F.g.position.x, k.z - F.g.position.z); gdzieKowal(d); F.g.visible = d < 60 && !wSrodku(); cyf.visible = d < 48; if (d > 60 || !dt) return; let u = 0;
     if (tryb === 'kuje') { faza += dt; const c = faza % 3.1, i = Math.floor(c / RAZ); if (i < 4) { u = c / RAZ - i; } } else if (chce || faza > 0) { if (faza === 0) chce--; faza += dt / (RAZ * .62); u = faza; if (faza >= 1) { faza = 0; u = 0; } }
     if (tryb !== 'kuje' && u > 0 && u < .5 && ost === 9) { u = max(u, .3); }
     F.reka.rotation.z = rzut(u) + (tryb === 'drabina' ? .75 : 0); F.cialo.rotation.z = -.035 * (1 - min(1, rzut(u))) ; F.g.scale.y = 1 + sin(k.x * 0 + performance.now() / 700) * .004;
-    if (u >= .72 && ost < .72) { if (tryb === 'drabina') nadaj('mur', MUR.zero); else nadaj('kowadlo', [...KOWAL.kowadlo, F.g.position.y + .86]); } ost = u || 0;
+    if (u >= .72 && ost < .72) { if (tryb === 'drabina') nadaj('mur', MUR.zero); else if (wSrodku()) nadaj('srodek', [...naPlan(40.15, YC), 1]); else nadaj('kowadlo', [...KOWAL.kowadlo, F.g.position.y + .86]); } ost = u || 0;
   }};
 }

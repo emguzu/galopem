@@ -88,6 +88,8 @@ body .fab:not(.zajety) .gora,.wZawodach .fab .gora{top:calc(10px + var(--sg));le
 .fab:not(.zajety) .okrzyk,.fab:not(.zajety) .odznaka{max-width:none;padding:4px 12px 5px 5px;gap:6px;font-size:14.5px;line-height:1.16;min-height:50px}.fab:not(.zajety) .okrzyk.narr{padding:6px 12px}.fab:not(.zajety) .ok-portret,.fab:not(.zajety) .od-obraz{width:42px;height:42px}.fab:not(.zajety) .od-tekst b{font-size:15.5px;line-height:1.1}.fab:not(.zajety) .od-tekst small{font-size:13px;line-height:1.1}.fab:not(.zajety) .od-tekst span{display:none}
 .zOpowiescia .hud .miejsce{top:calc(74px + var(--sg));font-size:21px;-webkit-text-stroke-width:5px}.zOpowiescia .hud .podp{padding:7px 14px 9px;font-size:16px;width:min(270px,calc(100% - 420px))}}
 
+@media (orientation:landscape) and (max-height:520px){.hud .miejsce{top:calc(78px + var(--sg));font-size:21px;-webkit-text-stroke-width:5px}}
+
 @media (orientation:landscape) and (max-height:520px) and (max-width:760px){body .fab:not(.zajety) .gora{left:calc(140px + var(--sl));top:calc(68px + var(--sg));right:auto;width:250px}.zOpowiescia .hud .miejsce{top:calc(126px + var(--sg))}}
 .lad .jeszcze{pointer-events:auto;min-height:64px;padding:12px 34px 14px;font:700 24px var(--pis);color:#fff6e2;background:var(--ceg);border:4px solid var(--tusz);border-radius:14px;cursor:pointer}
 
@@ -100,3 +102,5 @@ body .fab:not(.zajety) .gora,.wZawodach .fab .gora{top:calc(10px + var(--sg));le
 .rozdzial b{font-size:min(64px,7.4vw)!important;line-height:1.05}.rozdzial span{color:#fff6e2!important;-webkit-text-stroke:4px #2b2036cc;paint-order:stroke fill;font-size:20px!important}
 body:has(.rozdzial.jest) .lad h1{opacity:0}
 @media (max-aspect-ratio:4/5){.rozdzial{background-image:url(../obrazy_startowe/pion.webp)!important;background-position:50% 100%!important}.rozdzial b{font-size:12vw!important}}
+
+.plynnosc{position:absolute;left:calc(6px + var(--sl));bottom:calc(4px + var(--sd));z-index:60;pointer-events:none;white-space:pre-line;font:600 12px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#fff;background:#2b2036b8;padding:3px 7px}

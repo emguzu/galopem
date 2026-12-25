@@ -8,7 +8,7 @@ import {M as MAPA, rzutNaLinie, wWielokacie, odlegloscWielokata} from '../mapa.j
 import {UV, losy, atlas} from './atlas.js';
 import {GAT, geometria, barwy} from './gatunki.js';
 import {Uklad, rozsadz, rozwin, hasz} from './uklad.js';
-import {materialRabat, materialDali, materialPieczenia, materialCienia} from './material.js';
+import {materialRabat, materialGruntu, materialDali, materialPieczenia, materialCienia} from './material.js';
 export {rozsadz};
 const {PI, sin, cos, sqrt, max, min, abs, hypot, floor, ceil, round} = Math, OX = 205, OY = 195, KOM = 6, ZASIEG = 1.3;
 export const DANE = await (await fetch(new URL('rabaty.json', import.meta.url))).json();
@@ -41,13 +41,13 @@ function siatkaStala(dane, UK, wys) {
   const g = new T.BufferGeometry(), f = (n, a, k) => g.setAttribute(n, new T.Float32BufferAttribute(a, k)); f('position', P, 3); f('normal', N, 3); f('uv', U, 2); f('ton', C, 3); f('kw', K, 3); f('sr', S, 3); f('cecha', X, 4); g.setIndex(I); return g;
 }
 
-function podziel(g, bok = 70) { const p = g.attributes.position, I = g.index.array, W = new Map(); for (let i = 0; i < I.length; i += 3) { const k = floor(p.getX(I[i]) / bok) + ',' + floor(p.getZ(I[i]) / bok); if (!W.has(k)) W.set(k, []); W.get(k).push(I[i], I[i + 1], I[i + 2]); }
+function podziel(g, bok = 100) { const p = g.attributes.position, I = g.index.array, W = new Map(); for (let i = 0; i < I.length; i += 3) { const k = floor(p.getX(I[i]) / bok) + ',' + floor(p.getZ(I[i]) / bok); if (!W.has(k)) W.set(k, []); W.get(k).push(I[i], I[i + 1], I[i + 2]); }
   return [...W.values()].map(L => { const m = new Map(), J = L.map(i => { if (!m.has(i)) m.set(i, m.size); return m.get(i); }), o = new T.BufferGeometry(); for (const [n, a] of Object.entries(g.attributes)) { const q = new Float32Array(m.size * a.itemSize); for (const [s, d] of m) for (let k = 0; k < a.itemSize; k++) q[d * a.itemSize + k] = a.array[s * a.itemSize + k]; o.setAttribute(n, new T.BufferAttribute(q, a.itemSize)); } o.setIndex(J); o.computeBoundingSphere(); return o; }); }
 
 
 export function createRabaty({mapa = MAPA, wysokosc = () => 0, sezon = 'lato', mat = STYL, jakosc = 1, budzet = jakosc < .8 ? 20000 : 40000, limit = jakosc < .8 ? 12 : 24, pomin = [], dane = DANE, renderer = null} = {}) {
   dane = rozwin(dane, mapa); atlas(); const gr = new T.Group(); gr.name = 'rabaty'; gr.userData.styl = false; const {E, ODRZ, UK} = rozsadz({mapa, dane, pomin}), WZ = Object.fromEntries(dane.rabaty.map(r => [r.id, r])), MR = materialRabat(mat);
-  for (const g of podziel(siatkaStala(dane, UK, wysokosc))) { const m = new T.Mesh(g, MR); m.receiveShadow = true; m.userData.styl = false; m.name = 'rabaty_grunt'; gr.add(m); }
+  for (const g of podziel(siatkaStala(dane, UK, wysokosc))) { const m = new T.Mesh(g, materialGruntu(mat)); m.receiveShadow = true; m.userData.styl = false; m.name = 'rabaty_grunt'; gr.add(m); }
   const M4 = new T.Matrix4(), Q = new T.Quaternion(), v = new T.Vector3(), sk = new T.Vector3(), O = new T.Vector3(0, 1, 0), fr = new T.Frustum(), kula = new T.Sphere(), KM = new Map(), TY = new Map(); let r = renderer, dal = null, nor = null, stare = null, k = 1, czas = 0, wymus = true;
 
   for (const e of E) {
@@ -83,30 +83,33 @@ export function createRabaty({mapa = MAPA, wysokosc = () => 0, sezon = 'lato', m
     dal && (r ? piecz() : 0); wymus = true; return gr;
   };
   const pos = new T.Vector3(), PM = new T.Matrix4(), IC = new T.Matrix4();
+
+  const pisz = (A, i, B, n) => { for (let k = 0; k < n; k++) A[i + k] = B[k]; }, kopiuj = (m, i, e) => { pisz(m.instanceMatrix.array, i * 16, e.M, 16); const a = m.geometry.attributes; pisz(a.aKl.array, i * 3, e.kl, 3); pisz(a.aKw.array, i * 3, e.kw, 3); };
+  let nd = 0; const karta = (t, e) => { const i = nd++, P = DA.aPoz.array, S = DA.aSk.array; P[i * 4] = e.X; P[i * 4 + 1] = e.Y; P[i * 4 + 2] = e.Z; P[i * 4 + 3] = sin(e.a) < 0 ? -1 : 1; pisz(DA.aRect.array, i * 4, t.rect, 4); pisz(DA.aWym.array, i * 4, t.wym, 4); S[i * 2] = e.s; S[i * 2 + 1] = e.sy; pisz(DA.aKl.array, i * 3, e.kl, 3); pisz(DA.aKw.array, i * 3, e.kw, 3); };
+  const T0 = [...TY.values()], G1 = [], blizej = (a, b) => a.d - b.d, wiekszy = (a, b) => b.l1.length * b.g1.userData.R - a.l1.length * a.g1.userData.R, szer = new T.PerspectiveCamera(); for (const t of T0) t.l1 = [];
+  const wyslij = (a, n) => { a.clearUpdateRanges?.(); a.addUpdateRange?.(0, n * a.itemSize); a.needsUpdate = true; };
   
   gr.update = (dt, cam) => {
-    czas += dt || 0; if (!cam) return; if (!dal && r) piecz(); cam.updateMatrixWorld(); IC.copy(cam.matrixWorld).invert(); PM.multiplyMatrices(cam.projectionMatrix, IC); cam.getWorldPosition(pos); const ew = cam.matrixWorld.elements;
-    if (!wymus && stare && hypot(stare[0] - pos.x, stare[1] - pos.y, stare[2] - pos.z) < .2 && stare[3] * ew[8] + stare[4] * ew[9] + stare[5] * ew[10] > .99985 && stare[6] === cam.projectionMatrix.elements[0]) return;
-    stare = [pos.x, pos.y, pos.z, ew[8], ew[9], ew[10], cam.projectionMatrix.elements[0]]; wymus = false; fr.setFromProjectionMatrix(PM); const T0 = [...TY.values()]; for (const t of T0) { t.i0 = t.i1 = 0; t.l1 = []; } let nd = 0, tr = 0, nc = 0; const K = k * jakosc * ZASIEG;
-    kom.forEach(c => { c.d = hypot(c.x - pos.x, c.z - pos.z); }); kom.sort((a, b) => a.d - b.d);
-    const kopiuj = (m, i, e) => { m.instanceMatrix.array.set(e.M, i * 16); m.geometry.attributes.aKl.array.set(e.kl, i * 3); m.geometry.attributes.aKw.array.set(e.kw, i * 3); };
-    const karta = (t, e) => { const i = nd++; DA.aPoz.array.set([e.X, e.Y, e.Z, sin(e.a) < 0 ? -1 : 1], i * 4); DA.aRect.array.set(t.rect, i * 4); DA.aWym.array.set(t.wym, i * 4); DA.aSk.array.set([e.s, e.sy], i * 2); DA.aKl.array.set(e.kl, i * 3); DA.aKw.array.set(e.kw, i * 3); tr += 2; };
+    czas += dt || 0; if (!cam) return; if (!dal && r) piecz(); cam.updateMatrixWorld(); IC.copy(cam.matrixWorld).invert(); cam.getWorldPosition(pos); const ew = cam.matrixWorld.elements;
+    if (!wymus && stare && hypot(stare[0] - pos.x, stare[1] - pos.y, stare[2] - pos.z) < .6 && stare[3] * ew[8] + stare[4] * ew[9] + stare[5] * ew[10] > .99905 && abs(stare[6] - cam.projectionMatrix.elements[0]) < .03) return;
+    const S7 = stare ||= new Float64Array(7); S7[0] = pos.x; S7[1] = pos.y; S7[2] = pos.z; S7[3] = ew[8]; S7[4] = ew[9]; S7[5] = ew[10]; S7[6] = cam.projectionMatrix.elements[0]; wymus = false; if (cam.isPerspectiveCamera) { szer.fov = min(150, cam.fov + 7); szer.aspect = cam.aspect * 1.04; szer.near = cam.near; szer.far = cam.far; szer.updateProjectionMatrix(); } else szer.projectionMatrix.copy(cam.projectionMatrix); fr.setFromProjectionMatrix(PM.multiplyMatrices(szer.projectionMatrix, IC)); for (const t of T0) { t.i0 = t.i1 = 0; t.l1.length = 0; } nd = 0; let tr = 0, nc = 0; const K = k * jakosc * ZASIEG;
+    for (const c of kom) c.d = sqrt((c.x - pos.x) ** 2 + (c.z - pos.z) ** 2); kom.sort(blizej);
     for (const c of kom) {
       if (c.d > 175) break; kula.center.set(c.x, c.y + .8, c.z); kula.radius = 5.6; const wid = fr.intersectsSphere(kula); if (!wid && c.d > 60) continue;
       for (const e of c.l) {
-        const t = TY.get(e.g); if (!t.widac) continue; const G = GAT[e.g], d = hypot(e.X - pos.x, e.Z - pos.z), h = t.g0.userData.y1 * e.sy;
+        const t = e.T ||= TY.get(e.g); if (!t.widac) continue; const G = GAT[e.g], d = sqrt((e.X - pos.x) ** 2 + (e.Z - pos.z) ** 2), h = t.g0.userData.y1 * e.sy;
         if (G.cien && cien && d < 22 + 48 * jakosc * jakosc) { M4.fromArray(e.M).scale(sk.set(G.R * .82, h * .62, e.g === 'roza_pnaca' || e.g === 'winobluszcz' ? .12 : G.R * .82)); cien.setMatrixAt(nc++, M4); }
         if (!wid) continue; kula.center.set(e.X, e.Y + h / 2, e.Z); kula.radius = max(h / 2, t.g0.userData.R * e.s) + .15; if (!fr.intersectsSphere(kula)) continue;
         const z = G.zas * K * (.75 + .25 * e.s);
         if (d < z && t.i0 < t.poj) { kopiuj(t.m0, t.i0++, e); tr += t.g0.userData.tr; } else if (d < z * 2.1 && t.i1 < t.poj || !dal) t.l1.push(e);
-        else if (d < 34 + h * 95) karta(t, e);
+        else if (d < 34 + h * 95) { karta(t, e); tr += 2; }
       }
     }
 
-    const G1 = T0.filter(t => t.l1.length).sort((a, b) => b.l1.length * b.g1.userData.R - a.l1.length * a.g1.userData.R); let wol = max(3, limit - T0.filter(t => t.i0).length);
-    for (const t of G1) if (!dal || (t.l1.length > 2 && wol-- > 0)) for (const e of t.l1.slice(0, t.poj)) { kopiuj(t.m1, t.i1++, e); tr += t.g1.userData.tr; } else for (const e of t.l1) karta(t, e);
-    let wy = 0; const wyslij = (a, n) => { a.clearUpdateRanges?.(); a.addUpdateRange?.(0, n * a.itemSize); a.needsUpdate = true; };
-    for (const t of T0) if (t.widac) for (const [m, n] of [[t.m0, t.i0], [t.m1, t.i1]]) { m.count = n; m.visible = n > 0; if (n) { wy++; wyslij(m.instanceMatrix, n); wyslij(m.geometry.attributes.aKl, n); wyslij(m.geometry.attributes.aKw, n); } }
+    let pel = 0; G1.length = 0; for (const t of T0) { if (t.i0) pel++; if (t.l1.length) G1.push(t); } G1.sort(wiekszy); let wol = max(3, limit - pel);
+    for (const t of G1) if (!dal || (t.l1.length > 2 && wol-- > 0)) for (let i = 0, n = min(t.l1.length, t.poj); i < n; i++) { kopiuj(t.m1, t.i1++, t.l1[i]); tr += t.g1.userData.tr; } else for (const e of t.l1) { karta(t, e); tr += 2; }
+    let wy = 0;
+    for (const t of T0) if (t.widac) for (let q = 0; q < 2; q++) { const m = q ? t.m1 : t.m0, n = q ? t.i1 : t.i0; m.count = n; m.visible = n > 0; if (n) { wy++; wyslij(m.instanceMatrix, n); wyslij(m.geometry.attributes.aKl, n); wyslij(m.geometry.attributes.aKw, n); } }
     if (cien) { cien.userData.n = nc; if (nc) wyslij(cien.instanceMatrix, nc); } gd.instanceCount = nd; if (md) md.visible = nd > 0; if (nd) { wy++; for (const n in DA) wyslij(DA[n], nd); }
     let a = 0, b = 0; for (const t of T0) { a += t.i0; b += t.i1; } gr.stan = {pelne: a, srednie: b, karty: nd, trojkaty: tr, wywolania: wy, skala: +k.toFixed(2)};
     const nk = tr > budzet ? max(.35, k * max(.7, (budzet / tr) ** .7)) : tr < budzet * .8 ? min(1, k * 1.06) : k; if (abs(nk - k) > .004) { k = nk; wymus = true; }

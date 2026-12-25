@@ -63,7 +63,8 @@ export class Kon extends Wierzchowiec {
   }
   wyglad(dt, sp, om) {
     const P = this.P; this.pochyl += ((this.wPow ? atan2(this.vz, max(4, this.v)) * .62 : atan2(sp, 1) * .9) - this.pochyl) * min(1, dt * 9.5); this.przechyl += (kl(this.skret * om * this.v * P.przechyl, -P.przechylMax, P.przechylMax) - this.przechyl) * min(1, dt * 7); this.sprezynaPrzysiadu(dt);
-    let i = 0; while (i < 4 && this.v > P.progi[i] + (this.chod > i ? -.22 : .12)) i++; if (i !== this.chod) { this.zd('chod', {z: this.chod, na: i}); this.chod = i; }
+
+    let i = 0; const B = P.zapasChodu; while (i < 4 && this.v > P.progi[i] + (this.chod > i ? -B[i][1] : B[i][0])) i++; this.tChodu = (this.tChodu ?? 9) + dt; if (i !== this.chod && (this.tChodu >= P.czasChodu || !i || !this.chod || abs(i - this.chod) > 1)) { this.tChodu = 0; this.zd('chod', {z: this.chod, na: i}); this.chod = i; }
 
     let f = this.tempoKrokow(); if (f && this.chod >= 3) { const n = this.n24; if (n) { const zost = (n.d - this.odlegloscOdbicia()) / max(1, this.v) * f; if (zost > .15 && zost < 5) { const e = this.faza + zost, r = e - Math.round(e); f *= 1 - kl(r / zost, -P.dopasujKrok, P.dopasujKrok); } } }
     const b = floor(this.faza); this.faza += dt * f; if (floor(this.faza) !== b) this.zd('takt', {v: this.v});

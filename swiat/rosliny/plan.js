@@ -61,7 +61,7 @@ export function* plan(M, wysokosc, pora = 'strefy', {las, laka, gosp, trzciny, o
       let nX = x, nY = y, ok = 0; for (let d = .4; d < (stale ? 5 : 4) && !ok; d += .4) for (let i = 0; i < 16; i++) { const a = i * PI / 8, X = x + cos(a) * d, Y = y + sin(a) * d; if (odDrogi(X, Y) >= R && !staw(X, Y, .5) && !kolizja(X, Y, 1.2) && !blisko(X, Y, 1.6) && !(odBrzegu && odBrzegu(X, Y) < 1)) { nX = X; nY = Y; ok = 1; break; } }
       if (ok) { x = nX; y = nY; przes++; } else { zmn++; for (let i = 0; i < 6 && odDrogi(x, y) < R; i++) { s *= .88; R = zwis(g, p, w, s, up) + 1; } if (odDrogi(x, y) < R - .3) return; } }
     const Rk = GATUNKI[g].wys * s * .3; PNIE.push([x, y]); sadz(g, x, y, {s: dk ? s * dk : s, sy: dk ? 1 / dk : 1, stale: 1, pora: p, w}); if (dyw) dywan(g, x, y, Rk, p); };
-  { let nk = 0; for (const d of M.drzewa) { const og = d.gatunek === 'klon_palmowy' && zOBR(d.x, d.y, 'ogrod_stawy') < 2 && ++nk % 3; drzewo(og ? 'klon_palmowy_zielony' : d.gatunek, d.x, d.y, d.wys, d.gatunek === 'lipa_wielka' && d.y > 130 && d.x > 160 ? 'lato' : undefined, 1, 1, d.korona ? max(.5, min(1.35, d.korona / d.wys / PROP[d.gatunek])) : 0); yield .12; } }
+  { for (const d of M.drzewa) { const og = d.gatunek === 'klon_palmowy' && d.m === 'ogrod_stawy' && d.barwa === 'zielen'; drzewo(og ? 'klon_palmowy_zielony' : d.gatunek, d.x, d.y, d.wys, d.gatunek === 'lipa_wielka' && d.y > 130 && d.x > 160 ? 'lato' : undefined, 1, 1, d.korona ? max(.5, min(1.35, d.korona / d.wys / PROP[d.gatunek])) : 0); yield .12; } }
 
   czasy?.push(['2. strefy', performance.now()]);
 
@@ -83,7 +83,7 @@ export function* plan(M, wysokosc, pora = 'strefy', {las, laka, gosp, trzciny, o
 
   POST = 0.45; yield POST; czasy?.push(['3. brzegi', performance.now()]);
 
-  for (const w of M.wody) { const n = w.obrys.length; let s = 0; for (let i = 0; i < n; i++) { const [a, b] = w.obrys[i], [c, d] = w.obrys[(i + 1) % n], l = hypot(c - a, d - b), nx = (d - b) / l, ny = -(c - a) / l, z = odlegloscWielokata((a + c) / 2 + nx * .5, (b + d) / 2 + ny * .5, w.obrys) > 0 ? 1 : -1; for (; s < l; s += .85) { const o = (.25 + los() * .9) * z, x = a + (c - a) * s / l + nx * o, y = b + (d - b) * s / l + ny * o; if (odDrogi(x, y) < .4 || kolizja(x, y, .4)) continue; const q = szum(x * 5, y * 5) + (los() - .5) * .9; if (q > .55) { kamien(x, y, .55 + los() * .55); continue; } sadz(q > .22 ? 'kosaciec' : q > 0 ? 'hakonechloa' : q > -.2 ? 'hosta' : q > -.42 ? 'kaczeniec' : 'turzyca', x, y); } s -= l; } }
+  for (const w of M.wody) { const n = w.obrys.length; let s = 0; for (let i = 0; i < n; i++) { const [a, b] = w.obrys[i], [c, d] = w.obrys[(i + 1) % n], l = hypot(c - a, d - b), nx = (d - b) / l, ny = -(c - a) / l, z = odlegloscWielokata((a + c) / 2 + nx * .5, (b + d) / 2 + ny * .5, w.obrys) > 0 ? 1 : -1; for (; s < l; s += .85) { const o = (.25 + los() * .9) * z, x = a + (c - a) * s / l + nx * o, y = b + (d - b) * s / l + ny * o; if (odDrogi(x, y) < .4 || kolizja(x, y, .4) || szum(x * 2.7 + 3, y * 2.7) < .12) continue;  const q = szum(x * 5, y * 5) + (los() - .5) * .9; if (q > .55) { kamien(x, y, .55 + los() * .55); continue; } sadz(q > .22 ? 'kosaciec' : q > 0 ? 'hakonechloa' : q > -.2 ? 'hosta' : q > -.42 ? 'kaczeniec' : 'turzyca', x, y); } s -= l; } }
 
   POST = 0.5; yield POST; czasy?.push(['4. las', performance.now()]);
 
@@ -104,10 +104,10 @@ export function* plan(M, wysokosc, pora = 'strefy', {las, laka, gosp, trzciny, o
   POST = 0.75; yield POST; czasy?.push(['6. trawa', performance.now()]);
 
   if (trawa) {
-    const G = new Uint8Array(NX * NY).fill(255); for (const L of [M.drogi, M.trasy]) for (const o of L) pas(o.splajn.p.filter((_, i) => i % 3 === 0), o.szer, 11, G); yield .78; const lk = M.powierzchnie.filter(p => p.rodzaj === 'laka' || p.rodzaj === 'trawnik'), nie = M.powierzchnie.filter(p => !['laka', 'trawnik', 'mech', 'ubita_ziemia'].includes(p.rodzaj)); let n = 0, m = 0, w = 0; const od = 1.12 / sqrt(trawa), pob = M.drogi.filter(d => d.id === 'wjazd');
+    const G = new Uint8Array(NX * NY).fill(255); for (const L of [M.drogi, M.trasy]) for (const o of L) pas(o.splajn.p.filter((_, i) => i % 3 === 0), o.szer, 11, G); yield .78; const lk = M.powierzchnie.filter(p => p.rodzaj === 'laka' || p.rodzaj === 'trawnik'), nie = M.powierzchnie.filter(p => !['laka', 'trawnik', 'mech', 'ubita_ziemia'].includes(p.rodzaj)); let n = 0, m = 0, w = 0; const od = 1.12 / sqrt(trawa), pob = M.drogi.filter(d => d.id === 'wjazd'), OGR = M.miejsca.find(q => q.id === 'ogrod_stawy');
     for (let y = Y0; y < Y0 + 500; y += od) { if (w++ % 6 === 0) yield .78 + .2 * (y - Y0) / 500; for (let x = X0; x < X0 + 760; x += od) {
       const i = floor((x - X0) / KR), j = floor((y - Y0) / KR), d = G[j * NX + i] / 20; if (d > 10.5 || d < .1) continue; const a = x + (los() - .5) * od, b = y + (los() - .5) * od, pl = szum(a * 4.6, b * 4.6) + .45 * szum(a * 11 + 5, b * 11); if (pl < -.12 - (d < 1.2 ? .25 : 0)) continue;
-      if (odDrogi(a, b) < .08 || odBrzegu && odBrzegu(a, b) < 1 || kol(a, b, .3) || staw(a, b, .2) || nie.some(p => wR(a, b, p.ramka) && wWielokacie(a, b, p.obrys))) continue; const wlk = lk.find(p => wR(a, b, p.ramka) && wWielokacie(a, b, p.obrys)), pobocze = pob.some(q => wR(a, b, q.splajn.ramka, 8) && (q => q.d > 2.7 && q.d < 7)(rzutNaLinie(a, b, q.splajn.p))); if (gosp?.(a, b) > .3 && !wlk && !pobocze) continue;
+      if (los() > .1 && OGR && wR(a, b, OGR.ramka) && wWielokacie(a, b, OGR.obrys)) continue;  if (odDrogi(a, b) < .08 || odBrzegu && odBrzegu(a, b) < 1 || kol(a, b, .3) || staw(a, b, .2) || nie.some(p => wR(a, b, p.ramka) && wWielokacie(a, b, p.obrys))) continue; const wlk = lk.find(p => wR(a, b, p.ramka) && wWielokacie(a, b, p.obrys)), pobocze = pob.some(q => wR(a, b, q.splajn.ramka, 8) && (q => q.d > 2.7 && q.d < 7)(rzutNaLinie(a, b, q.splajn.p))); if (gosp?.(a, b) > .3 && !wlk && !pobocze) continue;
       if ((wlk?.rodzaj === 'laka' && los() < .4 || pobocze && los() < .3) && m < 6000) { m++; sadz(los() < .16 ? (szum(a * 2, b * 2) > 0 ? 'krwawnik' : 'rumianek') : 'trawa_wysoka', a, b, {}); } else if (n++ < 34000) sadz('trawa', a, b, {s: .8 + (pl + .4) * .3});
     } }
   }

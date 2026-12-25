@@ -14,7 +14,7 @@ const RYTM = {skorka: 'pompa', takty: 5, wTakcie: 2, stuk: [0], bpm: 88, slowa: 
 export class Zero {
   constructor(gra, o) { Object.assign(this, {gra, ...o, stan: 0, zajeta: false, film: false, t: 0, nad: false, kow: 0, mowil: 0, pyt: 0}); try { this.stan = +localStorage.getItem(KL) || 0; } catch {  } }
   
-  podlacz(K, W) { Object.assign(this, {K, W}); K.ustawZero(this.stan === 2); K.naUderzenie(e => { const a = this.gra.gracz, d = hypot(e.x - a.x, e.y - a.y); if (d > 32) return; this.cz.iskry(e.x, e.y, e.z, d < 14 ? 7 : 3, ['#ffd27a', '#ff8a3c'], .7); this.graj('kowadlo', {x: e.x, y: e.y, zasieg: 9, sila: this.film || this.gra.op?.F?.rytm ? .9 : .35, mur: e.gdzie === 'mur'}); }); this.wez = K.zeroSiatka(.8); this.wez.visible = false; this.gra.scena.add(this.wez); }
+  podlacz(K, W) { Object.assign(this, {K, W}); K.ustawZero(this.stan === 2); import('../swiat/wnetrza/kuznia/wejscia.js').then(m => { this.Ku = m; K.naDworze(() => { m.doAlbumu(this.gra.op?.F); return m.kowalNaDworze(this.gra); }); }).catch(() => {}); K.naUderzenie(e => { const a = this.gra.gracz, d = hypot(e.x - a.x, e.y - a.y); if (d > 32) return; if (e.gdzie === 'srodek') { if (!this.gra.dom?.wl && !this.gra.zajeta) this.graj('kowadlo', {x: e.x, y: e.y, zasieg: 6, sila: .2}); return; } this.cz.iskry(e.x, e.y, e.z, d < 14 ? 7 : 3, ['#ffd27a', '#ff8a3c'], .7); this.graj('kowadlo', {x: e.x, y: e.y, zasieg: 9, sila: this.film || this.gra.op?.F?.rytm ? .9 : .35, mur: e.gdzie === 'mur'}); }); this.wez = K.zeroSiatka(.8); this.wez.visible = false; this.gra.scena.add(this.wez); }
   zapisz(n) { this.stan = n; try { localStorage.setItem(KL, n); } catch {  } }
   get d() { if (!this._d) { this._d = new Dymki(document.body, {portrety: PORTRETY}); if (!document.querySelector('link[data-chleb]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = new URL('../fabula/chleb.css', import.meta.url); l.dataset.chleb = 1; document.head.append(l); } } return this._d; }
   get ja() { return imiona(this.gra.wyglad)?.gracz || 'Mania'; }
@@ -76,6 +76,6 @@ export class Zero {
 
     const dp = this.odl(this.W.POMPA.p), kon = g.J.tryb === 'kon'; if (this.wolno && kon && g.J.a.v < .7 && dp < 3.6 && !this.nad) { this.nad = true; g.pije = 1.7; this.graj('parsk', {sila: .7}); setTimeout(() => { if (!this.zajeta && !g.op?.zajeta) { this.graj('parsk'); g.J.kon.potk = 0; this.mow('narrator', this.stan ? 'Koń dalej nie chce tej wody. Zdania nie zmienił.' : 'Koń wącha wodę i odwraca łeb. Pachnie żelazem.'); } }, 1700); } if (dp > 9) this.nad = false;
 
-    if (this.wolno && !this.mowil && this.stan === 0 && g.J.a.v < .5 && this.odl(this.K.KOWAL.kowadlo) < 6 && (!g.op?.wl || !/kowadlo|kuzni/.test(JSON.stringify(g.op.F?.celTeraz?.gdzie || '')))) { if ((this.kow += dt) > 2.5) { this.mowil = 1; this.mow('kowal', 'Ta druga data? Zgubiła jedną cyfrę. Dawno temu.', 'spokoj'); } } else this.kow = 0;
+    if (this.wolno && !this.mowil && this.stan === 0 && !this.K.wSrodku() && g.J.a.v < .5 && this.odl(this.K.KOWAL.kowadlo) < 6 && (!g.op?.wl || !/kowadlo|kuzni/.test(JSON.stringify(g.op.F?.celTeraz?.gdzie || '')))) { if ((this.kow += dt) > 2.5) { this.mowil = 1; this.mow('kowal', 'Ta druga data? Zgubiła jedną cyfrę. Dawno temu.', 'spokoj'); } } else this.kow = 0;
   }
 }

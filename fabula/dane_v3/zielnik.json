@@ -1,10 +1,10 @@
 {
 "_opis": "Zmiany do wspólnego zielnika z dane/zielnik.json: zmien = podmiana pól karty o tym id (dowcipy, które mówiły o pierwszej opowieści), dodaj = nowe karty. Wiedza o roślinach z pamięci, przed sadzeniem sprawdzić.",
 "zmien": {
-  "tulipanowiec": {"mysz": "Nożyczek nie mam. Mam tylko zęby. I to wystarczy."},
-  "dab_czerwony": {"mysz": "Czapeczka od żołędzia. W sam raz na niedzielę."},
-  "forsycja": {"mysz": "Najpierw kwiaty, potem liście. Deser przed obiadem."},
-  "swierk": {"mysz": "Szyszka spada bez uprzedzenia. Dlatego patrzę w górę."},
+  "tulipanowiec": {"mysz": "Kto uciął ten liść? Nie ja. Mam świadka."},
+  "dab_czerwony": {"mysz": "Czapeczka od żołędzia. Mam ją na niedzielę."},
+  "forsycja": {"mysz": "Kwiaty przed liśćmi! Deser przed obiadem!"},
+  "swierk": {"mysz": "Szyszka nigdy nie puka. Patrzę w górę."},
   "klon_czerwony": {"mysz": "Czerwony jak kowal przy piecu."}
 },
 "dodaj": [

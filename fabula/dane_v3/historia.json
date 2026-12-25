@@ -1,5 +1,5 @@
 {
-"_opis": "Opowieść trzecia: „Galopem po ogień”. Format jak w dane_v2 (opis w CHLEB.md). Najwyżej 4 kwestie pod rząd, każda do 60 znaków. {gracz}, {graczu}, {kon}, {brat} i {maluch} to imiona do podmiany, tylko w mianowniku, bo gra ich nie odmienia. Bez nazw miejsc, nazwisk i marek, bez form zakładających płeć gracza. Zastępstwa i łatka: materialy/spec/raport_opowiesc3.md.",
+"_opis": "Opowieść trzecia: „Galopem po ogień”. Format jak w dane_v2 (opis w CHLEB.md). Najwyżej 3 kwestie pod rząd, każda do 45 znaków (było i jest: materialy/projekt/teksty_v4.md, potem teksty_v5.md). {gracz}, {graczu}, {kon}, {brat} i {maluch} to imiona do podmiany, tylko w mianowniku, bo gra ich nie odmienia. Bez nazw miejsc, nazwisk i marek, bez form zakładających płeć gracza. Zastępstwa i łatka: materialy/spec/raport_opowiesc3.md.",
 "wersja": 3,
 "tytul": "Galopem po ogień",
 "imiona": {"gracz": "Mania", "graczu": "Maniu", "kon": "Koń", "brat": "Gutek", "maluch": "Witek"},
@@ -21,27 +21,27 @@
   "narrator": {"nazwa": "", "strona": "brak"}
 },
 "kolory": [
-  {"id": "podkowa", "nazwa": "Podkowa", "hex": "#8c93a3", "nad": "Jest!", "wraca": "Żeby dojechać na cypel."},
-  {"id": "lampa", "nazwa": "Lampa motoru", "hex": "#f0c84a", "nad": "Świeci!", "wraca": "Żeby wrócić po ciemku."},
-  {"id": "garnek", "nazwa": "Garnek", "hex": "#b9794e", "nad": "Mamy go!", "wraca": "Żeby przywieźć żar."},
-  {"id": "zar", "nazwa": "Ostatni żar", "hex": "#ee6a2c", "nad": "Mamy ogień", "wraca": "Świeci w garnku. Do domu!"},
-  {"id": "ognisko", "nazwa": "Wielkie ognisko", "hex": "#ffb23e", "nad": "Pali się!", "wraca": "Widać je z drugiego brzegu."}
+  {"id": "podkowa", "nazwa": "Podkowa", "hex": "#8c93a3", "nad": "Jest!", "wraca": "Na dobrej nodze! Dojedziemy na cypel."},
+  {"id": "lampa", "nazwa": "Lampa motoru", "hex": "#f0c84a", "nad": "Świeci!", "wraca": "Świeci po trzech górkach. Wrócimy po ciemku."},
+  {"id": "garnek", "nazwa": "Garnek", "hex": "#b9794e", "nad": "Mamy go!", "wraca": "Lepszy niż kieszeń. Pojedzie w nim żar."},
+  {"id": "zar", "nazwa": "Ostatni żar", "hex": "#ee6a2c", "nad": "Mamy ogień", "wraca": "Na wynos, w garnku. Galopem do domu!"},
+  {"id": "ognisko", "nazwa": "Wielkie ognisko", "hex": "#ffb23e", "nad": "Pali się!", "wraca": "Z jednego kichnięcia! Widać zza jeziora."}
 ],
 "mapa": [
   {"id": "klomb", "nazwa": "Podwórze", "opis": "Kasztanowiec, bruk i kowadło przed kuźnią."},
-  {"id": "ogrod_dom", "nazwa": "Ogród", "opis": "Trawnik, huśtawka i krzew przycięty w wielkie jajo."},
-  {"id": "parkur", "nazwa": "Parkur", "opis": "Kto skacze równo, temu podkowa mówi: stuk, stuk."},
-  {"id": "maszyny", "nazwa": "Park maszyn", "opis": "Czerwone ciągniki i zielony kombajn. Odpoczywają."},
+  {"id": "ogrod_dom", "nazwa": "Ogród", "opis": "Krzew przycięty w wielkie jajo. Kura milczy."},
+  {"id": "parkur", "nazwa": "Parkur", "opis": "Belki leżą lekko. Zwłaszcza te trącone."},
+  {"id": "maszyny", "nazwa": "Park maszyn", "opis": "Czerwone ciągniki, zielony kombajn. Drzemka."},
   {"id": "motocross", "nazwa": "Motocross", "opis": "Górki, muldy i silosy wysokie jak wieże."},
   {"id": "ogrod_stawy", "nazwa": "Kamienna ruina", "opis": "Dawna kuźnia z piecem, nad samym stawem."},
   {"id": "ognisko", "nazwa": "Ognisko", "opis": "Kamienny krąg nad jeziorem. Drugie, mniejsze."},
-  {"id": "park_klonowy", "nazwa": "Aleja klonów", "opis": "Prosta, na której wolno pędzić."},
-  {"id": "kolekcja", "nazwa": "Kolekcja drzew", "opis": "Każde drzewo ma tabliczkę i coś do powiedzenia."},
+  {"id": "park_klonowy", "nazwa": "Aleja klonów", "opis": "Prosta do pędzenia. Klony już uprzedzone."},
+  {"id": "kolekcja", "nazwa": "Kolekcja drzew", "opis": "Każde drzewo ma tabliczkę. Jak w szatni."},
   {"id": "wawoz", "nazwa": "Jar", "opis": "Pierwszy próg. Za mostkiem robi się ciszej."},
-  {"id": "sad", "nazwa": "Stary sad", "opis": "Jabłonie, grusze, śliwy i czereśnie. Szpaki już wiedzą."},
-  {"id": "laka_owiec", "nazwa": "Łąka owiec", "opis": "Trzy stada. Przejechać między nimi, żadnego nie trącić."},
-  {"id": "podgrodzie", "nazwa": "Za fosą", "opis": "Trawa i pagórki. Ktoś tu kiedyś mieszkał.", "opisPo": "Chaty i płoty. Pusto, ale zamiecione."},
-  {"id": "osada", "nazwa": "Cypel", "opis": "Co wieczór pali się tu ogień. A nikt tu nie mieszka!", "opisPo": "Tu mieszka Strażnik. Zawsze macha."},
+  {"id": "sad", "nazwa": "Stary sad", "opis": "Jabłka, gruszki, śliwki. Szpaki już wiedzą."},
+  {"id": "laka_owiec", "nazwa": "Łąka owiec", "opis": "Trzy stada. Owca to nie przeszkoda do skoku."},
+  {"id": "podgrodzie", "nazwa": "Za fosą", "opis": "Trawa i pagórki. Ktoś tu kiedyś mieszkał.", "opisPo": "Chaty i płoty. Cicho, jakby spały."},
+  {"id": "osada", "nazwa": "Cypel", "opis": "Co wieczór pali się tu ogień. Kto go pali?", "opisPo": "Tu mieszka Strażnik. Macha już z daleka."},
   {"id": "kladka_houseboat", "nazwa": "Czerwona kładka", "opis": "Tu czeka wielkie ognisko. Stąd widać cypel."}
 ],
 "pory": [
@@ -64,244 +64,235 @@
   "kroki": [
    {"pora": "jesien"},
    {"swiat": {"paleta": "jezioro_dzien", "mgla": 0.05}},
-   {"cel": {"typ": "dojdz", "gdzie": {"obiekt": "palenisko", "m": "ognisko_houseboat", "inaczej": {"x": 43.6, "y": 187}}, "r": 8.5, "czym": "kon", "opis": "Wszyscy czekają przy ognisku nad wodą. Jedź!"},
+   {"cel": {"typ": "dojdz", "gdzie": {"obiekt": "palenisko", "m": "ognisko_houseboat", "inaczej": {"x": 43.6, "y": 187}}, "r": 8.5, "czym": "kon", "opis": "Wszyscy czekają przy ognisku nad wodą!"},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "kowal", "gdzie": {"x": 41.3, "y": 184.6}, "poza": "stoi"}, {"kto": "witek", "gdzie": {"x": 42.3, "y": 189.1}, "poza": "stoi"}, {"kto": "gutek", "gdzie": {"x": 42.9, "y": 190.4}, "poza": "stoi"}],
-    "zaczepki": [[8, "mysz", "Mam klucze do wszystkiego! Prawie.", "radosc"], [80, "mysz", "Ten wielki klucz? To moje łóżko!"]]},
+    "zaczepki": [[8, "mysz", "Mam klucz do wszystkiego. Nie wiem który.", "radosc"], [80, "mysz", "Ten wielki na plecach? To moje łóżko!"]]},
    {"dialog": [
-     ["kowal", "Drewno suche, chleb czeka. Zapalam! Oj.", "zdziwienie"],
-     ["gutek", "Zapałki pływają!", "zdziwienie"],
-     ["kowal", "Ulewa. Została jedna sucha. Osłaniajcie!", "spokoj"],
-     ["witek", "Ładne!", "radosc"]
+     ["kowal", "Zapalam! Oj. Zapałki mi pływają. Kraulem.", "zdziwienie"],
+     ["gutek", "Dwadzieścia pływa, jedna sucha. Osłaniać!", "zdziwienie"],
+     ["witek", "Ładne pióro!", "radosc"]
    ]},
    {"scenka": "kichniecie"},
    {"dialog": [
-     ["narrator", "{kon} robi wielki wdech. A psik! I po zapałce.", "spokoj", {"na": "kon", "co": "kicha"}],
-     ["kowal", "Ostatnia zapałka! A ogień w kuźni zalał deszcz.", "smutek"],
-     ["gracz", "To nie będzie ogniska?", "smutek"],
+     ["narrator", "{kon} robi wdech. A psik! I po zapałce.", "spokoj", {"na": "kon", "co": "kicha"}],
+     ["kowal", "Na zdrowie, panie koniu! To była ostatnia.", "smutek"],
      ["witek", "Pan macha!", "radosc"]
    ]},
    {"scenka": "ogien_na_cyplu"},
    {"dialog": [
-     ["gutek", "Co wieczór się tam pali. A nikt tam nie mieszka!", "zdziwienie"],
-     ["mysz", "Pan? To krzak."],
-     ["gracz", "Przywieźmy stamtąd żar! Zanim zajdzie słońce!", "radosc"],
-     ["kowal", "Najpierw do kuźni! Koń zgubił podkowę."]
+     ["gutek", "Ognisko: jedno. Mieszkańców: zero. Dziwne!", "zdziwienie"],
+     ["mysz", "To krzak. Znam go osobiście."],
+     ["gracz", "Jedźmy po żar! To takie gorące węgielki!", "radosc"]
    ]}
   ]},
- {"id": "kuznia", "rozdzial": "kuznia", "tytul": "Nie ta noga", "skrot": "Koń podawał ciągle nie tę nogę, a mysz swoją.",
+ {"id": "kuznia", "rozdzial": "kuznia", "tytul": "Nie ta noga", "skrot": "Koń podał trzy złe nogi, a mysz swoją.",
   "kroki": [
-   {"cel": {"typ": "dojdz", "gdzie": {"obiekt": "kowadlo"}, "r": 7, "czym": "kon", "opis": "Do kuźni po podkowę!"},
-    "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "kowal", "gdzie": {"obiekt": "kowadlo"}, "dx": 2.4, "dy": 1.9, "poza": "stoi"}]},
+   {"cel": {"typ": "dojdz", "gdzie": {"obiekt": "kowadlo"}, "r": 7, "czym": "kon", "opis": "Koń zgubił podkowę! Jedź do kuźni"},
+    "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "kowal", "gdzie": {"obiekt": "kowadlo"}, "dx": 2.4, "dy": 1.9, "poza": "stoi"}],
+    "zaczepki": [[8, "gracz", "{kon} stuka na trzy! Gdzie czwarta podkowa?", "zdziwienie"]]},
    {"dialog": [
-     ["kowal", "Daj nogę. Nie tę. Nie tę. Tę też nie."],
-     ["mysz", "Może moją?", "radosc"],
-     ["kowal", "Jest! Bij równo: raz, dwa, trzy, hop!", "radosc"]
+     ["kowal", "Witam, panie koniu. Proszę nogę. Nie tę."],
+     ["mysz", "To może moją? Rozmiar pół orzecha.", "radosc"],
+     ["kowal", "O, ta. Stukaj równo: raz, dwa, trzy, hop!", "radosc"]
    ]},
    {"cel": {"typ": "rytm", "gdzie": {"obiekt": "kowadlo"}, "r": 9, "litosc": 2, "opis": "Przybij podkowę: raz, dwa, trzy, hop!", "rytm": {"skorka": "mlot", "takty": 2, "wTakcie": 4, "stuk": [0, 1, 2, 3], "bpm": 96, "slowa": ["raz", "dwa", "trzy", "hop"]}},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "kowal", "gdzie": {"obiekt": "kowadlo"}, "dx": 2.4, "dy": 1.9, "poza": "kuje"}]},
    {"dialog": [
-     ["gracz", "Iskra! Zapalimy od niej?", "zdziwienie"],
-     ["kowal", "Za mała. Żar to gorące węgielki. Trzeba ich garnek!"]
+     ["gracz", "Iskra! Schować ją do kieszeni?", "zdziwienie"],
+     ["kowal", "Zgaśnie. A piec zalał deszcz. Trzeba żaru!"]
    ]},
-   {"cel": {"typ": "skoki", "trasa": "parkur", "hopki": [12, 24, 77, 92], "r": 5, "czym": "kon", "opis": "Sprawdź podkowę: cztery skoki!", "okrzyki": [["mysz", "Trzymam się! Za co ja się trzymam?!", "zdziwienie"], null, null, ["gutek", "Cztery na cztery! Podkowa trzyma!", "radosc"]]},
+   {"cel": {"typ": "skoki", "trasa": "parkur", "hopki": [12, 24, 77, 92], "r": 5, "czym": "kon", "opis": "Sprawdź podkowę: cztery skoki!", "okrzyki": [["mysz", "Trzymam się! Czyje to ucho?!", "zdziwienie"], null, null, ["gutek", "Skaczesz jak sprężyna! Podkowa siedzi!", "radosc"]]},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "gutek", "gdzie": {"trasa": "parkur", "s": 97}, "bok": -4.4, "poza": "macha"}]},
    {"kolor": "podkowa"},
    {"nagroda": {"co": "paw_na_kuzni", "gdzie": {"x": 146, "y": 199}}},
    {"scenka": "ogien_mniejszy"},
    {"dialog": [
-     ["gracz", "Ogień maleje! Pędzimy!", "zdziwienie"],
-     ["gutek", "A jak wrócicie po ciemku? Weźcie lampę!"],
-     ["gracz", "Twój motor ma lampę! Gdzie stoi?", "radosc"],
-     ["gutek", "Przy silosach. Schowany przed deszczem."]
+     ["gracz", "Ogień maleje! A jak złapie nas noc?", "zdziwienie"],
+     ["mysz", "Po ciemku widzę świetnie! Auć.", "radosc"],
+     ["gutek", "Mój motor ma lampę! Stoi przy silosach."]
    ]}
   ]},
- {"id": "motor", "rozdzial": "motor", "tytul": "Kura na motorze", "skrot": "Kura siedziała na motorze i była pierwsza.",
+ {"id": "motor", "rozdzial": "motor", "tytul": "Kura na motorze", "skrot": "Kura miała bilet. Pojechała na kasku.",
   "kroki": [
    {"swiat": {"paleta": "motocross_zachod"}},
    {"nagroda": {"co": "motor_brata", "gdzie": {"x": 231, "y": 287}}},
    {"cel": {"typ": "dojdz", "gdzie": {"x": 231, "y": 287}, "r": 11, "czym": "kon", "opis": "Po motor z lampą! Stoi przy silosach", "przez": [{"trasa": "slalom", "s": 0}]},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "gutek", "gdzie": {"x": 228.3, "y": 297.2}, "poza": "macha"}],
-    "zaczepki": [[{"gdzie": {"trasa": "slalom", "s": 0}, "r": 24}, "gutek", "Ciągniki stoją, my jedziemy!", "radosc"]]},
+    "zaczepki": [[{"gdzie": {"trasa": "slalom", "s": 0}, "r": 24}, "gutek", "Ciągniki: zero na godzinę. Mysz: piszczy!", "radosc"]]},
    {"dialog": [
-     ["gutek", "Jest! Suchy! I… zajęty.", "zdziwienie", {"na": "kura"}],
-     ["kura", "Ko.", "zlosc", {"na": "kura"}],
-     ["mysz", "Mówi, że była pierwsza."],
-     ["gracz", "Proszę pani, my tylko po lampę."]
+     ["gutek", "Motor suchy! Koła: dwa. Kury: jedna.", "zdziwienie", {"na": "kura"}],
+     ["kura", "Koooo.", "zlosc", {"na": "kura"}],
+     ["mysz", "Mówi, że ma bilet."]
    ]},
    {"cel": {"typ": "dojdz", "gdzie": {"trasa": "motocross", "s": 0}, "r": 8, "czym": "motor", "opis": "Na motor! Powolutku, kura patrzy"},
     "aktorzy": [{"kto": "gutek", "wzdluz": 2, "bok": 4.6, "poza": "macha"}]},
    {"dialog": [
-     ["narrator", "Kura wskakuje na kask. Wygodnie jak w gnieździe.", "spokoj", {"na": "kura"}],
-     ["gracz", "Czy ona siedzi mi na głowie?", "zdziwienie"],
-     ["gutek", "Tak. Nie ruszaj się. To znaczy: jedź!", "radosc"],
-     ["gutek", "Lampa nie świeci. Potrząśnij nią na górkach!"]
+     ["narrator", "Kura przesiada się na kask. Lepszy widok.", "spokoj", {"na": "kura"}],
+     ["gracz", "Czy ja mam kurę na głowie?", "zdziwienie"],
+     ["gutek", "Tak! A lampa śpi. Potrząśnij nią na górkach!", "radosc"]
    ]},
-   {"cel": {"typ": "skoki", "trasa": "motocross", "hopki": [14, 41, 120], "r": 5, "czym": "motor", "opis": "Trzy górki! Lampa ma zaświecić", "okrzyki": [["gutek", "Raz! Mrugnęła!", "zdziwienie"], ["kura", "Koooo!", "zdziwienie"], ["gutek", "Trzy! Świeci! Świeci!", "radosc"]]},
+   {"cel": {"typ": "skoki", "trasa": "motocross", "hopki": [14, 41, 120], "r": 5, "czym": "motor", "opis": "Trzy górki! Wytrząśnij światło z lampy", "okrzyki": [["gutek", "Jedna górka, pół mrugnięcia!", "zdziwienie"], ["kura", "Koooo!", "zdziwienie"], ["gutek", "Trzy górki, jedna lampa! Świeci!", "radosc"]]},
     "aktorzy": [{"kto": "gutek", "gdzie": {"trasa": "motocross", "s": 128}, "bok": 5, "poza": "macha"}, {"kto": "witek", "gdzie": {"trasa": "motocross", "s": 126}, "bok": 6.4, "poza": "macha"}, {"kto": "kowal", "gdzie": {"trasa": "motocross", "s": 124.4}, "bok": 6.8, "poza": "stoi"}]},
    {"kolor": "lampa"},
    {"nagroda": {"co": "motor_sprawdzony"}},
    {"scenka": "ogien_podskakuje"},
    {"dialog": [
      ["witek", "Pan macha!", "radosc"],
-     ["gutek", "To bocian."],
-     ["gracz", "A w czym powieziemy żar? W kieszeni?", "zdziwienie"],
-     ["gutek", "W garnku! Garncarka ma. Jeździ konno w parku.", "radosc"]
+     ["gutek", "To bocian! A w czym zawieziemy żar?"],
+     ["kowal", "Nie w kieszeni! Garncarka ma garnek."]
    ]}
   ]},
  {"id": "hubertus", "rozdzial": "hubertus", "tytul": "Prosimy garnek!", "skrot": "Wołaliśmy „garnek!”, a ona słyszała „goń!”.",
   "kroki": [
    {"swiat": {"paleta": "park_jesien"}},
-   {"cel": {"typ": "dojdz", "gdzie": {"x": 122, "y": 131}, "r": 8, "czym": "kon", "opis": "Garncarka ma garnek! Jedź do parku"},
+   {"cel": {"typ": "dojdz", "gdzie": {"x": 122, "y": 131}, "r": 8, "czym": "kon", "opis": "Garncarka ma garnek! Konno do parku"},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "garncarka", "gdzie": {"x": 118.2, "y": 126.6}, "poza": "macha"}],
-    "zaczepki": [[10, "gutek", "Jedź konno! Ja wam poświecę motorem.", "radosc"], [60, "gutek", "Kura woli teraz mój kask. Ratunku!", "zdziwienie"]]},
+    "zaczepki": [[10, "gutek", "Teraz na konia! On nie pije benzyny.", "radosc"], [60, "gutek", "Kura jest na moim kasku. Zgubiła bilet!", "zdziwienie"]]},
    {"dialog": [
      ["gracz", "Halo! Prosimy garnek!", "radosc"],
-     ["garncarka", "Goń? Dobrze! Kto złapie moją pluszową kitę?", "radosc"],
-     ["mysz", "Nie dosłyszała. Ale jaka szybka!"]
+     ["garncarka", "Że goń? Kto złapie moją pluszową kitę?", "radosc"],
+     ["mysz", "Ma świetny słuch. Znam się na uszach."]
    ]},
    {"cel": {"typ": "konkurencja", "trasa": "hubertus", "start": {"x": 122, "y": 131}, "litosc": 2, "czym": "kon", "opis": "Dogoń Garncarkę! Ma garnek"},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}],
-    "zaczepki": [[90, "mysz", "Gar-nek! GAR-NEK!", "zlosc"], [220, "garncarka", "Jak głośno! Dobrze! Goń dalej!", "radosc"], [350, "mysz", "Skrótem! Między drzewami!"]],
-    "inaczej": {"cel": {"typ": "skoki", "trasa": "owce", "hopki": [40, 100, 170], "r": 7, "czym": "kon", "cichy": true, "opis": "Dogoń Garncarkę! Ma garnek", "okrzyki": [["mysz", "Gar-nek! GAR-NEK!", "zlosc"], ["garncarka", "Jak głośno! Dobrze! Goń dalej!", "radosc"], ["mysz", "Skrótem! Między drzewami!"]]}, "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "garncarka", "gdzie": {"trasa": "owce", "s": 178}, "bok": 4, "poza": "macha"}], "zaczepki": []}},
+    "zaczepki": [[90, "mysz", "GAR-NEK! Taki na zupę!", "zlosc"], [220, "garncarka", "Poranek? Jaki poranek? Już wieczór!", "radosc"], [350, "mysz", "Skrótem! W lewo! W to drugie lewo!"]],
+    "inaczej": {"cel": {"typ": "skoki", "trasa": "owce", "hopki": [40, 100, 170], "r": 7, "czym": "kon", "cichy": true, "opis": "Dogoń Garncarkę! Ma garnek", "okrzyki": [["mysz", "GAR-NEK! Taki na zupę!", "zlosc"], ["garncarka", "Poranek? Jaki poranek? Już wieczór!", "radosc"], ["mysz", "Skrótem! W lewo! W to drugie lewo!"]]}, "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "garncarka", "gdzie": {"trasa": "owce", "s": 178}, "bok": 4, "poza": "macha"}], "zaczepki": []}},
    {"aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "garncarka", "gdzie": "gracz", "odl": 3.6, "przed": 0.5, "poza": "wita"}], "dialog": [
-     ["garncarka", "Złapane! Brawo! Kita jest wasza!", "radosc"],
-     ["gracz", "A garnek? Na żar z cypla?"],
-     ["garncarka", "Garnek? Bierzcie! Trzeba było wołać!", "zdziwienie"],
-     ["mysz", "Wołałam. Całą drogę.", "zlosc"]
+     ["garncarka", "Brawo, kita wasza! Po co tak krzyczycie?", "radosc"],
+     ["gracz", "Bo garnek! Na żar z cypla!"],
+     ["garncarka", "Garnek? Trzeba było od razu mówić!", "zdziwienie"]
    ]},
    {"kolor": "garnek"},
    {"scenka": "ogien_malutki"}
   ]},
- {"id": "na_cypel", "rozdzial": "na_cypel", "tytul": "To nie krzak", "skrot": "Strażnik co wieczór macha, bo zaprasza gości.",
+ {"id": "na_cypel", "rozdzial": "na_cypel", "tytul": "To nie krzak", "skrot": "Krzak okazał się panem z latarnią.",
   "kroki": [
    {"swiat": {"paleta": "park_jesien", "mgla": 0.3}},
    {"cel": {"typ": "dojdz", "gdzie": {"pomost": "most_fosa", "u": 0.12}, "r": 9, "czym": "kon", "opis": "Na cypel po żar! Jedź na światło", "przez": [{"pomost": "mostek_wawoz", "u": 0.5}, {"droga": "na_lake", "u": 0.5}, {"droga": "na_lake", "u": 0.8}]},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}],
-    "zaczepki": [[6, "garncarka", "Pędźcie! Pomacham wam, jak będziecie wracać!", "radosc"], [{"gdzie": {"droga": "na_lake", "u": 0.36}, "r": 14}, "mysz", "Nic nie widać. Znam drogę. Chyba.", "zdziwienie", {"swiat": {"mgla": 0.5}}], [{"gdzie": {"droga": "na_lake", "u": 0.56}, "r": 14}, "owca", "Beee!"], [{"gdzie": {"droga": "na_lake", "u": 0.78}, "r": 12}, "gracz", "Światło! Ktoś nim macha!", "zdziwienie"], [{"gdzie": {"droga": "na_lake", "u": 0.96}, "r": 9}, "mysz", "To nie krzak.", "zdziwienie"]]},
+    "zaczepki": [[6, "garncarka", "Na cypel? Na kisiel? Smacznego!", "radosc"], [34, "mysz", "Sto razy wołałam: garnek! Mam chrypkę.", "zlosc"], [{"gdzie": {"droga": "na_lake", "u": 0.36}, "r": 14}, "mysz", "Znam drogę. Zaraz będzie biały kamień.", "zdziwienie", {"swiat": {"mgla": 0.5}}], [{"gdzie": {"droga": "na_lake", "u": 0.56}, "r": 14}, "owca", "Beee!"], [{"gdzie": {"droga": "na_lake", "u": 0.78}, "r": 12}, "gracz", "Światło! Buja się w lewo i w prawo!", "zdziwienie"], [{"gdzie": {"droga": "na_lake", "u": 0.96}, "r": 9}, "mysz", "Krzak ma latarnię. Sprytny.", "zdziwienie"]]},
    {"scenka": "to_nie_krzak"},
-   {"cel": {"typ": "dojdz", "gdzie": {"obiekt": "brama_grodu", "m": "osada"}, "r": 7, "czym": "kon", "opis": "Ktoś macha przy bramie. Podjedź!"},
+   {"cel": {"typ": "dojdz", "gdzie": {"obiekt": "brama_grodu", "m": "osada"}, "r": 7, "czym": "kon", "opis": "Podjedź do bramy. Ktoś tam czeka!"},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "straznik", "gdzie": {"obiekt": "brama_grodu", "m": "osada"}, "dx": -1.7, "dy": 1.8, "poza": "macha"}]},
    {"dialog": [
-     ["straznik", "Goście! Nareszcie! Ale klucz do bramy zginął.", "radosc"],
-     ["mysz", "Mam klucze! Nie ten. Nie ten. Też nie."],
-     ["gracz", "A ten wielki, na plecach?", "zdziwienie", {"na": "klucz"}]
+     ["straznik", "Goście! Zamiotłem! Tylko klucz zginął.", "radosc"],
+     ["mysz", "Klucze? Mam! Nie ten. Nie ten. Też nie."],
+     ["gracz", "A twoje łóżko? Ono ma ząbki!", "zdziwienie", {"na": "klucz"}]
    ]},
-   {"cel": {"typ": "rytm", "gdzie": {"obiekt": "brama_grodu", "m": "osada"}, "r": 10, "litosc": 1, "opis": "Przekręć wielki klucz!", "rytm": {"skorka": "klucz", "takty": 1, "wTakcie": 4, "stuk": [3], "bpm": 80, "okno": 0.4, "slowa": ["nie ten", "nie ten", "też nie", "ten!"]}},
+   {"cel": {"typ": "rytm", "gdzie": {"obiekt": "brama_grodu", "m": "osada"}, "r": 10, "litosc": 1, "opis": "Przekręć wielki klucz! Stuknij na „ten!”", "rytm": {"skorka": "klucz", "takty": 1, "wTakcie": 4, "stuk": [3], "bpm": 80, "okno": 0.4, "slowa": ["nie ten", "nie ten", "też nie", "ten!"]}},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "straznik", "gdzie": {"obiekt": "brama_grodu", "m": "osada"}, "dx": -1.7, "dy": 1.8, "poza": "stoi"}]},
    {"scenka": "brama"},
    {"dialog": [
-     ["straznik", "Mój klucz! A ja pływam łódką naokoło!", "zdziwienie"],
-     ["mysz", "Leżał w trawie. Dobrze się na nim śpi.", "radosc"],
-     ["gracz", "Prosimy o żar! Nie mamy czym zapalić ogniska."],
-     ["straznik", "Żar? Mam! Jedźcie do ognia.", "radosc"]
+     ["straznik", "O, mój klucz! A ja do domu pływam łódką.", "zdziwienie"],
+     ["mysz", "To było łóżko! Gdzie ja teraz śpię?", "zlosc"],
+     ["gracz", "Prosimy o żar! Koń nam zdmuchnął zapałkę."]
    ]},
-   {"cel": {"typ": "dojdz", "gdzie": {"obiekt": "palenisko", "m": "osada"}, "r": 6, "czym": "kon", "opis": "Jedź do ognia"},
+   {"cel": {"typ": "dojdz", "gdzie": {"obiekt": "palenisko", "m": "osada"}, "r": 6, "czym": "kon", "opis": "Do ognia po żar! To już blisko"},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "straznik", "gdzie": {"obiekt": "palenisko", "m": "osada"}, "dx": -1.9, "dy": 1.6, "poza": "wita"}]},
    {"dialog": [
-     ["gracz", "To pan macha co wieczór? Myśleliśmy, że to krzak.", "zdziwienie"],
-     ["straznik", "Palę i macham, żeby ktoś wreszcie przyjechał!", "radosc"],
-     ["gracz", "A czemu pan do nas nie przyszedł?"],
-     ["straznik", "Ognia nie zostawia się samego. Ktoś musi pilnować."]
+     ["gracz", "To pan macha! A miał być krzak.", "zdziwienie"],
+     ["straznik", "Ktoś mały mi odmachuje. A krzaki nigdy!", "radosc"],
+     ["straznik", "Sam bym przyszedł! Ale kto popilnuje ognia?"]
    ]},
    {"scenka": "zar"},
    {"kolor": "zar"},
    {"nagroda": {"co": "garnek_na_siodle"}},
    {"dialog": [
-     ["straznik", "Drewno zmokło. To ostatni żar. Bierzcie cały!"],
-     ["gracz", "To już nie musi pan pilnować! Zapraszamy!", "radosc"],
-     ["straznik", "Racja! Płynę łódką! A na żar dmuchajcie!", "radosc"]
+     ["straznik", "Drewno zmokło. Ostatni żar, na wynos!"],
+     ["gracz", "Nie ma czego pilnować! Zapraszamy pana!", "radosc"],
+     ["straznik", "W gości! Tylko się uczeszę. Płynę łódką!", "radosc"]
    ]}
   ]},
- {"id": "wyscig", "rozdzial": "wyscig", "tytul": "Kto pierwszy: my czy noc", "skrot": "Galopem brzegiem jeziora, z żarem w garnku.",
+ {"id": "wyscig", "rozdzial": "wyscig", "tytul": "Kto pierwszy: my czy noc", "skrot": "Żar w garnku, popiół w mysiej czapce.",
   "kroki": [
    {"swiat": {"paleta": "motocross_zachod", "mgla": 0.03}},
-   {"cel": {"typ": "skoki", "trasa": "jezioro", "hopki": [683, 735, 785, 835, 885, 953, 1005], "r": 9, "czym": "kon", "cichy": true, "zar": {}, "opis": "Do domu, zanim zajdzie słońce!", "okrzyki": [["gracz", "Galopem!", "radosc"], ["mysz", "Dmucham! Ty patrz na drogę!", "zdziwienie"], ["garncarka", "Widzę was! Garnek świeci!", "radosc"], ["gutek", "Świecę! Skacz!", "radosc"], ["kura", "Ko-ko-ko-KO!", "zdziwienie"], ["gracz", "Widzę ognisko! Jeszcze trochę!", "radosc"], ["witek", "Jest!", "radosc"]]},
+   {"cel": {"typ": "skoki", "trasa": "jezioro", "hopki": [683, 735, 785, 835, 885, 953, 1005], "r": 9, "czym": "kon", "cichy": true, "zar": {}, "opis": "Żar do domu, zanim zajdzie słońce!", "okrzyki": [["gracz", "Ja trzymam wodze, ty garnek!", "radosc"], ["mysz", "Dmucham! Fuu! Mam popiół w czapce!", "zdziwienie"], ["garncarka", "Ale ten kisiel świeci!", "radosc"], ["gutek", "Skacz! Kłoda! Ja świecę!", "radosc"], ["kura", "Koooooooo!", "zdziwienie"], ["gracz", "Widać ich! Kowal dmucha na zapas!", "radosc"], ["witek", "Garnek świeci!", "radosc"]]},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "straznik", "gdzie": {"obiekt": "palenisko", "m": "osada"}, "dx": -1.9, "dy": 1.6, "poza": "macha"}, {"kto": "garncarka", "gdzie": {"trasa": "jezioro", "s": 789}, "bok": 4.6, "poza": "macha"}, {"kto": "gutek", "gdzie": {"trasa": "jezioro", "s": 843}, "bok": 4.4, "poza": "macha"}, {"kto": "kowal", "gdzie": {"x": 41.3, "y": 184.6}, "poza": "macha"}, {"kto": "witek", "gdzie": {"x": 42.3, "y": 189.1}, "poza": "macha"}],
-    "zaczepki": [[3, "straznik", "Kto pierwszy: wy czy noc?", "radosc"], [{"gdzie": {"trasa": "jezioro", "s": 860}, "r": 10}, "mysz", "Słońce ucieka! Szybciej!", "zdziwienie", {"swiat": {"paleta": "ognisko_noc", "mgla": 0, "czas": 15}}]]},
+    "zaczepki": [[3, "straznik", "Dmuchajcie na żar! Ja szukam grzebienia!", "radosc"], [{"gdzie": {"trasa": "jezioro", "s": 860}, "r": 10}, "mysz", "Słońce wpada do jeziora! Zaraz syknie!", "zdziwienie", {"swiat": {"paleta": "ognisko_noc", "mgla": 0, "czas": 15}}]]},
    {"cel": {"typ": "dojdz", "gdzie": {"obiekt": "palenisko", "m": "ognisko_houseboat", "inaczej": {"x": 43.6, "y": 187}}, "r": 8.5, "czym": "kon", "zar": {"meta": true}, "opis": "Prosto do ogniska!"},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "kowal", "gdzie": {"x": 41.3, "y": 184.6}, "poza": "stoi"}, {"kto": "witek", "gdzie": {"x": 42.3, "y": 189.1}, "poza": "macha"}, {"kto": "gutek", "gdzie": {"x": 42.9, "y": 190.4}, "poza": "stoi"}]}
   ]},
- {"id": "ognisko", "rozdzial": "ognisko", "tytul": "Tylko nie kichaj!", "skrot": "Koń kichnął drugi raz i zrobiło się wielkie ognisko.",
+ {"id": "ognisko", "rozdzial": "ognisko", "tytul": "Tylko nie kichaj!", "skrot": "Koń kichnął drugi raz. Tym razem dobrze.",
   "kroki": [
    {"swiat": {"paleta": "ognisko_noc"}},
    {"dialog": [
-     ["gutek", "Ciemno w garnku. Żar zgasł?", "smutek"],
-     ["kowal", "Tylko śpi. Kładę go pod drewno. Dmuchamy!", "radosc"],
-     ["witek", "Fuuu!", "radosc"]
+     ["gutek", "Ciemno w garnku. Halo, żarze, śpisz?", "smutek"],
+     ["kowal", "Śpi. Obudzimy go grzecznie: dmuchamy!", "radosc"],
+     ["witek", "Koń też!", "radosc"]
    ]},
-   {"cel": {"typ": "rytm", "gdzie": {"obiekt": "palenisko", "m": "ognisko_houseboat", "inaczej": {"x": 43.6, "y": 187}}, "r": 14, "litosc": 1, "opis": "Rozdmuchaj żar!", "rytm": {"skorka": "dmuchaj", "takty": 4, "wTakcie": 2, "stuk": [1], "bpm": 70, "okno": 0.34, "slowa": ["wdech", "fuuu!"]}},
+   {"cel": {"typ": "rytm", "gdzie": {"obiekt": "palenisko", "m": "ognisko_houseboat", "inaczej": {"x": 43.6, "y": 187}}, "r": 14, "litosc": 1, "opis": "Obudź żar: wdech i fuuu!", "rytm": {"skorka": "dmuchaj", "takty": 4, "wTakcie": 2, "stuk": [1], "bpm": 70, "okno": 0.34, "slowa": ["wdech", "fuuu!"]}},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "kowal", "gdzie": {"x": 41.3, "y": 184.6}, "poza": "stoi"}, {"kto": "witek", "gdzie": {"x": 42.3, "y": 189.1}, "poza": "stoi"}, {"kto": "gutek", "gdzie": {"x": 42.9, "y": 190.4}, "poza": "stoi"}]},
    {"dialog": [
-     ["kowal", "Pali się! Mały, ale nasz!", "radosc"],
-     ["narrator", "Pióro łaskocze. {kon} robi wdech.", "spokoj", {"na": "kon"}],
-     ["mysz", "NIE! Tylko nie kichaj!", "zdziwienie"],
+     ["narrator", "Jest płomyk! Obok koński nos. W nosie pióro.", "spokoj", {"na": "kon"}],
+     ["mysz", "Spokojnie. Dwa razy się nie kicha.", "zdziwienie"],
      ["narrator", "A PSIK!", "spokoj", {"na": "kon", "co": "kicha"}]
    ]},
    {"scenka": "ognisko"},
    {"kolor": "ognisko"},
    {"nagroda": [{"co": "ognisko_plonie", "gdzie": {"obiekt": "palenisko", "m": "ognisko_houseboat", "inaczej": {"x": 43.6, "y": 187}}}, {"co": "dym_kuzni", "gdzie": {"x": 146, "y": 199}}]},
    {"dialog": [
-     ["gracz", "Koń zgasił zapałkę, a ognisko rozpalił!", "radosc"],
-     ["kowal", "Zapałkę się zdmuchuje. Żar się rozdmuchuje!", "radosc"],
-     ["mysz", "Mówiłam, żeby kichał."],
+     ["kowal", "Panie koniu! Zapałkę fuu, a ognisko BUCH!", "radosc"],
+     ["mysz", "A nie mówiłam? Kicha się dwa razy."],
      ["witek", "Pan macha!", "radosc"]
    ]},
    {"cel": {"typ": "rytm", "gdzie": {"obiekt": "palenisko", "m": "ognisko_houseboat", "inaczej": {"x": 43.6, "y": 187}}, "r": 14, "litosc": 1, "opis": "Łódka na wodzie! Odmachaj panu!", "rytm": {"skorka": "machaj", "takty": 2, "wTakcie": 2, "stuk": [0, 1], "bpm": 76, "okno": 0.38, "slowa": ["w lewo", "w prawo"]}},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "kowal", "gdzie": {"x": 41.3, "y": 184.6}, "poza": "stoi"}, {"kto": "witek", "gdzie": {"x": 42.3, "y": 189.1}, "poza": "macha"}, {"kto": "gutek", "gdzie": {"x": 42.9, "y": 190.4}, "poza": "stoi"}]},
    {"aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "kowal", "gdzie": {"x": 41.3, "y": 184.6}, "poza": "stoi"}, {"kto": "witek", "gdzie": {"x": 42.3, "y": 189.1}, "poza": "stoi"}, {"kto": "gutek", "gdzie": {"x": 42.9, "y": 190.4}, "poza": "stoi"}, {"kto": "garncarka", "gdzie": {"x": 40.3, "y": 188.6}, "poza": "stoi"}, {"kto": "straznik", "gdzie": {"x": 40.0, "y": 186.6}, "poza": "stoi"}], "dialog": [
-     ["straznik", "Mój ogień! Ale urósł!", "zdziwienie"],
-     ["straznik", "To ty mi zawsze odmachujesz! Dziękuję!", "radosc"],
-     ["witek", "Pan przyszedł!", "radosc"],
-     ["gutek", "Siadać! Chleb się piecze!", "radosc"]
+     ["straznik", "Dobry wieczór! Ależ mi ogień urósł!", "zdziwienie"],
+     ["straznik", "To ty odmachujesz! Z bliska masz też nogi.", "radosc"],
+     ["witek", "Nie krzak!", "radosc"]
    ]},
    {"scenka": "przy_ognisku"},
    {"aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "kowal", "gdzie": {"x": 41.3, "y": 184.6}, "poza": "stoi"}, {"kto": "witek", "gdzie": {"x": 42.3, "y": 189.1}, "poza": "stoi"}, {"kto": "gutek", "gdzie": {"x": 42.9, "y": 190.4}, "poza": "stoi"}, {"kto": "garncarka", "gdzie": {"x": 40.3, "y": 188.6}, "poza": "stoi"}, {"kto": "straznik", "gdzie": {"x": 45.4, "y": 189.4}, "kat": 233, "poza": "siedzi"}], "dialog": [
-     ["straznik", "A kto dziś pilnuje ognia?"],
-     ["kowal", "Ja. Pan ma dziś wolne.", "radosc"],
-     ["straznik", "Za jeziorem też kiedyś palili. Dawno zgasło.", "smutek"]
+     ["straznik", "Przepraszam, a kto pilnuje ognia?"],
+     ["kowal", "Ja. I ten w podkowach. Pan ma wolne.", "radosc"],
+     ["straznik", "Za jeziorem też był ogień. Dawno zgasł.", "smutek"]
    ]},
    {"scenka": "final"},
    {"aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "kowal", "gdzie": {"x": 41.3, "y": 184.6}, "poza": "stoi"}, {"kto": "witek", "gdzie": {"x": 42.3, "y": 189.1}, "poza": "stoi"}, {"kto": "gutek", "gdzie": {"x": 42.9, "y": 190.4}, "poza": "stoi"}, {"kto": "garncarka", "gdzie": {"x": 40.3, "y": 188.6}, "poza": "stoi"}, {"kto": "straznik", "gdzie": {"x": 45.4, "y": 189.4}, "kat": 233, "poza": "siedzi"}], "dialog": [
      ["witek", "Pani macha!", "zdziwienie"],
-     ["gracz", "Zobaczyli nasze ognisko! Machamy!", "radosc"]
+     ["mysz", "A to już na pewno krzak."],
+     ["gracz", "Ten krzak czeka na gości! Machamy!", "radosc"]
    ]},
-   {"cel": {"typ": "rytm", "gdzie": {"obiekt": "palenisko", "m": "ognisko_houseboat", "inaczej": {"x": 43.6, "y": 187}}, "r": 14, "litosc": 1, "opis": "Odmachaj na drugi brzeg!", "rytm": {"skorka": "machaj", "takty": 2, "wTakcie": 2, "stuk": [0, 1], "bpm": 76, "okno": 0.38, "slowa": ["w lewo", "w prawo"]}},
+   {"cel": {"typ": "rytm", "gdzie": {"obiekt": "palenisko", "m": "ognisko_houseboat", "inaczej": {"x": 43.6, "y": 187}}, "r": 14, "litosc": 1, "opis": "Odmachaj na drugi brzeg! W lewo, w prawo!", "rytm": {"skorka": "machaj", "takty": 2, "wTakcie": 2, "stuk": [0, 1], "bpm": 76, "okno": 0.38, "slowa": ["w lewo", "w prawo"]}},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "kowal", "gdzie": {"x": 41.3, "y": 184.6}, "poza": "stoi"}, {"kto": "witek", "gdzie": {"x": 42.3, "y": 189.1}, "poza": "macha"}, {"kto": "gutek", "gdzie": {"x": 42.9, "y": 190.4}, "poza": "macha"}, {"kto": "garncarka", "gdzie": {"x": 40.3, "y": 188.6}, "poza": "stoi"}, {"kto": "straznik", "gdzie": {"x": 45.4, "y": 189.4}, "kat": 233, "poza": "siedzi"}]},
    {"scenka": "koniec"}
   ]},
- {"id": "wolna_droga", "rozdzial": "ognisko", "tytul": "Co wieczór trzy ognie", "skrot": "Nasz, na cyplu i za jeziorem. Jedź, dokąd chcesz.",
+ {"id": "wolna_droga", "rozdzial": "ognisko", "tytul": "Co wieczór trzy ognie", "skrot": "Trzy ognie i ani jednego krzaka.",
   "kroki": [
    {"cel": {"typ": "wolne", "opis": "Jedź, dokąd chcesz"},
     "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "kowal", "gdzie": {"obiekt": "kowadlo"}, "dx": 2.4, "dy": 1.9, "poza": "kuje"}, {"kto": "straznik", "gdzie": {"obiekt": "palenisko", "m": "osada"}, "dx": -1.9, "dy": 1.6, "poza": "macha"}, {"kto": "garncarka", "gdzie": {"x": 118.2, "y": 126.6}, "poza": "macha"}, {"kto": "nieznajomy", "gdzie": {"x": 139.17, "y": 71.72}, "kat": 172, "poza": "siedzi", "tylko": "nieznajomy"}],
-    "zaczepki": [[{"gdzie": {"obiekt": "palenisko", "m": "osada"}, "r": 12}, "straznik", "Macham dalej. Teraz wszyscy odmachują!", "radosc"], [40, "mysz", "Klucz oddany. Teraz śpię na kicie. Miękko!", "radosc"], [{"gdzie": {"x": 122, "y": 131}, "r": 12}, "garncarka", "Garnek? Słyszę! Tym razem słyszę!", "radosc"], [{"gdzie": {"obiekt": "kowadlo"}, "r": 14}, "kowal", "Nowe zapałki trzymam wysoko. Nad koniem."]]}
+    "zaczepki": [[{"gdzie": {"obiekt": "palenisko", "m": "osada"}, "r": 12}, "straznik", "Goście! Znowu! Muszę mieć drugi stołek.", "radosc"], [40, "mysz", "Śpię teraz na kicie. Nic nie otwiera.", "radosc"], [{"gdzie": {"x": 122, "y": 131}, "r": 12}, "garncarka", "Dzień dobry! I jak ten kisiel?", "radosc"], [{"gdzie": {"obiekt": "kowadlo"}, "r": 14}, "kowal", "Zapałki na górnej półce. Pan koń wie czemu."]]}
   ]}
 ],
 "okrzyki": {
   "czysto": {
-    "parkur": [["mysz", "Ani jednej zrzutki! Trzymałam się zębami.", "radosc"], ["gracz", "Wszystkie skoki nasze!", "radosc"], ["gutek", "Jeszcze raz! Teraz szybciej!", "radosc"]],
-    "slalom": [["mysz", "Żaden ciągnik się nie poskarżył. Pytałam."], ["gracz", "Zygzakiem i bez zadraśnięcia!", "radosc"], ["gutek", "Kombajn aż się obejrzał!", "zdziwienie"]],
-    "motocross": [["gutek", "Widzieliście to? Równo jak po stole!", "radosc"], ["kura", "Koooo!", "radosc"], ["gracz", "Wszystkie górki nasze!", "radosc"]],
-    "owce": [["mysz", "Żadna się nie obraziła. To się tu nie zdarza.", "zdziwienie"], ["gracz", "Między stadami jak igłą!", "radosc"]],
-    "jezioro": [["mysz", "Dookoła i prawie sucho. Podejrzane."], ["gracz", "Całe jezioro za nami!", "radosc"]],
-    "wyprawa": [["mysz", "Cały świat za jednym razem. Czas na obiad.", "radosc"], ["gracz", "Od podwórza aż do kładki!", "radosc"]],
-    "hubertus": [["garncarka", "Ale pogoń! Jeszcze raz?", "radosc"], ["gracz", "Mamy kitę!", "radosc"]],
-    "inne": [["mysz", "Brawo my. Głównie ja."], ["gracz", "Tak! Dokładnie tak miało być!", "radosc"]]
+    "parkur": [["mysz", "Wszystkie belki leżą! To znaczy: wiszą.", "radosc"], ["gracz", "Belki śpią! Żadna nawet nie drgnęła!", "radosc"], ["gutek", "Od samego patrzenia bolą mnie nogi!", "radosc"]],
+    "slalom": [["mysz", "Ciągniki nas nie zauważyły. Spały."], ["gracz", "Zygzak gotowy! Ani jednej rysy!", "radosc"], ["gutek", "Ciągnik ma sto koni. Wygrał jeden!", "zdziwienie"]],
+    "motocross": [["gutek", "Dwa okrążenia i ani razu na pupie!", "radosc"], ["kura", "Koooo!", "radosc"], ["gracz", "Piasek został na torze! Prawie cały.", "radosc"]],
+    "owce": [["mysz", "Liczyłam owce. Zasnęłam na trzeciej.", "zdziwienie"], ["gracz", "Przepraszam, drogie owce! Już nas nie ma!", "radosc"]],
+    "jezioro": [["mysz", "Obeszłam całe jezioro. Na siedząco."], ["gracz", "Całe jezioro! I prawie suche buty!", "radosc"]],
+    "wyprawa": [["mysz", "Cały świat! Mniejszy, niż mówili.", "radosc"], ["gracz", "Od podwórza do kładki! Teraz obiad!", "radosc"]],
+    "hubertus": [["garncarka", "Brawo! Ani jednego bum! Albo nie słyszę.", "radosc"], ["gracz", "Mamy kitę! I liście w obu uszach!", "radosc"]],
+    "lasek": [["mysz", "Drzewa się odsuwały. Znają mnie tu."], ["gracz", "Ale szybki las! Drzewa aż się rozmazały!", "radosc"], ["gutek", "Sześć kłód, dwa rowy i ani siniaka!", "radosc"]],
+    "inne": [["mysz", "Tak to zaplanowałam. Przed chwilą."], ["gracz", "Bez wpadki! {kon} puchnie z dumy.", "radosc"]]
   },
   "zrzutki": {
-    "parkur": [["mysz", "Ta belka sama spadła. Prawie sama."], ["gracz", "Dojechane! Belki pozbieramy.", "radosc"], ["gutek", "Hop, bum, hop. Też dobrze!", "radosc"]],
-    "slalom": [["mysz", "Brzdęk! To na pewno nie my. Chyba."], ["gracz", "Ten dyszel sam wyszedł na środek.", "zdziwienie"], ["gutek", "Kombajn mówi, że nic się nie stało."]],
-    "motocross": [["gutek", "Piach w zębach liczy się podwójnie!", "radosc"], ["gracz", "Dojechane! Piach wysypiemy z butów.", "radosc"]],
-    "owce": [["mysz", "Ta trzecia od lewej już opowiada.", "zdziwienie"], ["gracz", "Przepraszam! Pani wełna wyszła na drogę.", "smutek"]],
-    "jezioro": [["mysz", "Kłoda leżała tu pierwsza."], ["gracz", "Dojechane, tylko trochę chlupie w butach!", "radosc"]],
-    "wyprawa": [["mysz", "Kłody zostały po drodze. My też prawie."], ["gracz", "Dojechane! A po drodze tyle widzieliśmy.", "radosc"]],
-    "hubertus": [["garncarka", "Uff, ale tempo! Jeszcze raz?", "radosc"], ["gracz", "Mamy kitę!", "radosc"]],
-    "inne": [["mysz", "Dojechane to dojechane."], ["gracz", "Dojechane! Reszta to szczegóły.", "radosc"]]
+    "parkur": [["mysz", "Ta belka chciała leżeć. Znam belki."], ["gracz", "Jedna belka ma dziś wolne. Zasłużyła!", "radosc"], ["gutek", "Hop, bum, hop: dwa hopy na jedno bum!", "radosc"]],
+    "slalom": [["mysz", "Brzdęk? To dzwonią na obiad."], ["gracz", "Ten dyszel sam wyszedł na środek!", "zdziwienie"], ["gutek", "Ciągnik waży pięć ton. Nie poczuł."]],
+    "motocross": [["gutek", "Piach w zębach: dwie łyżeczki. W normie!", "radosc"], ["gracz", "Meta! Kto zamawiał piach w butach?", "radosc"]],
+    "owce": [["mysz", "Trzecia od lewej już o nas opowiada.", "zdziwienie"], ["gracz", "Przepraszam! Wełna wyszła na drogę.", "smutek"]],
+    "jezioro": [["mysz", "Kłoda była tu pierwsza. Miała bilet."], ["gracz", "Chlup, chlup! W lewym bucie mam jezioro.", "radosc"]],
+    "wyprawa": [["mysz", "Kłody leżą dalej. Tylko trochę inaczej."], ["gracz", "Dojechane! Świat jest trochę potrącony.", "radosc"]],
+    "hubertus": [["garncarka", "Było jakieś bum? Nic nie słyszałam!", "radosc"], ["gracz", "Mamy kitę! I pół kilo liści.", "radosc"]],
+    "lasek": [["mysz", "Ta kłoda wczoraj leżała gdzie indziej."], ["gracz", "Las zaliczony! Kłody jeszcze poćwiczą.", "radosc"], ["gutek", "Kłoda jeden, my jeden. Remis!", "radosc"]],
+    "inne": [["mysz", "To bum było w planie. Punkt trzeci."], ["gracz", "Ojej! {kon} udaje, że to nie my.", "radosc"]]
   },
-  "proba": [["mysz", "Jeszcze raz, {graczu}! Już prawie!"], ["gracz", "Prawie! Jeszcze raz."]],
-  "litosc": [["mysz", "Liczy się! Oczy były zamknięte, ale się liczy.", "radosc"]],
-  "karta": [["mysz", "Znam to drzewo. Od środka."], ["gracz", "Nowa strona!", "radosc"], ["mysz", "Do zielnika! Tylko nie zjeść."]],
-  "rytmCzysto": [["mysz", "Równiutko! Klaszczę ogonem.", "radosc"], ["gracz", "Udało się!", "radosc"]],
-  "rytmDobrze": [["mysz", "Udało się! Nikt nic nie widział.", "radosc"], ["gracz", "Zrobione!", "radosc"]],
-  "zarSlaby": [["mysz", "Dmucham! Jedź, bo stygnie!", "zdziwienie"], ["mysz", "Jedź! Od dmuchania kręci mi się w głowie!", "zdziwienie"]]
+  "proba": [["mysz", "Jeszcze raz, {graczu}! Teraz ja prowadzę."], ["gracz", "Prawie! {kon} mówi, że to była próba."]],
+  "litosc": [["mysz", "Zaliczone! Sędzia miał zamknięte oczy.", "radosc"]],
+  "karta": [["mysz", "Znam to drzewo. Od środka."], ["gracz", "Nowy liść! {kon} już go wącha. Nie jeść!", "radosc"], ["mysz", "Liść wyschnie i będzie cienki. Jak ja."]],
+  "rytmCzysto": [["mysz", "Równiutko! Klaskałam ogonem.", "radosc"], ["gracz", "Wszystko w punkt! Nawet palce się dziwią.", "radosc"]],
+  "rytmDobrze": [["mysz", "Udało się! Nikt nic nie widział.", "radosc"], ["gracz", "Zrobione! Trochę krzywo, ale działa.", "radosc"]],
+  "zarSlaby": [["mysz", "Stygnie! Jedź, ja dmucham za dwoje!", "zdziwienie"], ["mysz", "Od dmuchania widzę dwa konie! Jedź!", "zdziwienie"]]
 }
 }

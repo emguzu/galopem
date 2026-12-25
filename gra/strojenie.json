@@ -31,6 +31,8 @@
    5.1,
    8.7
   ],
+  "zapasChodu": [[0.12, 0.22], [0.25, 0.3], [0.35, 0.35], [0.45, 0.45]],
+  "czasChodu": 0.6,
   "przyspieszenie": [
    5.5,
    5.8,
@@ -649,10 +651,10 @@
     "owce": 120
    },
    {
-    "px": 1.5,
+    "px": 1.35,
     "styl": "wysoka",
     "cien": 1024,
-    "cienCo": 2,
+    "cienCo": 1,
     "zasieg": 0.65,
     "ros": 45000,
     "rosCien": 8000,
@@ -665,7 +667,7 @@
     "px": 1.25,
     "styl": "niska",
     "cien": 1024,
-    "cienCo": 3,
+    "cienCo": 1,
     "zasieg": 0.5,
     "ros": 34000,
     "rosCien": 6000,
