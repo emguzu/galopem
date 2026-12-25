@@ -6,12 +6,25 @@
 <meta name="theme-color" content="#d9968a">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Galopem">
-<title>Galopem po ogień</title>
+<title>Galopem po ogień (głosy: elevenlabs.io)</title>
 <link rel="icon" type="image/webp" href="obrazy_startowe/ikona.webp"><link rel="apple-touch-icon" href="obrazy_startowe/ikona180.png">
 <link rel="manifest" href="galopem.webmanifest"><link rel="stylesheet" href="gra/gra.css">
-<style>.naekran{position:absolute;left:50%;translate:-50%;bottom:calc(76px + var(--sd,0px));z-index:2;margin:0!important;padding:3px 14px 4px;border-radius:14px;background:#2b2036d9;color:#fff6e2;font:600 13px/1.3 system-ui;border:0;max-width:92vw}@media (max-aspect-ratio:1/1){.naekran{bottom:auto;top:calc(24vh)}}</style>
-<script>/* w Safari na iPhonie paskow nie da sie schowac: podpowiedz, jak dodac gre do ekranu poczatkowego */
-addEventListener('DOMContentLoaded',()=>{try{const ios=/iPhone|iPod/.test(navigator.userAgent),app=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;if(!ios||app||top!==self||localStorage.getItem('mania3d.naekran'))return;const b=document.createElement('button');b.className='naekran';b.textContent='Cały ekran: Udostępnij → Do ekranu początkowego  ✕';b.onclick=e=>{e.stopPropagation();b.remove();localStorage.setItem('mania3d.naekran','1')};document.getElementById('lad').append(b);}catch{}});</script>
+<style>
+.dodaj{position:fixed;inset:0;z-index:98;display:grid;place-content:center;justify-items:center;gap:min(16px,3.4vh);padding:calc(8px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));background:#2b2036e8;color:#fff6e2;text-align:center;font-family:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif}
+.dodaj h2{margin:0;font-size:min(30px,7.6vw);line-height:1.1}.dodaj ol{display:flex;gap:12px;margin:0;padding:0;list-style:none;align-items:stretch}
+.dodaj li{width:min(196px,27vw);display:grid;grid-template-rows:auto 1fr;gap:6px;justify-items:center;align-items:center;padding:12px 8px 11px;background:#f7efe1;color:#2b2036;border:3px solid #17101f;border-radius:14px;position:relative;font-size:17px;font-weight:700;line-height:1.15}
+.dodaj li::before{content:attr(data-n);position:absolute;left:-9px;top:-10px;width:30px;height:30px;line-height:30px;border-radius:50%;background:#c8452d;color:#fff6e2;font-size:17px;text-align:center}.dodaj small{display:block;font-size:.76em;font-weight:400}.dodaj svg,.dodaj img{height:min(74px,19vh);width:auto;display:block}.dodaj img{border-radius:22%;box-shadow:0 3px 9px #0006}
+.dodaj button{min-height:48px;padding:9px 24px;border-radius:8px;border:3px solid #17101f;background:#c8452d;color:#fff6e2;font:700 18px/1.2 inherit;font-family:inherit}.dodaj button.cicho{background:none;border:0;text-decoration:underline;font-size:16px;min-height:44px}.dodaj .guz{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+@media (max-aspect-ratio:1/1){.dodaj ol{flex-direction:column;gap:14px}.dodaj li{width:min(320px,84vw);grid-template-rows:none;grid-template-columns:84px 1fr;text-align:left;font-size:19px;padding:10px 14px}.dodaj li span{justify-self:start;padding-left:10px}.dodaj svg,.dodaj img{height:64px}.dodaj{gap:20px}}
+</style>
+<script>/* PRZED GRA: jak dodac gre do ekranu poczatkowego (caly ekran bez paskow). Raz na telefon; z ikony nie pokazuje sie. Podglad: ?instrukcja=ios | android */
+(()=>{let zach=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();zach=e;const b=document.querySelector('.dodaj .teraz');if(b)b.hidden=false});
+const start=()=>{try{const wym=new URLSearchParams(location.search).get('instrukcja'),ios=wym?wym==='ios':/iPhone|iPad|iPod/.test(navigator.userAgent),andr=wym?wym==='android':/Android/.test(navigator.userAgent),app=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;if(!wym&&(!(ios||andr)||app||top!==self||localStorage.getItem('mania3d.naekran')))return;
+const I={udost:'<svg viewBox="0 0 64 64" fill="none" stroke="#1f7ae0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 26h-6v30h32V26h-6M32 40V8M21 18 32 7l11 11"/></svg>',menu:'<svg viewBox="0 0 64 64" fill="#2b2036"><circle cx="32" cy="13" r="6"/><circle cx="32" cy="32" r="6"/><circle cx="32" cy="51" r="6"/></svg>',plus:'<svg viewBox="0 0 64 64" fill="none" stroke="#2b2036" stroke-width="4.5" stroke-linecap="round"><rect x="9" y="9" width="46" height="46" rx="11"/><path d="M32 21v22M21 32h22"/></svg>',gra:'<img src="obrazy_startowe/ikona180.png" alt="">'};
+const K=ios?[[I.udost,'Udostępnij<small>czasem pod ⋯</small>'],[I.plus,'Do ekranu początkowego'],[I.gra,'Graj z tej ikony']]:[[I.menu,'Menu przeglądarki'],[I.plus,'Dodaj do ekranu głównego'],[I.gra,'Graj z tej ikony']];
+const d=document.createElement('div');d.className='dodaj';d.setAttribute('role','dialog');d.innerHTML='<h2>Najpierw: gra na cały ekran</h2><ol>'+K.map((k,i)=>'<li data-n="'+(i+1)+'">'+k[0]+'<span>'+k[1]+'</span></li>').join('')+'</ol><div class="guz"><button class="teraz" hidden>Dodaj teraz</button><button class="cicho">Zagram bez tego</button></div>';
+d.querySelector('.teraz').hidden=!zach;d.querySelector('.teraz').onclick=async()=>{try{await zach.prompt();await zach.userChoice}catch{}d.remove()};d.querySelector('.cicho').onclick=()=>{try{localStorage.setItem('mania3d.naekran','1')}catch{}d.remove()};document.body.append(d)}catch{}};
+document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start()})();</script>
 
 <style>
 /* EKRAN STARTOWY: okladka (obrazy robi narzedzia/obrazy_startowe.py). Styl jest tutaj, zeby obraz byl widoczny od pierwszej chwili. Zostaje pod .lad do konca wczytywania, potem przenika w menu z zywym koniem. */
@@ -51,7 +64,7 @@ addEventListener('error', e => window.bledy.push(e.message)); addEventListener('
 try {
   // tytul i przyciski sa od razu, swiat wstaje za nimi; wybor zrobiony wczesniej czeka, az bedzie gdzie jechac
   const Q = new URLSearchParams(location.search), {Hud} = await import('./gra/hud.js'), {papier} = await import('./fabula/rysunki.js'), {duzy} = Hud.prototype; let gra = null, raz = false, chce = null, etapT = '', proc = 0;
-  const men = document.createElement('div'); men.className = 'hud menu'; men.style.setProperty('--papier', `url(${papier()})`);
+  const men = document.createElement('div'); men.className = 'hud menu'; { const g = document.createElement('small'); g.textContent = 'Głosy: elevenlabs.io'; g.style.cssText = 'position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));font:600 11px/1.3 system-ui;color:#fff6e2;text-shadow:0 1px 3px #000a;pointer-events:none'; men.append(g); /* wymog darmowego konta */ } men.style.setProperty('--papier', `url(${papier()})`);
   const zapis = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, trwa = z => !!z?.etap && !(['a_psik', 'za_nosem'].includes(z.etap) && !(z.krok > 2)), nrZ = Q.get('opowiesc') === '2' ? 2 : 3, wOpow = trwa(zapis(nrZ === 2 ? 'mania3d.fabula.chleb' : 'mania3d.fabula.ogien')), jezdzil = !!zapis('mania3d.jazda')?.nauka?.jazda;
   const napisz = () => { if (window.padlo) return; co.textContent = chce ? `Siodłamy… ${Math.round(proc * 100)}%` : etapT; };
   window.nrOpowiesci = nrZ;

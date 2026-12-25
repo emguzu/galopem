@@ -40,6 +40,25 @@ function usta(g, x, y, w, mina, zeby) {
   else if (mina === 'zdziwienie') { const s = elipsa(x, y + w * .3, w * .34, w * .44); g.fillStyle = '#7a2436'; g.fill(s); kreska(g, s, 1.8); }
   else { const k = {smutek: -.35, zlosc: -.18, spokoj: .24}[mina] ?? .2, b = k < 0 ? w * .25 : 0; linia(g, [[x - w * .8, y + b], [x, y + k * w], [x + w * .8, y + b - (mina === 'zlosc' ? w * .2 : 0)]], 2.6); }
 }
+
+export function chlopak(g, m, {wlosy = '#6b3f26', skora = '#efb98f', bluza = '#737a44', gogle = '#5a4436', dlugie = false} = {}) {
+  const ciemny = mieszaj(wlosy, '#17101c', .35), kapt = mieszaj(bluza, '#2b2036', .22);
+  if (dlugie) plama(g, gladka([[48, 84], [38, 120], [42, 160], [62, 172], [70, 120], [130, 120], [138, 172], [158, 160], [162, 120], [152, 84]]), wlosy, [38, 80, 124, 92], {z: 8});
+  plama(g, gladka([[22, 212], [34, 182], [66, 166], [134, 166], [166, 182], [178, 212]]), bluza, [22, 164, 156, 48], {z: 5}); plama(g, gladka([[50, 160], [70, 150], [130, 150], [150, 160], [140, 184], [112, 196], [88, 196], [60, 184]]), kapt, [50, 150, 100, 46], {z: 4}); plama(g, gladka([[72, 158], [128, 158], [118, 180], [100, 188], [82, 180]]), skora, [72, 156, 56, 32], {z: 3, tusz: 1.6, cienK: '#a8584e'});
+  linia(g, [[84, 186], [80, 200], [83, 210]], 2.8, '#efe6cf'); linia(g, [[116, 186], [121, 198], [118, 208]], 2.8, '#efe6cf');
+  for (const s of [-1, 1]) { plama(g, elipsa(100 + s * 53, 110, 13, 16, s * .15), skora, [100 + s * 53 - 13, 94, 26, 32], {z: 4, cienK: '#b0605a'}); linia(g, [[100 + s * 50, 104], [100 + s * 57, 109], [100 + s * 51, 116]], 1.6, '#a05848'); }
+  plama(g, gladka([[100, 54], [142, 66], [151, 104], [136, 142], [104, 164], [68, 144], [49, 104], [58, 66]]), skora, [49, 54, 102, 110], {z: 2, cienK: '#b8605a'});
+  g.save(); g.globalAlpha = .4; kropka(g, 63, 134, 11, 7, '#e8705e'); kropka(g, 137, 134, 11, 7, '#e8705e'); g.restore(); for (const [x, y] of [[70, 133], [76, 137], [64, 139], [126, 137], [132, 133], [138, 139]]) kropka(g, x, y, 1.6, 1.4, '#b06a4a');
+  linia(g, [[50, 98], [100, 95], [150, 98]], 11); linia(g, [[50, 98], [100, 95], [150, 98]], 7.5, mieszaj(gogle, '#fff3cf', .12));
+  for (const x of [76, 124]) { plama(g, elipsa(x, 103, 25, 25), gogle, [x - 25, 78, 50, 50], {z: x, tusz: 2.6}); g.fillStyle = '#dfeae6'; g.fill(elipsa(x, 103, 18.5, 18.5)); kreska(g, elipsa(x, 103, 18.5, 18.5), 1.5); }
+  oczy(g, [[77, 104], [123, 104]], 13, m, '#4a3a30', 'rgba(0,0,0,0)'); g.save(); g.globalAlpha = .5; for (const x of [76, 124]) linia(g, [[x - 13, 99], [x - 6, 90], [x + 2, 88]], 3.4, '#ffffff'); g.restore();
+  { const [ze, we] = {zlosc: [70, 79], smutek: [79, 71], zdziwienie: [67, 66], radosc: [70, 70]}[m] || [75, 75], u = m === 'radosc' || m === 'spokoj' ? 5 : 0; linia(g, [[55, ze + 3], [74, (ze + we) / 2 - 3], [90, we + 2]], 5, ciemny); linia(g, [[110, we + 1 - u], [126, (ze + we) / 2 - 5 - u], [145, ze + 2 - u]], 5, ciemny); }
+  linia(g, [[98, 122], [105, 130], [98, 133]], 2.3, '#a05848');
+  if (m === 'radosc') { const s = gladka([[76, 139, 1], [100, 144], [130, 134, 1], [119, 155], [98, 158], [83, 152]]); g.fillStyle = '#7a2436'; g.fill(s); g.save(); g.clip(s); g.fillStyle = '#fffaf0'; g.fill(gladka([[74, 137], [132, 131], [130, 145], [102, 151], [76, 147]])); g.fillStyle = '#7a2436'; g.fillRect(101, 136, 7, 16); g.restore(); kreska(g, s, 2); linia(g, [[131, 130], [135, 135]], 2); linia(g, [[72, 137], [76, 141]], 2); }
+  else if (m === 'spokoj') { linia(g, [[84, 145], [102, 149], [125, 139]], 2.9); linia(g, [[123, 134], [129, 139]], 2.1); } else usta(g, 101, 145, 14, m, true);
+  plama(g, gladka([[46, 98], [40, 78], [22, 68, 1], [42, 62], [30, 42, 1], [54, 46], [52, 20, 1], [74, 34], [86, 8, 1], [102, 28], [124, 10, 1], [126, 32], [150, 24, 1], [146, 46], [172, 48, 1], [158, 64], [174, 80, 1], [156, 80], [153, 98], [144, 80], [134, 88, 1], [126, 72], [110, 84, 1], [102, 70], [86, 82, 1], [80, 70], [62, 86, 1], [58, 78]]), wlosy, [22, 8, 152, 90], {z: 9, tusz: 2.7});
+  for (const P of [[[66, 60], [70, 44], [82, 30]], [[98, 58], [104, 42], [116, 28]], [[126, 60], [136, 48], [146, 40]], [[50, 70], [46, 62], [38, 54]]]) linia(g, P, 1.8, ciemny);
+}
 const POSTACIE = {
   mysz(g, m, o) {
     const F = o.srebrna ? '#a3adc0' : '#a79fa6', W = o.srebrna ? '#d3dae6' : '#d6ccca', uch = m === 'smutek' ? 12 : 0;
@@ -55,6 +74,7 @@ const POSTACIE = {
     if (o.gogle) { linia(g, [[50, 74], [100, 58], [150, 74]], 6, '#6b4630'); for (const x of [80, 120]) { plama(g, elipsa(x, 60, 18, 15), '#a8763c', [x - 18, 45, 36, 30], {z: x}); plama(g, elipsa(x, 60, 11, 9), '#e8c88a', [x - 11, 51, 22, 18], {z: 2, tusz: 1.4}); } }
   },
   gracz(g, m, o) {
+    if (o.nakrycie === 'gogle') return chlopak(g, m, {wlosy: o.wlosy, skora: o.skora, bluza: o.bluza, gogle: o.kask, dlugie: !o.krotkie});
     const K = o.bluza || '#d1553c', W = o.wlosy || '#e8bd62', S = o.skora || '#f2c6a0', H = o.kask || '#2f4a78';
     plama(g, gladka([[30, 210], [44, 172], [82, 158], [118, 158], [156, 172], [170, 210]]), K, [30, 156, 140, 54], {z: 5});
     if (!o.krotkie) plama(g, gladka([[48, 84], [38, 120], [42, 160], [62, 172], [70, 120], [130, 120], [138, 172], [158, 160], [162, 120], [152, 84]]), W, [38, 80, 124, 92], {z: 8}); else plama(g, gladka([[50, 80], [46, 112], [58, 128], [142, 128], [154, 112], [150, 80]]), W, [46, 80, 108, 48], {z: 8});

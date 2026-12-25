@@ -16,4 +16,6 @@ export function plyta(x, y, h) { if (x < 218 || x > 245 || y < 274 || y > 300) r
 const DACHY = [[SIL, 'wiata', 47.9, 56, -.8, 14.9], [MAG, 'magazyn', 0, 19.2, 0, 10.4], [uklad(190.6, 165, 41.5), 'wiata', 1, 29.9, -9.8, 0]];
 export const podDachem = (x, y) => { for (const [U, n, a, b, c, d] of DACHY) { const [u, v] = U.lok(x, y); if (u > a && u < b && v > c && v < d) return n; } return null; };
 const NISKO = [[-245.1, 129.3], [-270.2, 192.8]];
-export const niskiDach = (x, y) => { let n = 0; for (const [a, b] of NISKO) n = max(n, 1 - max(0, Math.hypot(x - a, y - b) - 7) / 5); return n; };
+export const niskiDach = (x, y) => { let n = 0; for (const [a, b] of NISKO) n = max(n, 1 - max(0, Math.hypot(x - a, y - b) - 7) / 5); return max(n, dachLodzi(x, y)); };
+
+export const dachLodzi = (x, y) => max(0, 1 - max(0, Math.hypot(x - 5.9, y - 178.2) - 7) / 3);

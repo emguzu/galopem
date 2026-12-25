@@ -103,4 +103,4 @@ body .fab:not(.zajety) .gora,.wZawodach .fab .gora{top:calc(10px + var(--sg));le
 body:has(.rozdzial.jest) .lad h1{opacity:0}
 @media (max-aspect-ratio:4/5){.rozdzial{background-image:url(../obrazy_startowe/pion.webp)!important;background-position:50% 100%!important}.rozdzial b{font-size:12vw!important}}
 
-.plynnosc{position:absolute;left:calc(6px + var(--sl));bottom:calc(4px + var(--sd));z-index:60;pointer-events:none;white-space:pre-line;font:600 12px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#fff;background:#2b2036b8;padding:3px 7px}
+.plynnosc{position:absolute;left:calc(12px + var(--sl));top:calc(74px + var(--sg));pointer-events:none;white-space:pre;font:600 11px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#fff;background:#2b2036b8;padding:3px 7px}

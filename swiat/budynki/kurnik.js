@@ -440,7 +440,7 @@ export function uzyj(id, {x, y} = {}) {
 
 export const KOLIZJE = (() => {
   const K = [], d = (x, y, r, co) => K.push({x, y, r, co}), lin = (a, b, f, r, co) => { const n = max(1, ceil(hypot(b[0] - a[0], b[1] - a[1]) / (r * 1.5))); for (let i = 0; i <= n; i++) d(...f(mix(a[0], b[0], i / n), mix(a[1], b[1], i / n)), r, co); };
-  lin([WY.u0, WY.v1], [WY.u1, WY.v1], tylPlan, .45, 'kurnik_plot'); lin([WY.u0, W], [WY.u0, WY.v1 - .4], tylPlan, .4, 'kurnik_plot'); lin([WY.u1, W + .4], [WY.u1, WY.v1 - .4], tylPlan, .4, 'kurnik_plot'); lin([3, W + .4], [4.1, W + .4], naPlan, .45, 'kurnik_lawka'); d(...naPlan(.75, W + .5), .5, 'kurnik_beczka'); d(...naPlan(1.9, W + .3), .5, 'kurnik_skrzynia');
+  lin([WY.u0, WY.v1], [WY.u1, WY.v1], tylPlan, .45, 'kurnik_plot'); lin([WY.u0, W], [WY.u0, WY.br[0] - .25], tylPlan, .4, 'kurnik_plot'); d(...tylPlan(WY.u0, WY.br[1] + .25), .4, 'kurnik_plot');  lin([WY.u1, W + .4], [WY.u1, WY.v1 - .4], tylPlan, .4, 'kurnik_plot'); lin([3, W + .4], [4.1, W + .4], naPlan, .45, 'kurnik_lawka'); d(...naPlan(.75, W + .5), .5, 'kurnik_beczka'); d(...naPlan(1.9, W + .3), .5, 'kurnik_skrzynia');
   for (const s of STOSY) lin([s.u0, FS - .2], [s.u1, FS - .2], na11, .5, 'drewno'); d(...na11(10.9, 9.6), .5, 'drewno'); d(...na11(9.55, 9.55), .8, 'drewno'); return K;
 })();
 

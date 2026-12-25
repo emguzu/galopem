@@ -1,7 +1,7 @@
 
 
 
-import {PRZEJEZDNE, sciany, plyta, niskiDach} from './wiaty.js';
+import {PRZEJEZDNE, sciany, plyta, niskiDach, dachLodzi} from './wiaty.js';
 import {gruntTarasu, odPrzeszkody, naTarasie, OBRYSY} from '../swiat/budynki/taras_grunt.js';
 import {M, poklad, podloze, odlegloscWielokata, wWielokacie, SKOKI} from '../swiat/mapa.js';
 const KOM = 8, SZER_PRZESZKODY = {klody: 3.7, dyszel: 3.3}, TWARDE = new Set(['klody', 'mur']);
@@ -22,7 +22,7 @@ export function stworzSwiat({wysokosc, jezioro = M.jezioro, pnie = [], granice =
   
   S.schowaj = test => { for (const L of siatka.values()) for (const o of L) o.nie = !!test && test(o.W ? (o.r[0] + o.r[2]) / 2 : o.x, o.W ? (o.r[1] + o.r[3]) / 2 : o.y, o.id); };
   for (const q of sciany()) q.obrys ? dodaj(q) : S.dodajPien(q.x, q.y, q.r, 'slup');
-  S.niskiDach = niskiDach; S.usunPnie = id => { for (const [k, L] of siatka) { const n = L.filter(o => o.id !== id); if (n.length !== L.length) siatka.set(k, n); } };
+  S.niskiDach = niskiDach; S.dachLodzi = dachLodzi; S.usunPnie = id => { for (const [k, L] of siatka) { const n = L.filter(o => o.id !== id); if (n.length !== L.length) siatka.set(k, n); } };
   const PUSTA = [], blisko = (x, y) => siatka.get(kl(Math.floor(x / KOM), Math.floor(y / KOM))) || PUSTA;
 
 

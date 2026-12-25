@@ -15,17 +15,16 @@ function dom(z) {
   for (const a of [-h, h]) { if (a > 0) pr([a, -b, s.okap], [a, b, s.okap], .035); else for (const e of [-1, 1]) pr([a, e * d, s.okap], [a, e * b, s.okap], .035); for (const e of [-1, 1]) { pr([a, e * d, a < 0 ? .02 : c0], [a, e * d, zD], .035); if (a > 0) z.blisko(() => pr([a, e * b, s.okap - .05], [a, e * d, c0 + .05], .02)); } }
 
   { const x = -h - .06, y0 = d + .02, y1 = d * 3 - .02; pr([x, -d, 1.93], [x, y1 + .1, 1.93], .055); for (const y of [y0, y1]) pr([x, y, .06], [x, y, 1.9], .042); for (const q of [.08, .72, 1.08, 1.86]) pr([x, y0, q], [x, y1, q], .04); }
-  { const a = .3, f = .26, k = (s.kal - s.okap) / b, P = (q, y, w = 0) => [q, -y, s.kal - k * y + w]; for (const q of [a, a + da]) pr(P(q, .08, .04), [q, -.78, s.kal - k * .78 + .3], .028); pr([a, -.78, s.kal - k * .78 + .3], [a + da, -.78, s.kal - k * .78 + .3], .03); void f; z.blisko(() => pr(P(a + da / 2, .7), [a + da / 2, -.76, s.kal - k * .76 + .28], .018)); }
+  if (0)  { const a = .3, f = .26, k = (s.kal - s.okap) / b, P = (q, y, w = 0) => [q, -y, s.kal - k * y + w]; for (const q of [a, a + da]) pr(P(q, .08, .04), [q, -.78, s.kal - k * .78 + .3], .028); pr([a, -.78, s.kal - k * .78 + .3], [a + da, -.78, s.kal - k * .78 + .3], .03); void f; z.blisko(() => pr(P(a + da / 2, .7), [a + da / 2, -.76, s.kal - k * .76 + .28], .018)); }
 
   const y0 = b - .31; for (const e of [-1, 1]) z.box(.05, e * y0, 0, s.dl - .3, .52, .24, {c: '#c09468', t: 'deski', gora: {c: '#5b4433', t: 'slama'}});
   for (const e of [-1, 1]) for (let i = 0; i < 7; i++) {
-    if (e < 0 && i === 6) continue; const a = -h + .42 + i * .58, y = e * (y0 + .02), pap = i === 2 || i === 5, wys = pap ? .62 : 1.12 + z.los(0, .22);
+    if (e < 0 && i === 6 || (e < 0 ? i === 1 || i === 4 : i === 2 || i === 5) ) continue; const a = -h + .42 + i * .58, y = e * (y0 + .02), pap = i === 2 || i === 5, wys = pap ? .62 : 1.12 + z.los(0, .22);
     z.rura([[a, y, .22], [a + z.los(-.03, .03), y, .24 + wys * .5], [a + z.los(-.05, .05), y - e * .02, .24 + wys]], .011, 4, {c: pap ? '#6d9248' : '#8aa85a', bezk: 1}); if (!pap) z.blisko(() => z.rura([[a, y, .24 + wys], [a, y - e * .1, s.okap + .22]], .004, 3, {c: '#e6dcc2', bezk: 1}));
     const n = pap ? 8 : 13; for (let q = 0; q < n; q++) { const t = (q + .4) / n, az = q * 2.4 + z.los(-.4, .4), aisle = -e * sin(az) > .25 ? .62 : 1; K.lisc(z, pap ? 'galaz_h' : 'galaz_ro', a, y, .32 + t * wys, az, z.los(.1, .5), z.los(-.9, -.3), (pap ? .28 : mix(.5, .3, t)) * aisle, pap ? .24 : mix(.46, .3, t) * (aisle < 1 ? .8 : 1), z.z(...ZIEL), {dol: .8, w: .06}); }
     for (let q = 0; q < (pap ? 4 : 6); q++) { const t = .12 + (q >> 1) * .24 + (q % 2) * .05, k = (q >> 1) * 2.1 + i, r = pap ? .034 : z.los(.032, .046), f = () => owoc(z, a + cos(k) * .1 + (q % 2) * .05, y - e * (.09 + .08 * abs(sin(k))), .36 + t * wys, r, pap ? z.z('#c93a26', '#e39a2c') : z.z('#d8362b', '#e2502f', '#ecab36', '#9cba4e')); if (q < 2) f(); else z.blisko(f); }
   }
   z.blisko(() => { const y = -(b - .3), a = h - .5; z.box(a, y, .24, .56, .46, .04, {c: '#c79c6c', t: 'deski'}); for (const q of [-.16, .02, .18]) { z.tocz(a + q, y + .06, .28, [[.05, 0], [.07, .11], [.06, .11], [0, .1]], 7, {c: '#b9693f', t: 'glina'}); K.kepka(z, 'zurawka', a + q, y + .06, .38, 4, .12, .1, ['#93b85a', '#7da84c'], .3, 1.1); }
-    z.tocz(-h + .5, -.33, .015, [[.09, 0], [.105, .2], [.045, .235]], 9, {c: '#b7c2c6', t: 'metal'}); z.rura([[-h + .58, -.33, .06], [-h + .8, -.33, .27]], .013, 5, {c: '#b7c2c6'});
     z.rura([[-.2, b - .34, .3], [-.12, b - .4, 1.3], [-.1, .5, 1.92]], .012, 4, {c: '#8aa85a', bezk: 1}); z.tocz(-.1, .52, 1.62, [[0, -.12], [.075, -.06], [.085, .02], [.04, .1], [.018, .2]], 8, {c: '#efab2c'}); });
   for (let i = 0; i < 3; i++) K.lisc(z, 'tarcza', -.1 + i * .12 - .1, .6, 1.72 + i * .08, 1.6 + i * 2, .3, -.6, .3, .28, '#86ab52', {w: .05});
 
