@@ -68,7 +68,7 @@ function zywoplot(Z, a, p, kat, H) {
 function klody(Z, a, p, kat, H) {
   const g = H(a.x, a.y), W = 3.7, h = p.wys; Z.grunt(g, .35, .62); Z.w(a.x, a.y, g, kat + 90, z => {
     z.plama(0, 0, W / 2, .5); const r1 = h * .34, r2 = h * .3, pn = (y, zz, r, c) => z.rura([[-W / 2 + z.los(-.15, .1), y, zz], [0, y + z.los(-.03, .03), zz + .02], [W / 2 + z.los(-.1, .15), y, zz]], [r * 1.13, r * .96, r * 1.04], 10, {t: 'kora', c, kon: '#f2cd8c'});
-    pn(-r1 * .98, r1 * .92, r1, '#96734f'); pn(r1 * .98, r1 * .92, r1 * .96, '#a58058'); pn(0, h - r2, r2, '#b88f60'); for (const s of [-1, 1]) for (const y of [-1, 1]) z.belka([s * (W / 2 - .45), y * r1 * 2.02, 0], [s * (W / 2 - .45), y * r1 * 1.9, h * .84], .12, {c: '#8a6240', t: 'kora', kon: '#f2cd8c'});
+    pn(-r1 * .98, r1 * .92, r1, '#cfa572'); pn(r1 * .98, r1 * .92, r1 * .96, '#dbb27c'); pn(0, h - r2, r2, '#ecc48c'); for (const s of [-1, 1]) for (const y of [-1, 1]) z.belka([s * (W / 2 - .45), y * r1 * 2.02, 0], [s * (W / 2 - .45), y * r1 * 1.9, h * .84], .12, {c: '#c08a5a', t: 'kora', kon: '#f2cd8c'});
     z.blisko(() => { for (let i = 0; i < 7; i++) { const x = z.los(-W / 2 + .2, W / 2 - .2); z.glaz(x, z.los(-.05, .05), h - .015, z.los(.12, .3), .1, .035, {d: 0, c: '#6d8c3a', t: 'gladkie'}); } for (let i = 0; i < 4; i++) { const x = z.los(-W / 2, W / 2), s = z.z(-1, 1); z.tocz(x, s * r1 * 2.05, 0, [[.045, 0, '#efe2c8'], [.035, .11, '#d8432c'], [.12, .13, '#d8432c'], [.08, .2, '#d8432c'], [0, .23]], 7, {}); } for (const s of [-1, 1]) for (let q = 0; q < 5; q++) z.glaz(s * (W / 2 + .1) + z.los(-.2, .2), z.los(-.5, .5), .04, .12, .1, .09, {d: 0, mech: .7}); z.rura([[W * .2, .02, h - .05], [W * .23, .1, h + .22], [W * .27, .08, h + .34]], [.035, .012], 5, {t: 'kora', c: '#7a5f48'}); });
   });
 }

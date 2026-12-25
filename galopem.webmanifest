@@ -1,0 +1,1 @@
+{"name": "Galopem po ogień", "short_name": "Galopem", "start_url": "./index.html", "scope": "./", "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "landscape", "background_color": "#dd9d86", "theme_color": "#d9968a", "icons": [{"src": "obrazy_startowe/ikona180.png", "sizes": "180x180", "type": "image/png"}]}

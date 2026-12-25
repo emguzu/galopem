@@ -8,7 +8,11 @@
 <meta name="apple-mobile-web-app-title" content="Galopem">
 <title>Galopem po ogień</title>
 <link rel="icon" type="image/webp" href="obrazy_startowe/ikona.webp"><link rel="apple-touch-icon" href="obrazy_startowe/ikona180.png">
-<link rel="stylesheet" href="gra/gra.css">
+<link rel="manifest" href="galopem.webmanifest"><link rel="stylesheet" href="gra/gra.css">
+<style>.naekran{position:absolute;left:50%;translate:-50%;bottom:calc(76px + var(--sd,0px));z-index:2;margin:0!important;padding:3px 14px 4px;border-radius:14px;background:#2b2036d9;color:#fff6e2;font:600 13px/1.3 system-ui;border:0;max-width:92vw}@media (max-aspect-ratio:1/1){.naekran{bottom:auto;top:calc(24vh)}}</style>
+<script>/* w Safari na iPhonie paskow nie da sie schowac: podpowiedz, jak dodac gre do ekranu poczatkowego */
+addEventListener('DOMContentLoaded',()=>{try{const ios=/iPhone|iPod/.test(navigator.userAgent),app=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;if(!ios||app||top!==self||localStorage.getItem('mania3d.naekran'))return;const b=document.createElement('button');b.className='naekran';b.textContent='Cały ekran: Udostępnij → Do ekranu początkowego  ✕';b.onclick=e=>{e.stopPropagation();b.remove();localStorage.setItem('mania3d.naekran','1')};document.getElementById('lad').append(b);}catch{}});</script>
+
 <style>
 /* EKRAN STARTOWY: okladka (obrazy robi narzedzia/obrazy_startowe.py). Styl jest tutaj, zeby obraz byl widoczny od pierwszej chwili. Zostaje pod .lad do konca wczytywania, potem przenika w menu z zywym koniem. */
 .lad{background:none}.lad:not(.gotowe){background:#dd9d86}

@@ -65,5 +65,6 @@ export class Kamera {
   
   wLesie(a, dt, zim) { if (!this.sw.gestoDrzew) return 0; this.licL = (this.licL || 0) + 1; if (this.licL % 10 === 1 || zim) this.lasC = max(this.sw.gestoDrzew(a.x, a.y), this.sw.gestoDrzew(this.p[0], this.p[1])); return this.las = zim ? this.lasC : (this.las || 0) + ((this.lasC || 0) - (this.las || 0)) * ZW(1.4, dt); }
   
-  odMuru(x0, y0, x1, y1) { const L = hypot(x1 - x0, y1 - y0), n = max(4, Math.ceil(L / .7)); for (let i = 1; i <= n; i++) { const t = i / n, q = this.sw.odSciany(mix(x0, x1, t), mix(y0, y1, t), 1.3); if (q.d < .35 && !/drzewo|pien|slup|klomb|glaz|latarnia|palenisko|naczynia|sprzet|koryto|pompa|porecz|plot|lawk|tasma|bariera/.test(q.co)) return max(this.ost === 'pieszo' ? .14 : .42, (i - 1) / n); } return 1; }
+  odMuru(x0, y0, x1, y1) { const L = hypot(x1 - x0, y1 - y0), n = max(4, Math.ceil(L / .7)); for (let i = 1; i <= n; i++) { const t = i / n, q = this.sw.odSciany(mix(x0, x1, t), mix(y0, y1, t), 1.3); if (q.d < .35 && !/drzewo|pien|slup|klomb|glaz|latarnia|palenisko|naczynia|sprzet|koryto|pompa|porecz|plot|lawk|tasma|bariera/.test(q.co)) return max(this.ost === 'pieszo' ? .14 : .42, (i - 1) / n); }
+    for (let t = 1; t > .3; t -= .1) { const q = this.sw.odSciany(mix(x0, x1, t), mix(y0, y1, t), 1.3); if (!(q.d < .25 && q.R > .45 && /drzewo|pien/.test(q.co))) return t; }  return .3; }
 }

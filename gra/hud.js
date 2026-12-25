@@ -78,6 +78,7 @@ export class Hud {
   pauza(u, Z) {
     const wZawodach = !!Z, uw = el('small', 'uw', 'Zmiana od następnego startu.'), na = this.na, op = this.opowiesc, d = el('div', '', this.duzy('Jedź dalej', () => na('wznow'), 'ceg'));
     if (wZawodach) d.append(el('div', 'rzad', this.duzy('Od nowa', () => na('restart')), this.duzy('Zakończ', () => na('koniecZawodow')))); else d.append(this.duzy('Moja postać i koń', () => na('wyglad')), el('div', 'rzad', this.duzy('Konkurencje', () => na('lista')), this.duzy(op ? 'Jazda bez opowieści' : 'Opowieść', () => na(op ? 'swobodnie' : 'opowiesc'))));
+    d.append(this.duzy('Wyjdź z gry', () => na('wyjdz')));
     const us = el('div', 'ust', 'Poziom', this.wybor(POZIOMY, u.poziom, v => { na('ust', ['poziom', v]); uw.classList.toggle('jest', wZawodach && v !== Z.J.poziom); }), uw, 'Kieruj', this.wybor([['wodze', 'Kciukiem'], ['strzalki', 'Strzałki'], ['przechyl', 'Przechył']], u.uklad, v => na('ust', ['uklad', v])), 'Kciuk', this.wybor([[false, 'Lewy kieruje'], [true, 'Prawy']], !!u.lewa, v => na('ust', ['lewa', v])), 'Obraz', this.wybor([['auto', 'Sam'], ['ladny', 'Ładny'], ['szybki', 'Szybki']], u.obraz, v => na('ust', ['obraz', v])), 'Dźwięk', el('div', 'dzw', this.wybor([[true, 'Gra'], [false, 'Cicho']], u.dzwiek, v => na('ust', ['dzwiek', v])), Object.assign(el('button', 'wiecej', 'Głośność'), {onclick: () => na('glosnosc')}))); this.ekran(kart('div', 'plansza', el('h1', '', 'Pauza'), el('div', 'dwa', d, us)));
   }
   
