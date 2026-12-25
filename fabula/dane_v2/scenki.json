@@ -1,0 +1,32 @@
+{
+"_opis": "Scenki drugiej opowieści. Schemat jak w dane/scenki.json. Nowe pola: krotka (wolno krócej niż 10 s), zGory (kamera świadomie wyżej niż oczy dziecka). Ogień z polem daleki: true widać z bardzo daleka; dopóki gra nie rysuje go sama, chleb.js dokłada na ekranie małą poświatę.",
+"mrugniecie": {"tytul": "Ogień mruga", "paleta": "osada_swit", "krotka": true, "zGory": true, "ujecia": [
+  {"dl": 3.8, "kotwica": {"obiekt": "palenisko", "m": "osada"}, "kam": [[0, 46, -30, 19, 0, 0, 2, 40], [1, 40, -26, 17, 0, 0, 2, 36]],
+   "napisy": [[0.3, 3.6, "Ogień mrugnął. Raz. Dwa."]],
+   "zdarzenia": [[0, "ogien", {"moc": 1, "daleki": true, "gdzie": {"obiekt": "palenisko", "m": "osada"}}], [1.1, "ogien", {"moc": 0.3, "daleki": true, "gdzie": {"obiekt": "palenisko", "m": "osada"}}], [1.5, "ogien", {"moc": 1, "daleki": true, "gdzie": {"obiekt": "palenisko", "m": "osada"}}], [2.2, "ogien", {"moc": 0.3, "daleki": true, "gdzie": {"obiekt": "palenisko", "m": "osada"}}], [2.6, "ogien", {"moc": 1, "daleki": true, "gdzie": {"obiekt": "palenisko", "m": "osada"}}]]}
+]},
+"mgla": {"tytul": "Ktoś w bramie", "paleta": "osada_swit", "krotka": true,
+  "zostaje": {"paleta": "osada_swit", "mgla": 0.5, "aktorzy": [{"kto": "mysz", "poza": "jedzie"}]}, "ujecia": [
+  {"dl": 5.6, "kotwica": {"obiekt": "brama_grodu", "m": "osada"}, "kam": [[0, 11, -13, 1.1, 0, 0, 2.6, 40], [1, 8.5, -10, 1.1, 0, 0, 2.4, 36]],
+   "napisy": [[0.4, 5.2, "Ktoś stał w bramie. Mgła mrugnęła i już go nie było."]],
+   "zdarzenia": [[0, "osada", {"ozywa": true}], [0, "aktor", {"kto": "garncarka", "dx": -1.7, "dy": 1.8, "poza": "macha"}], [3.8, "aktor", {"kto": "garncarka", "poza": "znika"}], [4.3, "osada", {"ozywa": false}]]}
+]},
+"osada_ozywa": {"tytul": "Osada ożywa", "paleta": "osada_swit",
+  "zostaje": {"paleta": "osada_swit", "mgla": 0.35, "aktorzy": [{"kto": "mysz", "poza": "jedzie"}, {"kto": "garncarka", "gdzie": {"obiekt": "brama_grodu", "m": "osada"}, "dx": -1.7, "dy": 1.8, "poza": "wita"}]}, "ujecia": [
+  {"dl": 5, "kotwica": {"obiekt": "brama_grodu", "m": "osada"}, "kam": [[0, 10, -12, 1.1, 0, 0, 2.2, 50], [1, 4.4, -5.4, 1.2, -6, 7, 2, 50]],
+   "napisy": [[0.4, 4.7, "Za bramą powinna być trawa. Tylko trawa i stary wał."]], "zdarzenia": [[0, "paleta", {"id": "osada_swit"}], [0.5, "osada", {"ozywa": true}]]},
+  {"dl": 5.6, "kotwica": {"obiekt": "palenisko", "m": "osada"}, "kam": [[0, 7, -7, 1.0, 0, 0, 1, 50], [0.5, 9, -1, 1.1, 0, 0, 1.6, 52], [1, 8, 5, 1.2, 0, 0, 2, 52]],
+   "napisy": [[0.4, 5.3, "A tu dym, chaty i ogień. Ten sam, który mrugał."]], "zdarzenia": [[0, "ogien", {"moc": 1, "gdzie": {"obiekt": "palenisko", "m": "osada"}}]]}
+]},
+"final": {"tytul": "Drugi ogień", "paleta": "ognisko_noc", "zGory": true,
+  "zostaje": {"paleta": "ognisko_noc", "aktorzy": [{"kto": "mysz", "gdzie": {"x": 134.63, "y": 78.1}, "kat": -60, "poza": "stoi"}, {"kto": "gutek", "gdzie": {"x": 137.35, "y": 76.75}, "kat": 170, "poza": "stoi"}, {"kto": "witek", "gdzie": {"x": 133.7, "y": 77.1}, "kat": -40, "poza": "stoi"}]}, "ujecia": [
+  {"dl": 5.6, "kotwica": {"x": 135.76, "y": 79.07}, "kam": [[0, 1.5, -5.4, 1.45, 0.1, 0, 1.75, 50], [1, 0.9, -4.3, 1.5, 0.15, 0, 1.95, 48]],
+   "napisy": [[0.4, 5.2, "Piec oddycha. Na ciepłym kominie siada paw."]], "zdarzenia": [[0, "ogien", {"moc": 1.2, "co": "piec", "gdzie": {"obiekt": "piec_chlebowy", "inaczej": {"obiekt": "ruina_z_glazow"}}}]]},
+  {"dl": 8.8, "kotwica": {"obiekt": "palenisko", "m": "osada"}, "kam": [[0, 14, -78, 26, 4, 70, 0, 46], [1, 12, -72, 29, 6, 90, 0, 42]],
+   "napisy": [[0.5, 3.6, "Ogień na cyplu mruga. Dwa razy, jak zawsze."], [4.2, 8.4, "A za jeziorem, pierwszy raz, ktoś odpowiada."]],
+   "zdarzenia": [[0, "ogien", {"moc": 1, "daleki": true, "gdzie": {"obiekt": "palenisko", "m": "osada"}}], [1, "ogien", {"moc": 0.3, "daleki": true, "gdzie": {"obiekt": "palenisko", "m": "osada"}}], [1.4, "ogien", {"moc": 1, "daleki": true, "gdzie": {"obiekt": "palenisko", "m": "osada"}}], [2.1, "ogien", {"moc": 0.3, "daleki": true, "gdzie": {"obiekt": "palenisko", "m": "osada"}}], [2.5, "ogien", {"moc": 1, "daleki": true, "gdzie": {"obiekt": "palenisko", "m": "osada"}}],
+     [4.2, "ogien", {"moc": 0.4, "co": "drugi", "daleki": true, "gdzie": {"obiekt": "ogien_za_jeziorem", "inaczej": {"x": -262, "y": 424}}}], [5.4, "ogien", {"moc": 1, "co": "drugi", "daleki": true, "gdzie": {"obiekt": "ogien_za_jeziorem", "inaczej": {"x": -262, "y": 424}}}]]},
+  {"dl": 5.2, "kotwica": {"x": 134.63, "y": 78.1}, "kam": [[0, 1.5, -1.95, 0.75, 0.05, 0, 0.42, 42], [1, 1.05, -1.4, 0.68, 0.03, 0, 0.42, 38]],
+   "napisy": [[0.4, 4.9, "Pierwsza bułka jest wielkości orzecha. Dla myszy."]], "zdarzenia": [[0, "aktor", {"kto": "mysz", "dx": 0, "dy": 0, "kat": -55, "poza": "bulka"}]]}
+]}
+}

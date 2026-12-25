@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pl">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d9968a">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Galopem">
+<title>Galopem po ogień</title>
+<link rel="icon" type="image/webp" href="obrazy_startowe/ikona.webp"><link rel="apple-touch-icon" href="obrazy_startowe/ikona180.png">
+<link rel="stylesheet" href="gra/gra.css">
+<style>
+/* EKRAN STARTOWY: okladka (obrazy robi narzedzia/obrazy_startowe.py). Styl jest tutaj, zeby obraz byl widoczny od pierwszej chwili. Zostaje pod .lad do konca wczytywania, potem przenika w menu z zywym koniem. */
+.lad{background:none}.lad:not(.gotowe){background:#dd9d86}
+.okl{position:absolute;inset:0;z-index:-1;overflow:hidden;container-type:size;opacity:1;transition:opacity 1.4s ease-in-out,visibility 0s 1.4s;pointer-events:none}
+.okl>div{--s:max(100vw,177.78vh);position:absolute;width:var(--s);aspect-ratio:16/9;left:calc((100vw - var(--s))*.6);top:calc((100vh - var(--s)*.5625)*.6);transform-origin:62% 62%;background:url(data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAACQBACdASoYAA4APt1apkyopSOiMAgBEBuJZgCdMoRwACnK1hbqxvPZK9+RQAAA/sVC6bT9K/PjpUyar03b/Q+EERPWVdBTl2RKjFC/VPLkL/dB5EYqb58cOXW6eN12ZUOB38/GE+IqsrZ0bgIoIv3W064Z+F6Yjlh7Wt+BJlbt4X3seWRgAAAA) 0 0/100% 100%;animation:okl 40s cubic-bezier(.3,0,.5,1) forwards}
+@supports (width:1cqw){.okl>div{--s:max(100cqw,177.78cqh);left:calc((100cqw - var(--s))*.6);top:calc((100cqh - var(--s)*.5625)*.6)}}
+.okl img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.okl i{position:absolute;left:18.8%;top:49.9%;border-radius:50%;translate:-50% -50%;background:radial-gradient(closest-side,#ffe9a0,#ffb03ccc 28%,#ff7a2055 60%,#ff7a2000)}
+.okl .og1{width:9%;height:16%;opacity:.35;animation:zar 3.1s ease-in-out infinite}.okl .og2{width:2.6%;height:5.4%;top:49.6%;opacity:.6;animation:plo .83s ease-in-out infinite}.okl .og3{width:1.9%;height:7.5%;top:54.6%;opacity:.3;animation:zar 1.7s ease-in-out -.6s infinite}
+@keyframes okl{to{transform:scale(1.07)}}
+@keyframes zar{0%,100%{opacity:.24}22%{opacity:.5}40%{opacity:.3}63%{opacity:.58}80%{opacity:.36}}
+@keyframes plo{0%,100%{opacity:.45;transform:scale(.9,.9)}30%{opacity:.9;transform:scale(1.05,1.22)}52%{opacity:.55;transform:scale(1,.95)}74%{opacity:.82;transform:scale(.94,1.12)}}
+@media (max-aspect-ratio:4/5){.okl>div{--s:max(100vw,46.13vh);aspect-ratio:952/2064;left:calc((100vw - var(--s))*.5);top:auto;bottom:0;transform-origin:50% 100%;background-image:url(data:image/webp;base64,UklGRvIAAABXRUJQVlA4IOYAAADQBQCdASoYADQAPt1oq1IopaOjpApJEBuJQBcGBRHSWEP5dMWAwicsKKwmy9cH/rFSJZK4O1qAAP7rg7VPiX6p4dubIij6lb9dFHnFHM4Epe+nZnInPzrbbmE7Ny5JviuInRgLHhdNCQIed20XvWyllOb+maib3CTlrDBCCunEAuuWaG6YhD1S8LcAXwlAH/RzIymc9OcJv6jca8QIVquiltCLB8UKGsSX5WRn0fFNA2jN3td3l6YXFSOGsb1gEiOAV8Ci9wHt4JL3eIFkHjsVcyhgdhnxz6QU/Ia3QwYjOBX6r4AAAA==)}.okl i{display:none}@keyframes okl{to{transform:scale(1.035)}}}
+@supports (width:1cqw){@media (max-aspect-ratio:4/5){.okl>div{--s:max(100cqw,46.13cqh);left:calc((100cqw - var(--s))*.5);top:auto}}}
+.lad.gotowe .okl{opacity:0;visibility:hidden}.lad.gotowe .okl>div,.lad.gotowe .okl i{animation-play-state:paused}
+.lad.gotowe{animation:none}.lad h1{transform-origin:50% 0;transition:transform 1.2s cubic-bezier(.3,0,.2,1)}
+.lad:not(.gotowe){place-content:start center;padding-top:calc(9vh + var(--sg))}
+.lad:not(.gotowe) .pasek{position:absolute;left:50%;translate:-50%;bottom:calc(14px + var(--sd));margin:0!important;width:min(240px,46vw);height:7px;box-sizing:border-box;border:0;border-radius:4px;overflow:hidden;background:#fff6e273;box-shadow:0 0 0 1.5px #2b203688}.lad:not(.gotowe) .pasek i{background:#fff6e2;border-radius:4px;transition:transform .4s linear}
+.lad:not(.gotowe) p{position:absolute;left:0;right:0;bottom:calc(25px + var(--sd));font-size:16px;font-weight:700;color:#fff6e2;-webkit-text-stroke:4px #2b2036cc;paint-order:stroke fill}
+.lad:has(.jeszcze) .pasek{display:none}.lad:has(.jeszcze) p{position:static;font-size:20px}
+.lad .menu{transition:opacity .9s .35s,visibility 0s .35s,translate .9s .35s cubic-bezier(.2,.7,.2,1)}.lad:not(.gotowe) .menu{bottom:calc(58px + var(--sd))}.lad:not(.gotowe):not(.wybor) .menu{opacity:0;visibility:hidden;translate:0 14px}.lad.wybor .menu{transition-delay:0s;transition-duration:.35s}
+@media (orientation:landscape) and (max-height:520px){.lad:not(.gotowe){padding-top:calc(4vh + var(--sg))}.lad h1{font-size:min(88px,8.6vw);white-space:nowrap}.lad:not(.gotowe) h1{transform:scale(.83)}}
+@media (max-aspect-ratio:4/5){.lad h1{text-wrap:balance}.lad:not(.gotowe) h1{transform:translateY(3vh) scale(1.3)}}
+@media (prefers-reduced-motion:reduce){.okl>div,.okl i{animation:none}.okl,.lad h1,.lad .menu{transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+<div class="lad" id="lad"><div class="okl" aria-hidden="true"><div><picture><source media="(max-aspect-ratio:4/5)" srcset="obrazy_startowe/pion.webp"><img src="obrazy_startowe/poziom.webp" alt="" fetchpriority="high" draggable="false"></picture><i class="og1"></i><i class="og3"></i><i class="og2"></i></div></div><h1>Galopem po ogień</h1><div class="pasek" role="progressbar" aria-label="Wczytywanie"><i id="pas"></i></div><p id="co">Otwieramy bramę</p></div>
+<script type="module">
+// pojedynczy blad sieci (503, zerwane Wi-Fi) nie konczy wczytywania: pliki danych probuja sie do trzech razy
+{ const f0 = window.fetch.bind(window), cz = ms => new Promise(f => setTimeout(f, ms)); window.fetch = async (u, o) => { for (let i = 0; ; i++) { try { const w = await f0(u, o); if (w.ok || w.status < 500 && w.status !== 429 && w.status !== 408 || i > 2) return w; } catch (e) { if (i > 2 || e.name === 'AbortError') throw e; } await cz(350 * 2 ** i); } }; }
+const wroc = (() => { try { const q = JSON.parse(sessionStorage.getItem('mania3d.wroc')); sessionStorage.removeItem('mania3d.wroc'); return q; } catch { return null; } })(); window.wrocDo = wroc;
+const lad = document.getElementById('lad'), pas = document.getElementById('pas'), co = document.getElementById('co'); window.bledy = [];
+addEventListener('error', e => window.bledy.push(e.message)); addEventListener('unhandledrejection', e => window.bledy.push(String(e.reason?.message || e.reason)));
+try {
+  // tytul i przyciski sa od razu, swiat wstaje za nimi; wybor zrobiony wczesniej czeka, az bedzie gdzie jechac
+  const Q = new URLSearchParams(location.search), {Hud} = await import('./gra/hud.js'), {papier} = await import('./fabula/rysunki.js'), {duzy} = Hud.prototype; let gra = null, raz = false, chce = null, etapT = '', proc = 0;
+  const men = document.createElement('div'); men.className = 'hud menu'; men.style.setProperty('--papier', `url(${papier()})`);
+  const zapis = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, trwa = z => !!z?.etap && !(['a_psik', 'za_nosem'].includes(z.etap) && !(z.krok > 2)), nrZ = Q.get('opowiesc') === '2' ? 2 : 3, wOpow = trwa(zapis(nrZ === 2 ? 'mania3d.fabula.chleb' : 'mania3d.fabula.ogien')), jezdzil = !!zapis('mania3d.jazda')?.nauka?.jazda;
+  const napisz = () => { if (window.padlo) return; co.textContent = chce ? `Siodłamy… ${Math.round(proc * 100)}%` : etapT; };
+  window.nrOpowiesci = nrZ;
+  const jedz = async (tryb = 'swobodnie') => { if (raz) return; if (!gra) { window.wybranyTryb = chce = tryb; men.remove(); napisz(); return; } raz = true; men.remove(); if (!gra.calosc) { co.textContent = 'Jeszcze chwilka'; gra.siodlamy = true; lad.classList.add('czeka'); } await gra.reszta; await gra.ruszaj(tryb); lad.classList.add('nie'); setTimeout(() => lad.remove(), 700); };
+  const guz = (t, f, id, k = '') => { const b = duzy(t, f, k); b.id = id; men.append(b); return b; };
+  guz(wOpow ? 'Opowieść: jedziemy dalej' : 'Opowieść', () => jedz('opowiesc'), 'b_opowiesc', 'ceg'); guz('Swobodna jazda', () => jedz(), 'b_swobodnie');
+  { const w = Hud.prototype.wybor, z = zapis('mania3d.jazda'), m = z?.ust?.v ? z.ust.poziom : 'srednio', d = document.createElement('div'); d.className = 'poziomy'; d.append('Kto gra?', w([['latwo', '6 lat'], ['srednio', '9 lat'], ['trudno', 'Dorosły']], m, v => { window.wybranyPoziom = v; if (gra) gra.akcja('ust', ['poziom', v]); })); men.append(d); }
+  const bW = guz('Moja postać i koń', () => { if (!gra) return; lad.classList.add('schowaj'); gra.akcja('wyglad'); const w = () => gra.stan === 'menu' ? lad.classList.remove('schowaj') : setTimeout(w, 120); setTimeout(w, 200); }, 'b_wyglad'); bW.disabled = true;
+  const sam = wroc?.tryb ? wroc.tryb : Q.has('start') || Q.has('od_razu') ? 'swobodnie' : Q.has('opowiesc') && !Q.has('menu') ? 'opowiesc' : null; if (!sam) { lad.classList.add('zmenu'); lad.append(men); lad.addEventListener('click', () => lad.classList.add('wybor'), {once: true}); /* okladka bez przyciskow; dotkniecie w czasie wczytywania pokazuje je wczesniej */ } window.menuPo = Math.round(performance.now());
+  addEventListener('keydown', e => { if (!raz && !chce && !sam && ['Enter', 'Space'].includes(e.code) && (!gra || gra.stan === 'menu') && !men.contains(document.activeElement)) jedz(wOpow || !jezdzil ? 'opowiesc' : 'swobodnie'); });
+  // dzwiek wstaje przed swiatem: juz pierwsze dotkniecie (np. "Swobodna jazda", gdy gra sie jeszcze wczytuje) odblokowuje go na iPhonie
+  if (!Q.has('cicho')) window.dzwiekWczesny = Promise.all([import('./dzwiek/dzwiek.js'), import('./swiat/mapa.js')]).then(([{Dzwiek}, {M}]) => new Dzwiek({mapa: M, ignorujPrzelacznik: !!zapis('mania3d.jazda')?.ust?.mimoCiszy})).catch(e => { window.bledy.push('dzwiek: ' + e.message); return null; });
+  // pasek: polowa to pobrane bajty (przyrasta takze wtedy, gdy procesor czeka na siec), polowa to budowanie swiata; ile bajtow ma gra, wiemy z poprzedniego razu
+  let bud = 0; const KB = 'mania3d.bajty', RAZEM = Math.max(3e6, zapis(KB) || 7.6e6), bajty = () => performance.getEntriesByType('resource').reduce((a, e) => a + (e.decodedBodySize || e.encodedBodySize || 3e4), 0); try { performance.setResourceTimingBufferSize(900); } catch { /* starsza przegladarka */ }
+  const pasek = () => { const q = Math.min(1, .5 * Math.min(1, bajty() / RAZEM) + .5 * Math.min(1, bud / 2)); proc = Math.max(proc, q); if (proc < .97 && proc - q < .07) proc += .002; /* przy jednym duzym pliku pasek pelznie, ale najwyzej 7% przed prawda */ if (bud >= 2) proc = 1; pas.style.transform = `scaleX(${proc.toFixed(3)})`; napisz(); }; const zeg = setInterval(() => { if (lad.isConnected) pasek(); else { clearInterval(zeg); try { localStorage.setItem(KB, bajty()); } catch { /* bez pamieci */ } } }, 350); etapT = 'Otwieramy bramę';
+  await new Promise(f => requestAnimationFrame(() => setTimeout(f)));
+  const {uruchom} = await import('./gra/gra.js'); window.poziomTeraz = () => { if (gra && window.wybranyPoziom) gra.akcja('ust', ['poziom', window.wybranyPoziom]); };
+  gra = await uruchom({plotno: document.getElementById('c'), postep: (u, t) => { bud = u; if (t) etapT = t; pasek(); }});
+  window.poziomTeraz(); bW.disabled = false; if (sam || chce) jedz(sam || chce); else { lad.classList.add('gotowe'); document.querySelector('meta[name=theme-color]').content = '#8fc0cf'; etapT = ''; co.textContent = ''; }
+  window.gotowe = 1;
+  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || Q.has('diagnoza')) { // DIAGNOZA (zostaje do czasu, az dom i dwor beda widoczne na telefonie wlasciciela; na komputerze ?diagnoza=1): maly przycisk na ekranie tytulowym; pokazuje, co nie wstalo na tym telefonie
+    const g = document.createElement('button'); g.textContent = 'Diagnoza'; g.style.cssText = 'position:fixed;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));z-index:99;min-height:44px;padding:6px 14px;border:2px solid #2b2140;border-radius:6px;background:#f7f1e4;color:#2b2140;font:700 16px sans-serif'; document.body.append(g);
+    const schowaj = setInterval(() => { g.hidden = gra.stan !== 'menu'; }, 500);
+    g.onclick = async () => { const L = []; try { const r = gra.r || gra.renderer, gl = document.getElementById('c').getContext('webgl2'); L.push('bledy: ' + (window.bledy.join(' | ') || 'brak'), 'calosc ' + gra.calosc + ', ekran ' + innerWidth + 'x' + innerHeight + '@' + devicePixelRatio, gl ? 'GL err ' + gl.getError() + ' tex ' + gl.getParameter(gl.MAX_TEXTURE_SIZE) + ' warianty ' + gl.getParameter(gl.MAX_VARYING_VECTORS) + ' lost ' + gl.isContextLost() : 'brak gl', navigator.userAgent.replace(/.*?\((.*?)\).*Version\/([\d.]+).*/, '$1 Safari $2'));
+        const d = {}; gra.scena.traverse(o => { let q = o; while (q.parent && q.parent !== gra.scena) q = q.parent; const n = q.name || '?'; if (!/dom|dwor|taras|pierzeje|silosy|poludnie/.test(n) || !o.isMesh) return; const t = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position?.count || 0) / 3 | 0; const z = d[n] ||= {siatek: 0, tr: 0, wid: 0, nan: 0, grupa: q.visible}; z.siatek++; z.tr += t; if (o.visible) z.wid++; const p = o.geometry.attributes.position; if (p && p.count && !(p.getX(0) === p.getX(0))) z.nan++; }); for (const n in d) L.push(n + ': ' + JSON.stringify(d[n]).replace(/["{}]/g, ''));
+        const lod = await import('./swiat/budynki/lod.js'); if (lod.PUSTE?.length) L.push('puste obrazki: ' + lod.PUSTE.join(', ')); L.push(...lod.stanLod().domy.map(q => q.nazwa + ' ' + q.stan + ' ' + q.bliskoTr)); } catch (e) { L.push('diagnoza: ' + e.message); }
+      const p = document.createElement('pre'); p.textContent = L.join('\n') + '\n\n(dotknij, zeby zamknac)'; p.style.cssText = 'position:fixed;inset:0;z-index:100;margin:0;padding:14px 60px;overflow:auto;background:#1a1528;color:#fff;font:14px/1.35 monospace;white-space:pre-wrap'; p.onclick = () => p.remove(); document.body.append(p); };
+  }
+} catch (e) {
+  console.error(e); window.padlo = 1; window.bledy.push(e.message); window.gotowe = 1; lad.classList.remove('gotowe', 'zmenu', 'schowaj'); document.querySelector('.menu')?.remove(); document.querySelectorAll('.hud:not(.menu)').forEach(q => q.remove());
+  // pierwszy blad: gra sama probuje jeszcze raz; drugi: duzy przycisk (w osadzonej grze nie ma odswiezania strony)
+  let sam = false; try { sam = !sessionStorage.getItem('mania3d.blad'); sessionStorage.setItem('mania3d.blad', '1'); if (wroc) sessionStorage.setItem('mania3d.wroc', JSON.stringify(wroc)); } catch { /* tryb prywatny */ } const jeszcze = () => location.reload();
+  if (sam && !new URLSearchParams(location.search).has('bez_ponowienia')) { co.textContent = 'Zgubiliśmy drogę. Próbujemy jeszcze raz…'; setTimeout(jeszcze, 1500); }
+  else { co.textContent = 'Nie udało się wczytać gry. Sprawdź internet.'; const b = document.createElement('button'); b.className = 'jeszcze'; b.id = 'b_jeszcze'; b.type = 'button'; b.textContent = 'Spróbuj jeszcze raz'; b.onclick = jeszcze; lad.append(b); }
+}
+if (!document.getElementById('b_jeszcze') && window.gra?.stan) try { sessionStorage.removeItem('mania3d.blad'); } catch { /* nic */ }
+</script>
+</body>
+</html>

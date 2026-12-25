@@ -1,0 +1,36 @@
+{
+"_opis": "Album, dział „miejsca”. dziecko = jedno zdanie dla dziecka, tekst = co naprawdę wiadomo, dla dorosłych (własne streszczenie, źródła w materialy/HISTORIA_OSADY.md). pewnosc: wiemy | raczej | niewiemy | legenda | bajka. bajka = zdanie o tym, co dopowiedzieliśmy. nasze: true = miejsce w grze wybraliśmy sami. Bez nazw miejsc i nazwisk.",
+"pewnosci": {
+  "wiemy": {"nazwa": "To wiemy", "opis": "Jest w książkach, dokumentach albo widać do dziś."},
+  "raczej": {"nazwa": "Tak przypuszczamy", "opis": "Są ślady, ale nie ma pewności."},
+  "niewiemy": {"nazwa": "Tego nie wiemy", "opis": "Nikt tego jeszcze nie odkrył."},
+  "legenda": {"nazwa": "Stara opowieść", "opis": "Ludzie opowiadali to w okolicy, a my trochę zmieniliśmy."},
+  "bajka": {"nazwa": "To nasza bajka", "opis": "Wymyślone na potrzeby gry."}
+},
+"karty": [
+  {"id": "o_grod", "tytul": "Gród na cyplu", "pewnosc": "wiemy", "obraz": "brama", "gdzie": {"obiekt": "brama_grodu", "m": "osada"}, "r": 9, "po": "dwa_mosty",
+   "dziecko": "Na końcu cypla naprawdę mieszkali ludzie.", "tekst": "Stał tu słowiański gród, najmocniej zamieszkany w X wieku. Do dziś widać owalny wał nad jeziorem.", "mysz": "Tysiąc lat to dla nas jak wczoraj po obiedzie."},
+  {"id": "o_fosa", "tytul": "Dwa progi, dwa mosty", "pewnosc": "wiemy", "nasze": true, "obraz": "dwa_mosty", "gdzie": {"pomost": "most_fosa"}, "r": 7,
+   "dziecko": "Żeby wejść do grodu, trzeba było minąć dwa rowy.", "tekst": "Jedna fosa dzieliła gród od osady obok, w terenie ma około 17 metrów szerokości. Druga odcinała cały półwysep. Gdzie biegła, nie wiadomo, więc u nas gra ją jar.", "mysz": "Dwa rowy. Bardzo nie lubili niezapowiedzianych gości."},
+  {"id": "o_starsi", "tytul": "Co tu stało wcześniej", "pewnosc": "raczej", "obraz": "wal", "gdzie": {"obiekt": "brama_grodu_mala", "m": "osada"}, "r": 9, "po": "dwa_mosty",
+   "dziecko": "Przed grodem i po grodzie też ktoś tu mieszkał.", "tekst": "Pod wałem są ślady dużo starszej osady, a w XIV wieku stał tu prawdopodobnie zamek z drewna i ziemi. Jak wyglądały, nie wiemy.", "mysz": "Piętrowo mieszkali. Tylko że po kolei."},
+  {"id": "o_domy", "tytul": "Jak wyglądały domy?", "pewnosc": "niewiemy", "obraz": "dom", "gdzie": {"obiekt": "dom_slupowy", "m": "osada"}, "r": 7, "po": "dwa_mosty",
+   "dziecko": "Domy w osadzie narysowaliśmy sami.", "tekst": "Nikt nie wie, jak wyglądały domy akurat w tym miejscu ani ile ich było. W grze stoją na wzór innych osad z dawnych czasów.", "mysz": "Dziura w ścianie na pewno była po lewej."},
+  {"id": "o_drugi", "tytul": "Drugi ogień", "pewnosc": "wiemy", "obraz": "dwa_ognie", "gdzie": {"etap": "chleb"}, "r": 0, "daje": "chleb",
+   "dziecko": "Po drugiej stronie jeziora też ktoś mieszkał.", "tekst": "Przy ujściu rzeki była osada na małej wyspie, z szeroką fosą i mostem.", "bajka": "To, że ognie sobie odpowiadały, wymyśliliśmy.", "mysz": "Teraz co wieczór mówimy sobie dobranoc. Ogniem."},
+  {"id": "o_piec", "tytul": "Piec w ruinie", "pewnosc": "wiemy", "obraz": "piec", "gdzie": {"obiekt": "piec_chlebowy", "inaczej": {"obiekt": "ruina_z_glazow"}}, "r": 13,
+   "dziecko": "W tej ruinie naprawdę pieczono chleb.", "tekst": "W 1880 roku zbudowano tu kuźnię razem z piekarnikiem chleba. Potem piekarnik przeniesiono do kamiennego domku w parku. Źródło opisuje ruinę dwojako: raz jako piekarnik, raz jako kuźnię z piekarnikiem.", "bajka": "Zapalanie pieca ogniem z cypla to bajka.", "mysz": "Dwojako czy trojako, ważne, że ciepło."},
+  {"id": "o_wstyd", "tytul": "Inaczej będzie wstyd", "pewnosc": "wiemy", "obraz": "list", "gdzie": {"etap": "kuznia"}, "r": 0, "daje": "kuznia",
+   "dziecko": "Bez kuźni byłby wstyd. Tak kiedyś napisano.", "tekst": "W 1860 roku zarządca ponaglał urząd: kuźnia i piekarnik są potrzebne szybko, bo konie z dwóch folwarków czekają na podkowy, a bez tego będzie wstyd. Zbudowano je dwadzieścia lat później.", "mysz": "Dwadzieścia lat wstydu. Kopyta się rumieniły."},
+  {"id": "o_1901", "tytul": "Kuźnia z cegły", "pewnosc": "wiemy", "obraz": "data", "gdzie": {"x": 160.6, "y": 194.2}, "r": 6,
+   "dziecko": "Na murze jest rok. Znajdziesz go?", "tekst": "Ceglana kuźnia w rzędzie budynków przy podwórzu powstała w 1901 albo 1902 roku: źródło podaje obie daty. Na wystającej części muru od strony klombu do dziś widać datę 1901.", "mysz": "Kowal mówi, że rok się nie liczy, jeśli pada."},
+  {"id": "o_objazd", "tytul": "Dookoła w jeden dzień", "pewnosc": "legenda", "nasze": true, "obraz": "objazd", "gdzie": {"etap": "objazd"}, "r": 0, "daje": "objazd",
+   "dziecko": "Ile objedziesz w jeden dzień, tyle twoje.", "tekst": "Tak według legendy pewien pasterz koni dostał ziemię: tyle, ile objechał konno w jeden dzień. Legenda jest z innej wsi, tylko ją pożyczyliśmy.", "mysz": "Ja obeszłam dzieżę. Od tej pory jest moja."},
+  {"id": "o_kolory", "tytul": "Ogień do pieca", "pewnosc": "bajka", "obraz": "zar", "gdzie": {"etap": "za_nosem"}, "r": 0,
+   "dziecko": "Garncarka, mgła i ogień, który mruga, to bajka.", "tekst": "Wymyśliliśmy je, bo cypel wygląda, jakby na nie czekał. Prawdziwe są gród, jezioro, ruina pieca i kuźnia.", "mysz": "Przepraszam bardzo. JA jestem prawdziwa."},
+  {"id": "o_podgrodzie", "tytul": "Sąsiedzi za fosą", "pewnosc": "wiemy", "obraz": "chaty", "gdzie": {"miejsce": "podgrodzie"}, "r": 14,
+   "dziecko": "Przed grodem mieszkali sąsiedzi.", "tekst": "Za fosą leżała druga osada. Zajmowała około pół hektara, trochę mniej niż boisko piłkarskie.", "mysz": "Stamtąd pożyczało się sól. I oddawało jutro."},
+  {"id": "o_ochrona", "tytul": "Tu się nie kopie", "pewnosc": "wiemy", "obraz": "lopata", "gdzie": {"miejsce": "osada"}, "r": 12, "po": "dwa_mosty",
+   "dziecko": "Skarby na cyplu zbieramy tylko w grze.", "tekst": "Dawny gród jest zabytkiem. Bez zgody konserwatora nie wolno tu kopać, bo ziemia przechowuje jego historię jak książka.", "mysz": "Nory zgłaszam osobno."}
+]
+}

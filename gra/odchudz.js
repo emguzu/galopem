@@ -1,0 +1,72 @@
+
+
+
+import * as T from '../lib/three.module.js';
+const {floor, hypot, min, max, sqrt, imul} = Math, v3 = new T.Vector3(), M4 = new T.Matrix4(), box = new T.Box3();
+
+/** numer wspolnego punktu dla kazdego wierzcholka (siatka co `kom` metrow) */
+function zlep(P, kom) {
+  const n = P.length / 3; let N = 1024; while (N < n * 2) N *= 2; const tab = new Int32Array(N).fill(-1), nr = new Int32Array(n), K = new Int32Array(n * 3), q = 1 / kom; let ile = 0;
+  for (let i = 0; i < n; i++) { const x = floor(P[i * 3] * q + .5), y = floor(P[i * 3 + 1] * q + .5), z = floor(P[i * 3 + 2] * q + .5); let h = (imul(x, 73856093) ^ imul(y, 19349663) ^ imul(z, 83492791)) & (N - 1); for (;;) { const k = tab[h]; if (k < 0) { tab[h] = ile; K[ile * 3] = x; K[ile * 3 + 1] = y; K[ile * 3 + 2] = z; nr[i] = ile++; break; } if (K[k * 3] === x && K[k * 3 + 1] === y && K[k * 3 + 2] === z) { nr[i] = k; break; } h = (h + 1) & (N - 1); } }
+  return {nr, ile};
+}
+const plaskie = a => { if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute && !a.normalized) return a.array; const o = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { o[i * 3] = a.getX(i); o[i * 3 + 1] = a.getY(i); o[i * 3 + 2] = a.getZ(i); } return o; };
+const zwykla = m => m.isMesh && !m.isInstancedMesh && !m.isSkinnedMesh && !Array.isArray(m.material) && m.geometry.attributes.position && !m.geometry.isInstancedBufferGeometry;
+
+export class Detale {
+  constructor(grupy = []) { this.L = []; this.i = 0; this.px = 0; for (const g of grupy) this.dodaj(g); }
+  
+  dodaj(gr) {
+    gr.updateMatrixWorld(true); gr.traverse(m => {
+      if (!zwykla(m)) return; const g = m.geometry, P = plaskie(g.attributes.position), I = g.index ? g.index.array : null, nt = (I ? I.length : P.length / 3) / 3; if (nt < 60 || g.drawRange.count !== Infinity || g.groups.length > 1) return;
+      const {nr, ile} = zlep(P, .004), oj = new Int32Array(ile).map((_, i) => i), kor = i => { while (oj[i] !== i) { oj[i] = oj[oj[i]]; i = oj[i]; } return i; }, w = i => I ? I[i] : i;
+      for (let t = 0; t < nt; t++) { const a = kor(nr[w(t * 3)]), b = kor(nr[w(t * 3 + 1)]), c = kor(nr[w(t * 3 + 2)]); oj[b] = a; oj[kor(c)] = a; }
+      const B = new Float32Array(ile * 6); for (let i = 0; i < ile; i++) { B[i * 6] = B[i * 6 + 1] = B[i * 6 + 2] = 1e9; B[i * 6 + 3] = B[i * 6 + 4] = B[i * 6 + 5] = -1e9; } const kt = new Int32Array(nt);
+      for (let t = 0; t < nt; t++) { const k = kt[t] = kor(nr[w(t * 3)]) * 6; for (let e = 0; e < 3; e++) { const i = w(t * 3 + e) * 3; for (let d = 0; d < 3; d++) { const v = P[i + d]; if (v < B[k + d]) B[k + d] = v; if (v > B[k + 3 + d]) B[k + 3 + d] = v; } } }
+      const roz = Float32Array.from(kt, k => { const x = B[k + 3] - B[k], y = B[k + 4] - B[k + 1], z = B[k + 5] - B[k + 2]; return sqrt(max(x * y, y * z, x * z)); }), kol = Uint32Array.from({length: nt}, (_, i) => i).sort((a, b) => roz[b] - roz[a] || kt[a] - kt[b] || a - b);
+      const J = new (P.length / 3 > 65535 ? Uint32Array : Uint16Array)(nt * 3), R = new Float32Array(nt); for (let t = 0; t < nt; t++) { const s = kol[t]; J[t * 3] = w(s * 3); J[t * 3 + 1] = w(s * 3 + 1); J[t * 3 + 2] = w(s * 3 + 2); R[t] = roz[s]; }
+      if (R[0] < R[nt - 1] * 1.01) return; g.setIndex(new T.BufferAttribute(J, 1)); g.computeBoundingBox(); this.L.push({m, g, R, nt, box: g.boundingBox.clone().applyMatrix4(m.matrixWorld), ma: nt});
+    });
+  }
+  
+  ustaw(kam, px, wszystkie = false) { const L = this.L, f = innerHeight / 2 / Math.tan(kam.fov * Math.PI / 360), n = wszystkie ? L.length : min(L.length, Math.ceil(L.length / 10)); kam.getWorldPosition(v3); for (let j = 0; j < n; j++) { const q = L[this.i = (this.i + 1) % L.length], r = px * (q.m.userData.dal ? 1.7 : 1) * max(0, q.box.distanceToPoint(v3) - 4) / f, R = q.R; let a = 0, b = q.nt; while (a < b) { const s = (a + b) >> 1; if (R[s] >= r) a = s + 1; else b = s; } if (a !== q.ma) { q.ma = a; q.g.setDrawRange(0, a * 3); } } }
+}
+
+/** Uproszczona bryla: punkty zlepione co `kom` m (srednia, wiec plaszczyzny zostaja plaskie), bez drobiazgow i powtorek. */
+export function bryla(gr, kom = .5, najm = .55) {
+  const V = [], F = []; gr.updateMatrixWorld(true); gr.traverse(m => { if (!m.castShadow || !zwykla(m) || !m.visible) return; const p = plaskie(m.geometry.attributes.position), o = V.length / 3, I = m.geometry.index?.array, n = p.length / 3; for (let i = 0; i < n; i++) { v3.set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]).applyMatrix4(m.matrixWorld); V.push(v3.x, v3.y, v3.z); } if (I) for (let i = 0; i < I.length; i++) F.push(I[i] + o); else for (let i = 0; i < n; i++) F.push(i + o); });
+  if (!F.length) return null; const {nr, ile} = zlep(V, kom), S = new Float64Array(ile * 4), jest = new Set(), J = []; for (let i = 0; i < nr.length; i++) { const k = nr[i] * 4; S[k] += V[i * 3]; S[k + 1] += V[i * 3 + 1]; S[k + 2] += V[i * 3 + 2]; S[k + 3]++; }
+  const P = new Float32Array(ile * 3); for (let i = 0; i < ile; i++) for (let d = 0; d < 3; d++) P[i * 3 + d] = S[i * 4 + d] / S[i * 4 + 3];
+  for (let i = 0; i < F.length; i += 3) { const a = nr[F[i]], b = nr[F[i + 1]], c = nr[F[i + 2]]; if (a === b || b === c || a === c) continue; const q = [a, b, c].sort((x, y) => x - y), k = (q[0] * ile + q[1]) * ile + q[2]; if (jest.has(k)) continue; jest.add(k); const d = (x, y) => hypot(P[x * 3] - P[y * 3], P[x * 3 + 1] - P[y * 3 + 1], P[x * 3 + 2] - P[y * 3 + 2]); if (max(d(a, b), d(b, c), d(a, c)) < najm) continue; J.push(a, b, c); }
+  if (!J.length) return null; const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setIndex(J); g.computeBoundingSphere(); return g;
+}
+
+const FR = new T.Frustum(), PM = new T.Matrix4(), kula = new T.Sphere();
+export class Cienie {
+  constructor(r, slonce) {
+    this.r = r; this.sl = slonce; this.wl = true; this.S = []; this.ruchome = () => []; this.tr = this.wyw = 0; this.mat = new T.MeshBasicMaterial({side: T.DoubleSide}); const z = this.z = new T.Group(), org = r.shadowMap.render;
+    r.shadowMap.render = (L, s, k) => { if (!this.wl) return org.call(r.shadowMap, L, s, k); if (!L.length || !(slonce.shadow.needsUpdate || slonce.shadow.autoUpdate)) return; const i = r.info.render, a = i.triangles, b = i.calls, D = this.ruchome().filter(Boolean), ukryte = D.filter(q => q.userData.tylkoCien); for (const q of ukryte) q.visible = true; const pt = slonce.target.position, kc = slonce.shadow.camera, zas = Math.max(kc.right, kc.top) * (this.widok && this.oszczedny ? .72 : 1.1), dx = slonce.position.x - pt.x, dz = slonce.position.z - pt.z, tg = Math.max(.12, (slonce.position.y - pt.y) / (Math.hypot(dx, dz) || 1));
+      
+      const Fk = this.widok ? FR.setFromProjectionMatrix(PM.multiplyMatrices(this.widok.projectionMatrix, this.widok.matrixWorldInverse)) : null;
+      const siega = m => { if (!m.geometry) return true; let b = m.userData.pudloC; if (!b) { const g = m.geometry; if (m.isInstancedMesh) { const q = g.boundingSphere || m.boundingSphere; if (!q || q.radius > 9e3) return true; b = new T.Box3().setFromCenterAndSize(q.center, new T.Vector3(q.radius * 2, 3, q.radius * 2)); } else { g.boundingBox || g.computeBoundingBox(); b = g.boundingBox.clone().applyMatrix4(m.matrixWorld); } m.userData.pudloC = b; } const cx = (b.min.x + b.max.x) / 2 - pt.x, cz = (b.min.z + b.max.z) / 2 - pt.z, rb = Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) / 2, dl = Math.min(75, Math.max(0, b.max.y - Math.max(b.min.y, pt.y - 3)) / tg), h = Math.hypot(dx, dz) || 1, ux = -dx / h, uz = -dz / h, t = Math.max(0, Math.min(dl, -(cx * ux + cz * uz))); if (Math.hypot(cx + ux * t, cz + uz * t) - rb >= zas) return false; if (!Fk) return true; kula.center.set(b.min.x + (b.max.x - b.min.x) / 2 + ux * dl / 2, pt.y + 1, b.min.z + (b.max.z - b.min.z) / 2 + uz * dl / 2); kula.radius = dl / 2 + rb + 6; return Fk.intersectsSphere(kula); };
+      const odl = []; for (const q of D) { if (q.name === 'cien_gruntu') for (const m of q.children) if (m.isMesh && m.visible && !siega(m)) { m.visible = false; odl.push(m); } if (q.name === 'dragi' && !siega(q)) { D.splice(D.indexOf(q), 1); break; } }
+      z.children = [...this.razem(this.S.filter(siega)), ...D]; org.call(r.shadowMap, L, z, k); for (const m of odl) m.visible = true; z.children = []; for (const q of ukryte) q.visible = false; this.tr = i.triangles - a; this.wyw = i.calls - b; };
+  }
+  
+  razem(A) {
+    if (A.length < 3 || A.some(m => !m.isMesh || m.isInstancedMesh || !m.geometry?.index || m.material !== A[0].material && m.material?.type !== 'MeshBasicMaterial')) return A; let W = this.W; if (!W || A.some(m => !W.gdzie.has(m))) { W?.m.geometry.dispose(); const L = this.S.filter(m => m.isMesh && m.geometry?.index), gdzie = new Map(); let nv = 0, ni = 0; for (const m of L) { gdzie.set(m, {v: nv}); nv += m.geometry.attributes.position.count; ni += m.geometry.index.count; } const P = new Float32Array(nv * 3); for (const m of L) { const p = m.geometry.attributes.position, o = gdzie.get(m).v; m.updateMatrixWorld(); for (let i = 0; i < p.count; i++) v3.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).toArray(P, (o + i) * 3); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setIndex(new T.BufferAttribute(new Uint32Array(ni), 1).setUsage(T.DynamicDrawUsage)); g.boundingSphere = new T.Sphere(new T.Vector3(), 1e4); const m = new T.Mesh(g, this.mat); m.castShadow = true; m.frustumCulled = false; m.name = 'cien_domow'; m.matrixAutoUpdate = false; W = this.W = {m, gdzie, klucz: ''}; }
+    let k = ''; for (const m of A) k += W.gdzie.get(m).v + ','; if (k !== W.klucz) { W.klucz = k; const I = W.m.geometry.index; let n = 0; for (const m of A) { const q = m.geometry.index.array, o = W.gdzie.get(m).v, r = m.geometry.drawRange, a = r.start, b = Math.min(q.length, r.start + r.count); for (let i = a; i < b; i++) I.array[n++] = q[i] + o; } I.clearUpdateRanges(); I.addUpdateRange(0, n); I.needsUpdate = true; W.m.geometry.setDrawRange(0, n); } return [W.m];
+  }
+  stale(grupy, kom, najm) { let n = 0; for (const gr of grupy) { const g = bryla(gr, kom, najm); if (!g) continue; const m = new T.Mesh(g, this.mat); m.castShadow = true; m.matrixAutoUpdate = false; m.name = 'cien_' + gr.name; this.S.push(m); n += g.index.count / 3; } return n; }
+}
+
+
+export class Plama {
+  constructor(scena) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 4, 32, 32, 31); q.addColorStop(0, 'rgba(34,24,40,.66)'); q.addColorStop(.62, 'rgba(34,24,40,.55)'); q.addColorStop(.8, 'rgba(34,24,40,.2)'); q.addColorStop(1, 'rgba(34,24,40,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; this.m = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3})); this.m.name = 'plama'; this.m.userData.styl = false; this.m.renderOrder = 2; this.m.visible = false; scena.add(this.m); this.n = new T.Vector3(); this.q = new T.Quaternion(); this.g = new T.Vector3(0, 1, 0); }
+  ustaw(sw, a, dl, sz, OX, OY) { const h = sw.grunt(a.x, a.y, a.z + .3), l = max(0, a.z - h), k = max(.3, 1 - l * .28), G = (x, y) => sw.grunt(x, y, a.z + .3); this.n.set(G(a.x - .8, a.y) - G(a.x + .8, a.y), 1.6, G(a.x, a.y + .8) - G(a.x, a.y - .8)).normalize(); this.m.position.set(a.x - OX, h + .05, OY - a.y); this.m.quaternion.setFromUnitVectors(this.g, this.n).multiply(this.q.setFromAxisAngle(this.g, a.kat)); this.m.scale.set(dl * k, 1, sz * k); this.m.material.opacity = k; }
+}
+
+
+const RECE = /^(ra|pr|dl|pa|pb|kc|pl|ud|ly|st|cz)[LP]?\d*$/;
+export function zOczu(gr, tak) { if (gr.userData.zOczu === !!tak) return; gr.userData.zOczu = !!tak; gr.traverse(m => { if (!m.isSkinnedMesh) return; const g = m.geometry; if (!g.userData.caly) { const I = g.index.array, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, B = m.skeleton.bones, dobra = i => { let n = 0, w = -1; for (let k = 0; k < 4; k++) { const v = sw.getComponent(i, k); if (v > w) { w = v; n = si.getComponent(i, k); } } return RECE.test(B[n].name); }, J = []; for (let i = 0; i < I.length; i += 3) if (dobra(I[i]) && dobra(I[i + 1]) && dobra(I[i + 2])) J.push(I[i], I[i + 1], I[i + 2]); g.userData.caly = g.index; g.userData.rece = new T.BufferAttribute(new I.constructor(J), 1); } g.setIndex(tak ? g.userData.rece : g.userData.caly); }); }
