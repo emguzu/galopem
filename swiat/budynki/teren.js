@@ -184,7 +184,7 @@ export async function wypal() {
 async function odpakuj(t) {
   const bin = atob(t), b = new Uint8Array(bin.length); for (let i = 0; i < b.length; i++) b[i] = bin.charCodeAt(i); await oddech(); const a = await przez(b, new DecompressionStream('deflate-raw')), n = NX * NY, W = {}, Q = new Int32Array(n);
   for (let j = 0, k = 0; j < NY; j++) for (let i = 0; i < NX; i++, k++) { const zz = a[k] | a[n + k] << 8; Q[k] = (zz & 1 ? -(zz + 1) / 2 : zz / 2) + (i ? Q[k - 1] : 0) + (j ? Q[k - NX] : 0) - (i && j ? Q[k - NX - 1] : 0); H[k] = Q[k] / 500; } await oddech(); if (NODE) return null;
-  let o = 2 * n; for (const [naz, dl] of DLUG) { const p = W[naz] = a.subarray(o, o + dl); for (let i = 1; i < dl; i++) p[i] += p[i - 1]; o += dl; await oddech(); } W.plany = Array.from({length: 12}, (_, i) => W['p' + i]); return W;
+  let o = 2 * n; for (const [naz, dl] of DLUG) { const p = W[naz] = a.slice(o, o + dl);  for (let i = 1; i < dl; i++) p[i] += p[i - 1]; o += dl; await oddech(); } W.plany = Array.from({length: 12}, (_, i) => W['p' + i]); return W;
 }
 let WYNIK = null, zWypalu = false;
 {

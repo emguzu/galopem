@@ -5,7 +5,7 @@
 import * as T from '../../lib/three.module.js';
 import * as STYL from '../styl.js';
 import {M as MAPA, rzutNaLinie, wWielokacie, odlegloscWielokata} from '../mapa.js';
-import {UV, losy, atlas} from './atlas.js';
+import {UV, losy, atlas} from './atlas.js'; import {LEKKO} from '../../gra/oszczedny.js'; import {bezGlebi} from '../../gra/dieta.js';
 import {GAT, geometria, barwy} from './gatunki.js';
 import {Uklad, rozsadz, rozwin, hasz} from './uklad.js';
 import {materialRabat, materialGruntu, materialDali, materialPieczenia, materialCienia} from './material.js';
@@ -68,10 +68,10 @@ export function createRabaty({mapa = MAPA, wysokosc = () => 0, sezon = 'lato', m
   gr.stan = {pelne: 0, srednie: 0, karty: 0, trojkaty: 0, wywolania: 0}; gr.odrzucone = ODRZ; gr.rosliny = E; gr.sezon = null;
 
   function piecz() {
-    const L = [...TY.values()].filter(t => t.g0), n = ceil(sqrt(L.length)), N = 1024, b = floor(N / n); for (const t of [dal, nor]) t?.dispose(); const cel = () => { const c = new T.WebGLRenderTarget(N, N, {generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, anisotropy: 2}); c.texture.colorSpace = T.NoColorSpace; return c; }; dal = cel(); nor = cel();
+    const L = [...TY.values()].filter(t => t.g0), n = ceil(sqrt(L.length)), N = LEKKO ? 512 : 1024, b = floor(N / n); for (const t of [dal, nor]) t?.dispose(); const cel = () => { const c = new T.WebGLRenderTarget(N, N, {generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, anisotropy: 2}); c.texture.colorSpace = T.NoColorSpace; return c; }; dal = cel(); nor = cel();
     const sc = new T.Scene(), ms = new T.Mesh(), stC = r.getClearColor(new T.Color()), stA = r.getClearAlpha(), stR = r.getRenderTarget(), stAu = r.autoClear, xr = r.xr.enabled, sh = r.shadowMap.autoUpdate, tm = r.toneMapping; ms.frustumCulled = false; sc.add(ms); r.autoClear = false; r.xr.enabled = false; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping;
     [dal, nor].forEach((c, tr) => { r.setRenderTarget(c); r.setClearColor('#000', 0); c.scissorTest = false; c.viewport.set(0, 0, N, N); r.clear(); ms.material = materialPieczenia(tr); L.forEach((t, i) => { const q = t.g0.userData, x = i % n * b, y = floor(i / n) * b, cam = new T.OrthographicCamera(-q.R, q.R, q.y1, q.y0, -20, 20); cam.position.set(0, 0, 0); c.viewport.set(x + 2, y + 2, b - 4, b - 4); r.setRenderTarget(c); ms.geometry = t.g0; r.render(sc, cam); t.rect = [(x + 2) / N, (y + 2) / N, (b - 4) / N, (b - 4) / N]; t.wym = [2 * q.R, q.y0, q.y1 - q.y0, min(.3, .12 * q.y1)]; }); ms.material.dispose(); });
-    r.setRenderTarget(stR); r.setClearColor(stC, stA); r.autoClear = stAu; r.xr.enabled = xr; r.shadowMap.autoUpdate = sh; r.toneMapping = tm;
+    for (const c of [dal, nor]) bezGlebi(r, c); r.setRenderTarget(stR); r.setClearColor(stC, stA); r.autoClear = stAu; r.xr.enabled = xr; r.shadowMap.autoUpdate = sh; r.toneMapping = tm;
     const m = materialDali(dal.texture, nor.texture, mat); if (!md) { md = new T.Mesh(gd, m); md.name = 'rabaty_dal'; md.frustumCulled = false; md.receiveShadow = true; md.userData.styl = false; gr.add(md); } m.needsUpdate = true; r.info?.reset && r.info.autoReset === false && r.info.reset(); wymus = true;
   }
   
@@ -107,7 +107,7 @@ export function createRabaty({mapa = MAPA, wysokosc = () => 0, sezon = 'lato', m
     }
 
     let pel = 0; G1.length = 0; for (const t of T0) { if (t.i0) pel++; if (t.l1.length) G1.push(t); } G1.sort(wiekszy); let wol = max(3, limit - pel);
-    for (const t of G1) if (!dal || (t.l1.length > 2 && wol-- > 0)) for (let i = 0, n = min(t.l1.length, t.poj); i < n; i++) { kopiuj(t.m1, t.i1++, t.l1[i]); tr += t.g1.userData.tr; } else for (const e of t.l1) { karta(t, e); tr += 2; }
+    for (const t of G1) if (!dal || (t.l1.length > 2 && t.l1.length * t.g1.userData.tr > (jakosc < .8 ? 300 : 0)  && wol-- > 0)) for (let i = 0, n = min(t.l1.length, t.poj); i < n; i++) { kopiuj(t.m1, t.i1++, t.l1[i]); tr += t.g1.userData.tr; } else for (const e of t.l1) { karta(t, e); tr += 2; }
     let wy = 0;
     for (const t of T0) if (t.widac) for (let q = 0; q < 2; q++) { const m = q ? t.m1 : t.m0, n = q ? t.i1 : t.i0; m.count = n; m.visible = n > 0; if (n) { wy++; wyslij(m.instanceMatrix, n); wyslij(m.geometry.attributes.aKl, n); wyslij(m.geometry.attributes.aKw, n); } }
     if (cien) { cien.userData.n = nc; if (nc) wyslij(cien.instanceMatrix, nc); } gd.instanceCount = nd; if (md) md.visible = nd > 0; if (nd) { wy++; for (const n in DA) wyslij(DA[n], nd); }

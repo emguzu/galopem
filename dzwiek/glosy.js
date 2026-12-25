@@ -1,6 +1,7 @@
 
 
-const KLUCZ = 'mania-mowa', PAMIEC_S = 150;
+import {dekoduj} from './dekoduj.js'; import {LEKKO} from '../gra/oszczedny.js';
+const KLUCZ = 'mania-mowa', PAMIEC_S = LEKKO ? 45 : 90;
 export const TRYBY = [['oba', 'Głos i napisy'], ['glos', 'Głos'], ['dymki', 'Same dymki']];
 
 const OSOBY = {mysz: [1.62, 1.16], witek: [1.95, 1], gutek: [1.45, 1.06], gracz: [1.2, 1.02], garncarka: [1.12, 1.03], kowal: [.62, .95, 'm'], straznik: [.5, .8, 'm'], nieznajomy: [.78, .95, 'm'], narrator: [.95, .92], kon: [.7, .9, 'm'], motor: [.55, 1.1, 'm'], kura: [1.8, 1.2], owca: [1.3, .86]};
@@ -49,7 +50,7 @@ export class Glosy {
   przygotuj(L) { if (this.cisza || !this._ctxOk) return; for (const k of new Set(L.filter(q => this._nagranie(q.kto, q.surowy ?? q.tekst)).map(q => q.kto))) this._plik(k); }
   _plik(kto) {
     let p = this.pliki.get(kto); if (p) { this.pliki.delete(kto); this.pliki.set(kto, p); return p.b; } const d = this.spis.pliki[kto]; if (!d) return Promise.reject(Error('brak pliku')); p = {s: d.czas || 30}; this.pliki.set(kto, p);
-    p.b = this.pobierz(new URL(d.plik + (d.v ? '?v=' + d.v : ''), this.baza)).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(a => new Promise((t, n) => { const q = this.dz.ctx.decodeAudioData(a, t, n); q?.catch?.(n); })).then(b => p.gotowy = b); p.b.catch(e => { if (this.pliki.get(kto) === p) this.pliki.delete(kto); this.dz.bledy?.push('glosy/' + kto + ': ' + (e?.message || e)); });
+    p.b = this.pobierz(new URL(d.plik + (d.v ? '?v=' + d.v : ''), this.baza)).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(a => dekoduj(this.dz.ctx, a)).then(b => p.gotowy = b); p.b.catch(e => { if (this.pliki.get(kto) === p) this.pliki.delete(kto); this.dz.bledy?.push('glosy/' + kto + ': ' + (e?.message || e)); });
     let s = 0; for (const [k, q] of [...this.pliki].reverse()) if ((s += q.s) > PAMIEC_S && k !== kto) this.pliki.delete(k); return p.b;
   }
   _graj(h) {

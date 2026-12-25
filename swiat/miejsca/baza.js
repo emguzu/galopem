@@ -264,4 +264,6 @@ export class Widok {
   stan() { return Object.fromEntries(Object.values(this.S).map(s => [s.n, [s.ile / 3, s.I.count / 3]])); }
 }
 
+
+export const spakuj = z => { for (const b of Object.values(z.K)) { for (const k of ['p', 'n', 'u', 'c', 'w']) b[k] = Float32Array.from(b[k]); b.i = Uint32Array.from(b.i); } };
 export const okrag = (n, f) => { for (let i = 0; i < n; i++) f(i / n * TAU, i); };

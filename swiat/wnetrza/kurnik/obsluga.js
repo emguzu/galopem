@@ -16,7 +16,7 @@ export class ObslugaKurnika {
   start() { const nr = ++this.bieg, ok = () => { if (nr !== this.bieg || !this.w) throw STOP; }; return {ok, cz: async ms => { for (; ms > 0; ms -= 100) { await czekaj(min(100, ms)); ok(); while (this.gra.stan !== 'jazda') { await czekaj(120); ok(); } } }}; }
   gdak({sila = .8} = {}) { const d = this.gra.dzwiek; try { for (const [i, r] of [[0, 1.75], [.13, 1.9], [.27, 1.7], [.42, 2.2]]) d.puscBufor(d.probki.daj('kaczka'), {t: d.t() + i, g: .34 * sila, r, szyna: 'efekty'}); } catch {  } }
   async wejscie({ok, cz}) {
-    this.sch = 1; await cz(20); this.kadr('wejscie'); while (!this.dom?.wl || this.dom.trwa) await cz(40); const [u] = zSwiata(this.dom.gdzie); if (u < 6) { this.wolno = .3; await this.idz([[4.25, 2.35]], 60, 6); ok(); this.wolno = 0; await cz(500); } this.koniec(); if (this.w.ile < 1) this.hud.podpowiedz('Sześć jajek się schowało. Szukaj w słomie.', 5); this.w.gdak(0, .6);
+    this.sch = 1; await cz(20); this.kadr(this.gra.dom?.skad?.d.id === 'kurnik_klapka' ? 'klapka' : 'wejscie'); while (!this.dom?.wl || this.dom.trwa) await cz(40); const [u] = zSwiata(this.dom.gdzie); if (u < 6) { this.wolno = .3; await this.idz([[4.3, 2.0], [4.75, 2.6]], 50, 6); ok(); this.wolno = 0; await cz(500); } else { this.wolno = .45; await this.idz([[7.35, 4.5]], -125, 5); ok(); this.wolno = 0; } this.koniec(); if (this.w.ile < 1) this.hud.podpowiedz('Sześć jajek się schowało. Szukaj w słomie.', 5); this.w.gdak(0, .6);
   }
   koniec() { this.zajety = this.pelza = this.niski = false; this.co = 0; this.uj = this.trasa = null; if (this.dom) { this.dom.kat = this.gra.J.pieszy.kat; this.dom.zimna = true; } }
 

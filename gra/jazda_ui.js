@@ -52,7 +52,7 @@ export class JazdaUI {
 
 
   nauka(dt, we) {
-    const {gra, hud, st, umie: P, z} = this, a = gra.J.a, Z = gra.Z, przed = Z?.stan === 'odliczanie' && !!Z.sp; if (st.rodzaj === 'klawisze' || st.rodzaj === 'pad' || gra.bot || gra.zajeta || gra.J.przej || gra.op?.film || !['jazda', 'zawody'].includes(gra.stan) || Z && Z.stan !== 'jazda' && !przed || !gra.calosc || przed && gra.kamera.film) { hud.dlon(null); hud.pierscien(null); if (z.L) { z.L = null; hud.podpowiedz(null); } return 1; }
+    const {gra, hud, st, umie: P, z} = this, a = gra.J.a, Z = gra.Z, przed = Z?.stan === 'odliczanie' && !!Z.sp; if (st.rodzaj === 'klawisze' || st.rodzaj === 'pad' || gra.bot || a.kto === 'pieszo' || gra.zajeta || gra.J.przej || gra.op?.film || !['jazda', 'zawody'].includes(gra.stan) || Z && Z.stan !== 'jazda' && !przed || !gra.calosc || przed && gra.kamera.film) { hud.dlon(null); hud.pierscien(null); if (z.L) { z.L = null; hud.podpowiedz(null); } return 1; }
     const M = st.miejsca(), sk = M.skok, [lx, ly] = st.dom(), fala = 1.5; let wolniej = 1, K = null; z.t = (z.t || 0) + dt; const u = (z.t % fala) / fala, ruch = .5 - .5 * cos(min(PI, u * 4.4)), r = 58 * st.sk, pal = st.R.skret, ox = pal ? pal.x0 : lx, oy = pal ? pal.y0 : ly;
     if (a.kto && !a.wPow) { if (we.gaz > .35) this.ma('pchnij', dt / (przed ? .35 : .7)); if (we.gaz < -.35) this.ma('wolniej', dt / .5); if (abs(we.skret) > .35) this.ma('skret', dt / .8); }
     if (przed) { if (!(P.pchnij >= 1) && st.schemat === 'kciuki' && a.kto && (z.czeka = (z.czeka || 0) + dt) < 7) { Z.odl = max(Z.odl, 1.2); K = {id: 'pchnij', reka: [ox, oy - r * ruch, u > .08], txt: 'Pchnij kciuk do przodu: ruszamy!'}; } return this.pokazLekcje(K, null, 1); }

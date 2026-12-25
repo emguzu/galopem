@@ -12,7 +12,7 @@ import {gasienicowy, kombajn, teleskopowa, burtowa, minikoparka, nagarniacz, kli
 import {Ludzik, Pies, kotSpiacy, kotMyje, paw} from './zywi.js';
 import {stojace, postawRzeczy, KS, Stos, polanaWalu} from './plac.js';
 import {slalom} from './tor.js';
-import {zagraj} from './dzwieki.js';
+import {zagraj} from './dzwieki.js'; import {LEKKO} from '../../gra/oszczedny.js';
 
 const SL = new Set();  export const naZdarzenie = f => { SL.add(f); return () => SL.delete(f); };
 const zd = (co, dzwiek, x, y) => { const d = dzwiek && DZ(); if (d) try { zagraj(d, dzwiek, x, y); } catch {  } for (const f of SL) f({co, dzwiek, x, y}); };
@@ -92,6 +92,7 @@ function silniki(DZ) { const L = [...Object.values(ST.V).map(m => ({d: m.rz.d, x
 export const stan = () => ST && {maszyny: Object.fromEntries(Object.entries(ST.V).map(([n, m]) => [n, {x: m.p.x, y: m.p.y, akcja: m.p.akcja || 'jedzie', stoi: !!m.st.stoi}])), stosy: [ST.S1.ile, ST.S2.ile], trojkaty: ST.R.trojkaty, scena: ST};
 
 export default function (H) {
+  if (LEKKO) { ruchome.length = 0; ST = null; return {siatki: [...stojace(H), ...slalom(H), new T.Group()], aktualizuj() {}, scena: null}; } 
   const W = [...stojace(H), ...slalom(H)], sc = ST = new Scena(H), [m, c] = sc.R.zbuduj(), kam = new T.Vector3(), g = {x: 0, y: 0, kat: 0, wsp: 0}, fr = new T.Frustum(), pm = new T.Matrix4(), sx = sc.sr[0] - OX, sz = OY - sc.sr[1], S5 = [m, c, sc.ks.m, sc.kr.m, sc.ku.m]; let zal = 0, pop = null, n = 0;
   const aktualizuj = (dt, kamera, gracz) => {
     kamera.getWorldPosition(kam); const d = hypot(kam.x - sx, kam.z - sz); if (d > 215) { for (const q of S5) q.visible = false; return; } sc.ku.m.visible = d < 110; c.visible = c.userData.tylkoCien !== true; zal += min(dt, .1); if (d > 120 && zal < .09) return;

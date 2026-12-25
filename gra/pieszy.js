@@ -5,12 +5,19 @@ export class Pieszy {
   constructor(J) { Object.assign(this, {J, P: J.S.pieszo, kto: 'pieszo', x: 0, y: 0, z: 0, kat: 0, v: 0, vx: 0, vy: 0, vz: 0, wPow: false, czasPow: 0, gleb: 0, faza: 0, przysiad: 0, przysiadV: 0, przechyl: 0, pochyl: 0, skret: 0, miekko: 0, blok: 0, bufor: 0, kojot: 0, zapal: 0, chod: 0}); }
   zd(typ, d = {}) { this.J.zd.push({typ, kto: this.kto, x: this.x, y: this.y, z: this.z, ...d}); }
   ustaw(x, y, kat) { Object.assign(this, {x, y, kat, v: 0, vx: 0, vy: 0, vz: 0, wPow: false}); this.z = this.J.sw.grunt(x, y); return this; }
+  
+  topi(x, y, h0) { const sw = this.J.sw, g = sw.grunt(x, y, this.z + .3); return h0 - g > .4 && sw.woda(x, y) > g + .15; }
+  
+  brzeg(dt, h0) {
+    const pusto = (vx, vy) => { const l = hypot(vx, vy) || 1; return this.topi(this.x + vx * dt + vx / l * .12, this.y + vy * dt + vy / l * .12, h0); }; if (!pusto(this.vx, this.vy)) return;
+    for (const o of [.35, -.35, .7, -.7, 1.05, -1.05, 1.4, -1.4]) { const c = cos(o), s = sin(o), vx = (this.vx * c - this.vy * s) * c, vy = (this.vx * s + this.vy * c) * c; if (!pusto(vx, vy)) { this.vx = vx; this.vy = vy; return; } } this.vx = this.vy = 0;
+  }
   krok(dt, we) {
     const P = this.P, sw = this.J.sw, G = this.J.S.grawitacja, m = min(1, hypot(we.kx, we.ky)), wod = 1 - P.wodaZwalnia * gl(this.gleb / P.zanurzenie), vt = m < .08 ? 0 : (m < .6 ? P.marsz * (.5 + m / 1.2) : P.marsz + (P.bieg - P.marsz) * (m - .6) / .4) * wod, tx = we.kx / (m || 1) * vt, ty = we.ky / (m || 1) * vt;
     const a = P.przyspieszenie * (this.wPow ? .35 : 1) * dt, dx = tx - this.vx, dy = ty - this.vy, q = hypot(dx, dy); if (q > a) { this.vx += dx / q * a; this.vy += dy / q * a; } else { this.vx = tx; this.vy = ty; }
     this.v = hypot(this.vx, this.vy); if (this.v > .15) { const d = roznica(atan2(this.vy, this.vx), this.kat); this.kat += d * (1 - exp(-P.obrot * dt)); this.skret = kl(-d, -1, 1); } else this.skret *= .9;
-    const nx = this.x + this.vx * dt, ny = this.y + this.vy * dt, h0 = sw.grunt(this.x, this.y, this.z + .3), wys = sw.grunt(nx + this.vx * .06, ny + this.vy * .06, this.z + .3) - h0; if (!this.wPow && wys > .45 + this.v * .07 * P.stromo) this.vx = this.vy = 0; else { this.x = nx; this.y = ny; }
-    const g4 = sw.granice; this.x = kl(this.x, g4[0], g4[2]); this.y = kl(this.y, g4[1], g4[3]); const w = sw.wypchnij(this.x, this.y, P.promien, this.wPow ? this.z - h0 : 0, this.z); if (w) { this.x = w.x; this.y = w.y; }
+    const h0 = sw.grunt(this.x, this.y, this.z + .3), wd = sw.woda(this.x, this.y), kladka = !this.wPow && wd > -90 && wd < h0 - .1; if (kladka && this.v > .05) this.brzeg(dt, h0); const nx = this.x + this.vx * dt, ny = this.y + this.vy * dt, wys = sw.grunt(nx + this.vx * .06, ny + this.vy * .06, this.z + .3) - h0; if (!this.wPow && wys > .45 + this.v * .07 * P.stromo) this.vx = this.vy = 0; else { this.x = nx; this.y = ny; }
+    const g4 = sw.granice; this.x = kl(this.x, g4[0], g4[2]); this.y = kl(this.y, g4[1], g4[3]); const w = sw.wypchnij(this.x, this.y, P.promien, this.wPow ? this.z - h0 : 0, this.z); if (w && !(kladka && w.co === 'zycie' && this.topi(w.x, w.y, h0))) { this.x = w.x; this.y = w.y; }
      this.przez = max(0, (this.przez || 0) - dt); if (this.utk > .5) this.przez = 1; if (!this.przez) for (const b of this.J.stoja()) { const c = cos(b.kat), s = sin(b.kat), u = kl((this.x - b.x) * c + (this.y - b.y) * s, -.75, .75), ex = this.x - b.x - c * u, ey = this.y - b.y - s * u, d = hypot(ex, ey), R = P.promien + .34; if (d < R && d > 1e-4) { this.x += ex / d * (R - d); this.y += ey / d * (R - d); } }
 
     this.tOk = (this.tOk || 0) + dt; if (vt <= .5 || this.wPow) { this.utk = this.tOk = 0; this.px = this.x; this.py = this.y; } else if (this.tOk >= .3) { this.utk = hypot(this.x - (this.px ?? 1e9), this.y - (this.py ?? 1e9)) < .1 ? (this.utk || 0) + this.tOk : 0; this.tOk = 0; this.px = this.x; this.py = this.y; }

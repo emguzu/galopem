@@ -1,10 +1,11 @@
 
 
 import * as T from '../../lib/three.module.js'; import * as S from '../styl.js'; import {Pula, wczytajWzory} from './pula.js'; import {rig, licz, Poza, mieszaj, ustawCzlowieka, korzenCzlowieka, narzedzie, ustawZwierze, u, kl, gl, mix} from './szkielet.js';
-import {POZY, SIEDZACE, WESOLE, RUCHY4, RUCHYP, CIALO4} from './pozy.js'; import {SCENKI} from './scenki.js';
+import {POZY, SIEDZACE, WESOLE, RUCHY4, RUCHYP, CIALO4} from './pozy.js'; import {SCENKI} from './scenki.js'; import {przywiaz} from './kotwice.js'; import {M as MAPA} from '../mapa.js';
+import {LEKKO} from '../../gra/oszczedny.js';
 const OX = 205, OY = 195, WODA = -6.8, {sin, cos, PI, max, min, abs, hypot, atan2, sqrt} = Math, TAU = 2 * PI, RAD = PI / 180, kat0 = a => atan2(sin(a), cos(a)), frac = q => q - Math.floor(q), dog = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), los = n => frac(sin(n * 91.73 + 4.1) * 43758.5453);
 export const PORY = {podworze_poranek: 'rano', park_jesien: 'dzien', jezioro_dzien: 'dzien', ogrod_mgla: 'rano', osada_swit: 'swit', ognisko_noc: 'noc', motocross_zachod: 'wieczor'};
-export const LIMIT = {figury: 14, tr: 14500, aktywne: 42}, ODL = {lod0: 7.5, lod1: 27, tusz: 22, cien: 24, znika: 100};
+export const LIMIT = LEKKO ? {figury: 4, tr: 4200, aktywne: 12} : {figury: 14, tr: 14500, aktywne: 42}, ODL = {lod0: 7.5, lod1: 27, tusz: 22, cien: 24, znika: 100};
 
 export const DZWIEKI = {chlup: ['chlup', 1], plusk: ['chlup', .35], kaczka: ['kaczka', 1], ges: ['ges', 1], skrzyp: ['skrzyp', .4], kropla: ['kropla', .7], swist: ['swist', .5], szelest: ['skrzydla', .35], kura: ['skrzydla', .5], koza: ['owca', .8], trzask_drzewa: ['uderzenie', 1], bocian: ['bocian', .7], dzieciol: ['dzieciol', .8], sowa: ['sowa', .7], pies: ['zy_pies', 1], hej: ['zy_hej', .6], radosc: ['zy_radosc', .8], chrupanie: ['zy_chrupanie', .7], miotla: ['zy_miotla', .5], pazurki: ['zy_pazurki', .5], para: ['zy_para', .4]};
 
@@ -30,7 +31,7 @@ class Aktor {
 export async function stworzZycie({wysokosc, plan, opcje = {}} = {}) {
 
   const flaga = (plik, n) => import(plik).then(m => !!m[n]).catch(() => false); const daneSa = opcje.sa; opcje.sa ||= (await Promise.all([['../budynki/silosy.js', 'BEZ_BOCIANOW', 'silosy_bez_bocianow'], ['../budynki/poludnie.js', 'BEZ_HUSTAWKI', 'hustawka']].map(async ([f, n, k]) => await flaga(f, n) && k))).filter(Boolean); if (!daneSa && !opcje.maszyny) opcje.sa.push('maszyny_bez_ludzi');
-  const [wz, pl] = await Promise.all([wczytajWzory(), plan || fetch(new URL('zycie.json', import.meta.url)).then(o => o.json())]); return new Zycie(wz, pl, wysokosc, opcje);
+  const [wz, pl] = await Promise.all([wczytajWzory(), plan || fetch(new URL('zycie.json', import.meta.url)).then(o => o.json())]); return new Zycie(wz, przywiaz(pl, MAPA.drzewa), wysokosc, opcje);
 }
 export class Zycie {
   constructor(wz, plan, wys, opcje) {
@@ -44,6 +45,8 @@ export class Zycie {
   
   zdarzenie(co, a, dzwiek, sila = .6) { const e = {co, dzwiek, x: a.x, y: a.y, z: a.z, sila, kto: a.id || a.nazwa, scena: a.sc?.id}; for (const f of this.wezwania) try { f(e); } catch (b) { console.error(b); } }
   ustawPore(p) { this.poraStala = p; } ustawJakosc(k) { this.skala = k; }
+  
+  ustawZasieg(m = 1e4) { this.zasiegM = m; }
   
   cisza(b) { this.cichoB = b; }
   /** osoby zajete w opowiesci (np. 'gutek') znikaja stad na ten czas; sceny = id scen, ktore maja w tym czasie nie grac; miejsca = [{x, y, r}] zajete przez kogos innego */
@@ -151,7 +154,7 @@ export class Zycie {
   aktualizuj(dt, kamera, gracz) {
     dt = min(dt, .1); this.t += dt; this.t0 = (this.t0 || 0) + dt; if (gracz) { if (hypot(gracz.x - this.gracz.x, gracz.y - this.gracz.y) > 25) { this.swobodnie = this.t + 1; this.byla = false; } Object.assign(this.gracz, gracz); } this.powital ??= -9; kamera.updateMatrixWorld?.(); FR.setFromProjectionMatrix(mPV.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse)); if (this.licz++ % 20 === 0) this._rezyser(); const kx = kamera.matrixWorld.elements[12] + OX, ky = OY - kamera.matrixWorld.elements[14], kz = kamera.matrixWorld.elements[13], fz = Math.tan((kamera.fov || 52) * PI / 360) * 2.05, W = []; this.zywe.length = 0;
     for (const s of this.akt) { if (s.poWejsciu && !s.schodzi && !s.A.some(a => a.wyj)) { s.poWejsciu = false; s.t = 0; for (const a of s.A) if (a.rodz === 'r') a.wid = true; s.skrypt = SCENKI[s.d.skrypt]?.(s, this) || null; } s.t += dt; for (const a of s.A) { a.t += dt; a.ruszyl = false; if (a.rodz === 'r') continue; if (a.d.noca && !a.wyj && !s.skrypt) { const n = this.pora === 'noc'; if (n !== a.noc) { a.noc = n; if (!a.reczny) { a.robi = (n ? a.d.noca : a.d).robi || 'stoi'; a.narz = (n ? a.d.noca : a.d).narz || null; } } } const zajety = this._reakcje(a, dt); const gs = GLOSY[a.robi]; if (gs && a.dys < gs[3] && (a.t - gs[2]) % gs[1] < dt) this.zdarzenie('glos', a, gs[0], .5); if (a.d.lot) this._lot(a, dt); else if (a.wyj) { if (!(a.ustepuje && a.odstep > 0)) this._wedruje(a, dt); } else if (!zajety && !(a.ustepuje && a.odstep > 0) && !(a.pomach > .4 && a.d.plan) && !a.reczny && !(a.noc && a.d.noca)) { if (a.d.plan) this._plan(a, dt); else if (a.d.bladzi) this._bladzi(a, dt); } } try { s.skrypt?.(dt, s, this); } catch (e) { console.error('zycie: scenka ' + s.id, e); s.skrypt = null; }
-      for (const a of s.A) { if (a.ruszyl || a.d.z === 'woda' && !a.recznyZ) { if (!a.recznyZ) a.z = dog(a.z, a.wysokosc(a.x, a.y), 14, dt); } const d3 = hypot(a.x + a.ox - kx, a.y + a.oy - ky, a.z + a.dz - kz) * fz; a.d3 = d3; a.pokaz = a.wid && !a.wyszedl && !this.ukryte.has(a.d.osoba) && d3 < a.zasieg && this._widoczny(a, 1.2); if (a.pokaz) W.push(a); else if (a.e && a.e.wid) { this.pula.ustaw(a.e, 2, false, false, d3 < 14 && a.wid); if (a.rek) this.pula.ustaw(a.rek.e, 2, false, false, false); } if (!a.wid && a.e) this.pula.ustaw(a.e, 2, false, false, false); } }
+      for (const a of s.A) { if (a.ruszyl || a.d.z === 'woda' && !a.recznyZ) { if (!a.recznyZ) a.z = dog(a.z, a.wysokosc(a.x, a.y), 14, dt); } const d3 = hypot(a.x + a.ox - kx, a.y + a.oy - ky, a.z + a.dz - kz) * fz; a.d3 = d3; a.pokaz = a.wid && !a.wyszedl && !this.ukryte.has(a.d.osoba) && d3 < min(a.zasieg, (this.zasiegM || 1e4) * (a.pokaz ? 1.12 : 1)) && this._widoczny(a, 1.2); if (a.pokaz) W.push(a); else if (a.e && a.e.wid) { this.pula.ustaw(a.e, 2, false, false, d3 < 14 && a.wid); if (a.rek) this.pula.ustaw(a.rek.e, 2, false, false, false); } if (!a.wid && a.e) this.pula.ustaw(a.e, 2, false, false, false); } }
 
     W.sort((a, b) => a.d3 - b.d3); let fig = 0, tr = 0, nowe = 0; const BUD = LIMIT.tr * this.skala; let zost = W.length; const blisko = d => d * (this.zas || 1);
     for (const a of W) { zost--; const w = a.R.w; if (a.rodz !== 'r' && ++fig > LIMIT.figury) { if (a.e) this.pula.ustaw(a.e, 2, false, false, false); if (a.rek) this.pula.ustaw(a.rek.e, 2, false, false, false); a.pokaz = false; fig--; continue; }

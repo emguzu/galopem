@@ -60,6 +60,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
 <body>
 <canvas id="c" tabindex="-1"></canvas>
 <div class="lad" id="lad"><div class="okl" aria-hidden="true"><div><picture><source media="(max-aspect-ratio:4/5)" srcset="obrazy_startowe/pion.webp"><img src="obrazy_startowe/poziom.webp" alt="" fetchpriority="high" draggable="false"></picture><i class="og1"></i><i class="og3"></i><i class="og2"></i></div></div><h1>Galopem po ogień</h1><div class="pasek" role="progressbar" aria-label="Wczytywanie"><i id="pas"></i></div><p id="co">Otwieramy bramę</p></div>
+<script src="zgodnosc.js"></script><script type="module">await 0; window.modulDziala = [1]?.at(-1);</script>
 <script type="module">
 // pojedynczy blad sieci (503, zerwane Wi-Fi) nie konczy wczytywania: pliki danych probuja sie do trzech razy
 { const f0 = window.fetch.bind(window), cz = ms => new Promise(f => setTimeout(f, ms)); window.fetch = async (u, o) => { for (let i = 0; ; i++) { try { const w = await f0(u, o); if (w.ok || w.status < 500 && w.status !== 429 && w.status !== 408 || i > 2) return w; } catch (e) { if (i > 2 || e.name === 'AbortError') throw e; } await cz(350 * 2 ** i); } }; }
@@ -86,6 +87,7 @@ try {
   let bud = 0; const KB = 'mania3d.bajty', RAZEM = Math.max(3e6, zapis(KB) || 7.6e6), bajty = () => performance.getEntriesByType('resource').reduce((a, e) => a + (e.decodedBodySize || e.encodedBodySize || 3e4), 0); try { performance.setResourceTimingBufferSize(900); } catch { /* starsza przegladarka */ }
   const pasek = () => { const q = Math.min(1, .5 * Math.min(1, bajty() / RAZEM) + .5 * Math.min(1, bud / 2)); proc = Math.max(proc, q); if (proc < .97 && proc - q < .07) proc += .002; /* przy jednym duzym pliku pasek pelznie, ale najwyzej 7% przed prawda */ if (bud >= 2) proc = 1; pas.style.transform = `scaleX(${proc.toFixed(3)})`; napisz(); }; const zeg = setInterval(() => { if (lad.isConnected) pasek(); else { clearInterval(zeg); try { localStorage.setItem(KB, bajty()); } catch { /* bez pamieci */ } } }, 350); etapT = 'Otwieramy bramę';
   await new Promise(f => requestAnimationFrame(() => setTimeout(f)));
+  const {POWOD} = await import('./gra/oszczedny.js'); if (POWOD === 'brak WebGL2' || window.niezgodny) { window.napisNiezgodny('Ta przeglądarka nie umie narysować gry. Zaktualizuj system albo otwórz grę na nowszym telefonie lub komputerze.'); throw Object.assign(new Error('brak WebGL2'), {cicho: 1}); }
   const {uruchom} = await import('./gra/gra.js'); window.poziomTeraz = () => { if (gra && window.wybranyPoziom) gra.akcja('ust', ['poziom', window.wybranyPoziom]); };
   gra = await uruchom({plotno: document.getElementById('c'), postep: (u, t) => { bud = u; if (t) etapT = t; pasek(); }});
   window.poziomTeraz(); bW.disabled = false; if (sam || chce) jedz(sam || chce); else { lad.classList.add('gotowe'); document.querySelector('meta[name=theme-color]').content = '#8fc0cf'; etapT = ''; co.textContent = ''; }
@@ -101,9 +103,10 @@ try {
 } catch (e) {
   console.error(e); window.padlo = 1; window.bledy.push(e.message); window.gotowe = 1; lad.classList.remove('gotowe', 'zmenu', 'schowaj'); document.querySelector('.menu')?.remove(); document.querySelectorAll('.hud:not(.menu)').forEach(q => q.remove());
   // pierwszy blad: gra sama probuje jeszcze raz; drugi: duzy przycisk (w osadzonej grze nie ma odswiezania strony)
-  let sam = false; try { sam = !sessionStorage.getItem('mania3d.blad'); sessionStorage.setItem('mania3d.blad', '1'); if (wroc) sessionStorage.setItem('mania3d.wroc', JSON.stringify(wroc)); } catch { /* tryb prywatny */ } const jeszcze = () => location.reload();
+  if (!e.cicho && /WebGL/i.test(e.message)) window.napisNiezgodny('Ta przeglądarka nie umie narysować gry. Zaktualizuj system albo otwórz grę na nowszym telefonie lub komputerze.');
+  let sam = false; if (!window.niezgodny) { try { sam = !sessionStorage.getItem('mania3d.blad'); sessionStorage.setItem('mania3d.blad', '1'); if (wroc) sessionStorage.setItem('mania3d.wroc', JSON.stringify(wroc)); } catch { /* tryb prywatny */ } const jeszcze = () => location.reload();
   if (sam && !new URLSearchParams(location.search).has('bez_ponowienia')) { co.textContent = 'Zgubiliśmy drogę. Próbujemy jeszcze raz…'; setTimeout(jeszcze, 1500); }
-  else { co.textContent = 'Nie udało się wczytać gry. Sprawdź internet.'; const b = document.createElement('button'); b.className = 'jeszcze'; b.id = 'b_jeszcze'; b.type = 'button'; b.textContent = 'Spróbuj jeszcze raz'; b.onclick = jeszcze; lad.append(b); }
+  else { co.textContent = 'Nie udało się wczytać gry. Sprawdź internet.'; const b = document.createElement('button'); b.className = 'jeszcze'; b.id = 'b_jeszcze'; b.type = 'button'; b.textContent = 'Spróbuj jeszcze raz'; b.onclick = jeszcze; lad.append(b); } }
 }
 if (!document.getElementById('b_jeszcze') && window.gra?.stan) try { sessionStorage.removeItem('mania3d.blad'); } catch { /* nic */ }
 </script>

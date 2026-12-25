@@ -10,5 +10,7 @@ export const ZASLONY = {
   w(k, x, y) { const Q = k.Q; for (let i = 0; i < 4; i++) { const a = Q[i], b = Q[(i + 1) % 4]; if ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) < 0) return false; } return true; },
   punkt(k, px, py, pz) { const Q = k.Q, dx = px - this.x, dy = py - this.y; let t0 = 0, t1 = 1; for (let i = 0; i < 4; i++) { const a = Q[i], b = Q[(i + 1) % 4], nx = -(b[1] - a[1]), ny = b[0] - a[0], c = nx * (this.x - a[0]) + ny * (this.y - a[1]), d = nx * dx + ny * dy; if (Math.abs(d) < 1e-9) { if (c < 0) return false; continue; } const t = -c / d; if (d > 0) t0 = max(t0, t); else t1 = min(t1, t); if (t0 >= t1) return false; } const dz = pz - this.z; return min(this.z + dz * t0, this.z + dz * t1) < k.top; },
   zakryte(x0, y0, x1, y1, zg) { for (const k of this.L) if (this.punkt(k, x0, y0, zg) && this.punkt(k, x1, y0, zg) && this.punkt(k, x1, y1, zg) && this.punkt(k, x0, y1, zg)) { this.schowane++; return true; } return false; },
+  
+  punkty(P) { return this.L.length > 0 && P.every(p => this.L.some(k => this.punkt(k, p[0], p[1], p[2]))); },
   pudlo(b) { return this.L.length > 0 && b.max.x > b.min.x && this.zakryte(b.min.x + OX, OY - b.max.z, b.max.x + OX, OY - b.min.z, b.max.y); }
 };

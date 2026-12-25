@@ -7,7 +7,7 @@ export class Kon extends Wierzchowiec {
 
   
   galopWe(we, dt) {
-    const P = this.P, J = this.J; this.g = this.tempo >= 3 && this.vCel == null ? kl(we.gaz || 0, -1, 1) : 0; const chce = this.g > P.sprintOd, bylo = this.sprint;
+    const P = this.P, J = this.J; this.g = this.tempo >= 3 && this.vCel == null ? kl(we.gaz || 0, -1, 1) : 0; const chce = this.g > P.sprintOd - (this.sprint ? .07 : 0) , bylo = this.sprint;
     if (!chce || this.jablka <= 0 && J.zawody) { if (chce && this.sprint) { this.zmeczony = true; this.zd('brakJablek'); } this.sprint = false; } else if (!this.zmeczony || this.jablka >= 1 || !J.zawody) { this.sprint = true; this.zmeczony = false; }
     if (this.sprint) { if (!bylo && this.odSprintu > 2 && this.v > 3) { this.odZrywu = 0; this.zd('zryw', {jablka: this.jablka}); } this.odSprintu = 0; if (J.zawody) this.jablka = max(0, this.jablka - dt / P.zrywCzas * kl((this.g - P.sprintOd) / (1 - P.sprintOd), .35, 1)); } else this.odSprintu += dt; this.zryw = this.sprint ? 1 : 0;
   }
@@ -45,8 +45,9 @@ export class Kon extends Wierzchowiec {
     let vt = galop ? this.celV(this.g, this.premia, this.sprint) * this.ostroznyBezPalca(P) : baza;
     vt *= wod * (1 - P.skretZwalnia * abs(this.skret)) * (this.ostroznie > 0 ? P.ostroznieV : 1) * (this.naTorze?.poza ? this.J.S.pozaTorem.kon : 1) * (1 - this.J.S.brzeg.zwalnia * this.naBrzegu);
     if (!this.wPow) vt *= sp > 0 ? max(.12, 1 - sp * P.podGore) : min(1.12, 1 - sp * P.zGory); if (sp > P.stromo && !this.wPow) vt = min(vt, .4); if (this.potk > 0) vt *= .6;
+    this.zamiar = we.hamuj || this.deba > 0 ? 0 : galop ? this.celG(this.g, this.sprint) * this.ostroznyBezPalca(P) : baza;
     vt = this.ogranicz(vt); if (this.deba > 0 || we.hamuj) vt = 0; if (this.skokZa) vt = max(vt, this.v); else if (this.dojazd && this.dojazd.d - this.odlegloscOdbicia() < 12 && galop && !we.hamuj && this.g > -.3 && (this.vMax == null || this.vMax > this.dojazd.v)) vt = kl(this.dojazd.v, vt * (1 - P.dopasujV), vt * (1 + P.dopasujV)); const cf = this.cofanie(dt, we); if (cf != null) vt = cf;
-    if (!this.wPow) this.v += kl(vt - this.v, -((we.hamuj && this.v > 0) || this.deba > 0 ? P.hamowanie : this.zwalniaSam || (this.puszczony && !this.J.zawody) ? P.hamowanie * .6 : P.zwalnianie * (1 + max(0, -this.g))) * dt, (this.zryw > 0 ? P.zrywPrzysp : P.przyspieszenie[min(4, this.chod)]) * dt); this.gaz = kl((vt - this.v) / 2, 0, 1);
+    if (!this.wPow) this.v += kl(vt - this.v, -((we.hamuj && this.v > 0) || this.deba > 0 ? P.hamowanie : this.zwalniaSam || (this.puszczony && !this.J.zawody) ? P.hamowanie * .6 : P.zwalnianie * (1 + max(0, -this.g))) * dt, (this.zryw > 0 ? P.zrywPrzysp : P.przyspieszenie[min(4, this.chodV ?? this.chod)] ) * dt); this.gaz = kl((vt - this.v) / 2, 0, 1);
     this.skokWe(we, dt); this.x += c * this.v * dt; this.y += k * this.v * dt;
 
     const m = this.mury(P.promien, P.przod - .35, P.tyl - .3);
@@ -64,7 +65,8 @@ export class Kon extends Wierzchowiec {
   wyglad(dt, sp, om) {
     const P = this.P; this.pochyl += ((this.wPow ? atan2(this.vz, max(4, this.v)) * .62 : atan2(sp, 1) * .9) - this.pochyl) * min(1, dt * 9.5); this.przechyl += (kl(this.skret * om * this.v * P.przechyl, -P.przechylMax, P.przechylMax) - this.przechyl) * min(1, dt * 7); this.sprezynaPrzysiadu(dt);
 
-    let i = 0; const B = P.zapasChodu; while (i < 4 && this.v > P.progi[i] + (this.chod > i ? -B[i][1] : B[i][0])) i++; this.tChodu = (this.tChodu ?? 9) + dt; if (i !== this.chod && (this.tChodu >= P.czasChodu || !i || !this.chod || abs(i - this.chod) > 1)) { this.tChodu = 0; this.zd('chod', {z: this.chod, na: i}); this.chod = i; }
+    const B = P.zapasChodu, ktory = v => { let i = 0; while (i < 4 && v > P.progi[i] + (this.chod > i ? -B[i][1] : B[i][0])) i++; return i; }, c = this.chod, i = ktory(this.v), z = this.v < 0 ? i : ktory(this.zamiar ?? this.v), prog = c ? P.progi[c - 1] : 0; { let j = 0; const cv = this.chodV || 0; while (j < 4 && this.v > P.progi[j] + (cv > j ? -B[j][1] : B[j][0])) j++; this.tV = (this.tV ?? 9) + dt; if (j !== cv && (this.tV >= P.czasChodu || !j || !cv || abs(j - cv) > 1)) { this.tV = 0; this.chodV = j; } } this.tChodu = (this.tChodu ?? 9) + dt; this.tInny = i === c ? max(0, (this.tInny || 0) - dt * 2) : (this.tInny || 0) + dt;
+    if (i !== c && (!i || !c || abs(i - c) > 1 && (i > c ? z > c : z < c) || this.tChodu >= P.czasChodu && (i > c ? z > c && (!this.zmuszony || this.tInny > .5) || this.tInny > 1.6 : z < c || this.v < prog * (c > 2 ? .4 : .55) || this.tInny > 1 && this.v < prog * .85))) { this.zmuszony = i < c && z >= c; this.tChodu = this.tInny = 0; this.zd('chod', {z: c, na: i}); this.chod = i; }
 
     let f = this.tempoKrokow(); if (f && this.chod >= 3) { const n = this.n24; if (n) { const zost = (n.d - this.odlegloscOdbicia()) / max(1, this.v) * f; if (zost > .15 && zost < 5) { const e = this.faza + zost, r = e - Math.round(e); f *= 1 - kl(r / zost, -P.dopasujKrok, P.dopasujKrok); } } }
     const b = floor(this.faza); this.faza += dt * f; if (floor(this.faza) !== b) this.zd('takt', {v: this.v});

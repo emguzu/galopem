@@ -2,6 +2,8 @@
 
 
 import * as T from '../lib/three.module.js';
+
+export function przytrzymaj(r) { for (const p of r.info.programs) if (!p.trzymany) { p.trzymany = true; p.usedTimes++; } }
 const siatek = o => { let n = 0; o.traverse(q => { if (q.isMesh || q.isPoints || q.isSprite || q.isLine) n++; }); return n; }, zeSwiatlem = o => { let s = false; o.traverse(q => { if (q.isLight) s = true; }); return s; };
 export async function rozgrzej({r, scena, kam, cie, slonce, dodatki = [], tylko = null, klatka, oddech, porcja = 24}) {
   const tymcz = dodatki.filter(Boolean); for (const m of tymcz) scena.add(m);

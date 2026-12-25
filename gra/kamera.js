@@ -5,11 +5,15 @@ import {roznica} from './wierzchowiec.js';
 const {sin, cos, exp, min, max, abs, hypot, PI} = Math, kl = (v, a, b) => v < a ? a : v > b ? b : v, gl = t => (t = kl(t, 0, 1), t * t * (3 - 2 * t)), mix = (a, b, t) => a + (b - a) * t;
 const ZW = (r, dt) => 1 - exp(-dt * r);
 export const WIDOKI = ['za', 'oczy', 'daleko'];
+
+const NISKIE = /drzewo|pien|slup|klomb|glaz|latarnia|palenisko|naczynia|sprzet|koryto|pompa|porecz|plot|lawk|tasma|bariera|studnia|kowadlo|drogowskaz|przeszkody_|slalom_|moto_(banda|start)|beczka|skrzynia|tablica|zycie|pm_(plug|grubber|talerzowka|klody|rama|siewnik|glazy)/;
+const PRZOD = [0, .15, .3, .45, .65, .85];
+const WJAZD = 3.2, ODJAZD = 1.8, ZWLOKA = .5;
 export class Kamera {
   constructor(cam, S, sw, {ox = 0, oy = 0} = {}) { Object.assign(this, {cam, K: S.kamera, sw, ox, oy, widok: 'za', kat: 0, z: 0, zGr: 0, sciana: 1, fov: 52, kop: 0, film: null, przej: 1, zimny: true, p: [0, 0, 0], c: [0, 0, 0], p0: [0, 0, 0], c0: [0, 0, 0], f0: 52, lot: 0, zak: 0, W: 844, H: 390, pamiec: {}}); }
   ekran(W, H) { this.W = W; this.H = H; }
   nastepny() { this.widok = WIDOKI[(WIDOKI.indexOf(this.widok) + 1) % WIDOKI.length]; return this.widok; }
-  skocz(a) { this.kat = a.kat; this.z = this.zGr = a.z; this.zimny = true; this.lot = this.zak = 0; this.kop = 0; this.celOst = null; }
+  skocz(a) { this.kat = a.kat; this.z = this.zGr = a.z; this.zimny = true; this.lot = this.zak = 0; this.kop = 0; this.celOst = null; this.vS = 0; this.wolnoOd = 9; }
   
   opcje(w, kto) { const pion = this.H > this.W, k = w + kto + pion; if (!this.pamiec[k]) { const q = this.K[w]; this.pamiec[k] = {...q, ...(q[kto] || {}), ...(pion ? q.wPionie || {} : {})}; } return this.pamiec[k]; }
   
@@ -26,8 +30,8 @@ export class Kamera {
 
     const L = o.lot, chce = L && K.lotBok ? gl(L.t / .22) * gl((L.zost - .12) / .24) * K.lotBok * PI / 180 * L.bok : 0; this.wych = zim ? 0 : (this.wych || 0) + (chce - (this.wych || 0)) * ZW(16, dt); const obs = abs(this.wych) / ((K.lotBok || 20) * PI / 180);
     const roz = kl((a.v - 7.4) / 4, 0, 1), las = max(this.wLesie(a, dt, zim), this.sw.niskiDach?.(a.x, a.y) || 0), prow = this.prow = (this.prow || 0) + ((pi && o.prowadzi ? 1 : 0) - (this.prow || 0)) * ZW(2, dt), dl = K.dal * (1 + .5 * prow) * mix(1, min(1, 5.6 / K.dal), las) * (1 + (K.lotDalej || 0) * this.lot + .05 * roz), wy = mix(K.wys, min(K.wys, 2.3 - .5 * (this.sw.niskiDach?.(a.x, a.y) || 0)), las) + (K.lotDalej ? .35 * this.lot : 0) - .75 * obs, k0 = this.kat + this.wych + this.bokMuru(a, dl, zim, pi, dt) + this.prow * .62, ck = cos(k0), sk = sin(k0); let x = a.x - ck * dl, y = a.y - sk * dl;
-    const s = this.odMuru(a.x, a.y, x, y); this.sciana += (s - this.sciana) * (zim ? 1 : ZW(s < this.sciana ? 16 : 2.2, dt)); x = mix(a.x, x, this.sciana); y = mix(a.y, y, this.sciana);
-    const z = max(this.z + mix(wy + 2.6 * (1 - (this.sw.dachLodzi?.(a.x, a.y) || 0)), wy, this.sciana), this.sw.grunt(x, y) + 1.1, this.sw.woda(x, y) + .6), P = K.przed * (1 - .75 * obs);
+    this.dojazd(dt, a, k0, dl, R, zim, pi); x = mix(a.x, x, this.sciana); y = mix(a.y, y, this.sciana);
+    const z = max(this.z + mix(wy + 2.6 * (1 - (this.sw.dachLodzi?.(a.x, a.y) || 0)), wy, this.sciana), this.sw.grunt(x, y) + 1.1, this.sw.woda(x, y) + .6), P = K.przed * (1 - .75 * obs) * (pi ? 1 : mix(.3, 1, kl((this.sciana - .42) / .58, 0, 1))); 
     this.ustaw([x, y, z], [a.x + ck * P, a.y + sk * P, mix(this.z, a.z, .3) + K.cel - (K.lotDalej ? .35 * this.lot : 0)], zim, dt, w); this.kop = max(0, this.kop - dt / this.K.uderzenie.wraca);
     const fg = K.fovGalop ?? K.fovV * .5, f = K.fov + fg * kl((a.v - 3) / 4, 0, 1) + ((K.fovCwal ?? K.fovV) - fg) * roz; this.fov += (f - this.fov) * (zim ? 1 : ZW(2.6, dt)); this.zastosuj(this.fov + this.K.uderzenie.fov * gl(this.kop));
   }
@@ -66,6 +70,19 @@ export class Kamera {
   
   wLesie(a, dt, zim) { if (!this.sw.gestoDrzew) return 0; this.licL = (this.licL || 0) + 1; if (this.licL % 10 === 1 || zim) this.lasC = max(this.sw.gestoDrzew(a.x, a.y), this.sw.gestoDrzew(this.p[0], this.p[1])); return this.las = zim ? this.lasC : (this.las || 0) + ((this.lasC || 0) - (this.las || 0)) * ZW(1.4, dt); }
   
-  odMuru(x0, y0, x1, y1) { const L = hypot(x1 - x0, y1 - y0), n = max(4, Math.ceil(L / .7)); for (let i = 1; i <= n; i++) { const t = i / n, q = this.sw.odSciany(mix(x0, x1, t), mix(y0, y1, t), 1.3); if (q.d < .35 && !/drzewo|pien|slup|klomb|glaz|latarnia|palenisko|naczynia|sprzet|koryto|pompa|porecz|plot|lawk|tasma|bariera/.test(q.co)) return max(this.ost === 'pieszo' ? .14 : .42, (i - 1) / n); }
-    for (let t = 1; t > .3; t -= .1) { const q = this.sw.odSciany(mix(x0, x1, t), mix(y0, y1, t), 1.3); if (!(q.d < .25 && q.R > .45 && /drzewo|pien/.test(q.co))) return t; }  return .3; }
+  dojazd(dt, a, k0, dl, R, zim, pi) {
+    const om = zim || !dt ? 0 : kl(roznica(a.kat, this.katA ?? a.kat) / dt, -2.5, 2.5); this.katA = a.kat; this.om = zim ? 0 : (this.om || 0) + (om - (this.om || 0)) * ZW(8, dt); const v = a.v || 0; let cel = 1, teraz = 1;
+    for (const t of zim || pi ? [0] : PRZOD) {
+      const ks = a.kat + this.om * t * .5, x = a.x + cos(ks) * v * t, y = a.y + sin(ks) * v * t, k = k0 + (t ? this.om * (t - (1 - exp(-R * t)) / R) + roznica(a.kat, k0) * (1 - exp(-R * t)) * .8 : 0), s = this.odMuru(x, y, x - cos(k) * dl, y - sin(k) * dl); if (!t) teraz = s; cel = min(cel, s + WJAZD * t / dl);
+    }
+    if (zim) { this.sciana = teraz; this.vS = 0; this.wolnoOd = 9; return; }
+    const d = cel - this.sciana; if (d < -.01) this.wolnoOd = 0; else this.wolnoOd = (this.wolnoOd ?? 9) + dt; const glebia = (this.sciana - teraz) * dl, szybko = pi ? 9 : min(8, WJAZD + max(0, glebia - .1) * 9);
+    const vt = d < 0 ? max(d * 7, -szybko / dl) : this.wolnoOd > (pi ? .15 : ZWLOKA) ? min(d * 3, ODJAZD * (pi ? 2 : 1) / dl) : 0; this.vS += kl(vt - this.vS, -(pi ? 60 : 24) / dl * dt, (pi ? 60 : 24) / dl * dt); this.sciana = kl(this.sciana + this.vS * dt, .14, 1); if (this.sciana === 1 && this.vS > 0) this.vS = 0;
+  }
+  
+  odMuru(x0, y0, x1, y1) {
+    const L = hypot(x1 - x0, y1 - y0), naj = this.ost === 'pieszo' ? .14 : .42, R = .35; if (L < .1) return 1; const ux = (x1 - x0) / L, uy = (y1 - y0) / L; let d = .3, wolne = 0;
+    while (d <= L) { const q = this.sw.odSciany(x0 + ux * d, y0 + uy * d, 1.3), tak = q.d < 9 && !NISKIE.test(q.co); if (tak && q.d < R) { let a = wolne, b = d; for (let i = 0; i < 5; i++) { const m = (a + b) / 2, w = this.sw.odSciany(x0 + ux * m, y0 + uy * m, 1.3); if (w.d < R && !NISKIE.test(w.co)) b = m; else a = m; } return max(naj, a / L); } wolne = d; if (d === L) break; d = min(L, d + (tak ? max(.12, q.d - R) : q.d < 9 ? .4 : .62)); }
+    for (let t = 1; t > .3; t -= .05) { const q = this.sw.odSciany(mix(x0, x1, t), mix(y0, y1, t), 1.3); if (!(q.d < .25 && q.R > .45 && /drzewo|pien/.test(q.co))) return t; } return .3; 
+  }
 }

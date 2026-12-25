@@ -11,6 +11,7 @@ import * as S from './styl.js';
 import {OX, OY} from './kit.js';
 import {M} from './mapa.js';
 import {Zbior, Widok, ustawGrunt} from './miejsca/baza.js';
+import {ZASLONY} from './zaslony.js';
 import {plomienie, kleby} from './miejsca/ogien.js';
 import {dolozKolizje} from '../gra/poprawki.js';
 
@@ -48,7 +49,7 @@ export function zywySwiat(gra, o) {
   async function bryly(m, b) {
     const X = await import(m.plik); await oddech(); const w = mierz(m, 'bryly', () => X.default(o.wysokosc)), g = b.g = new T.Group(); g.name = 'zywy_' + m.id; b.X = X; b.aktualizuj = w.aktualizuj; await oddech();
     const zb = w.siatki.filter(q => q instanceof Zbior), ognie = zb.flatMap(q => q.ognie), dymy = zb.flatMap(q => q.dymy), swiatla = zb.flatMap(q => q.lampy); kolizje(b, zb.flatMap(q => q.kolizje));
-    b.V = mierz(m, 'laczenie', () => new Widok(zb)); const c = b.V.S.cien?.m; if (c) c.name = 'zywy_cien_' + m.id; b.cienie = [c, ...w.siatki.filter(q => q.isObject3D && /_cien$/.test(q.name))].filter(Boolean); for (const q of b.cienie) { q.userData.tylkoCien = true; q.visible = false; }
+    b.V = mierz(m, 'laczenie', () => new Widok(zb)); const c = b.V.S.cien?.m; if (c) c.name = 'zywy_cien_' + m.id; b.cienie = [c, ...w.siatki.filter(q => q.isObject3D && /_cien$/.test(q.name))].filter(Boolean); for (const q of b.cienie) { q.userData.tylkoCien = true; q.userData.cienStoi = !/_ruch/.test(q.name); q.visible = false; }
     const luz = b.luz = new T.Group(); luz.add(...w.siatki.filter(q => q.isObject3D)); if (ognie.length) luz.add(plomienie(ognie)); if (dymy.length) luz.add(kleby(dymy)); g.add(b.V.g, luz); b.swiatla = swiatla; for (const q of ognie) swiatla.push({p: q.p.clone().setY(q.p.y + .7 * (q.sk || 1)), kolor: '#ff8a34', r: 11 * (q.sk || 1), moc: 1.5, ogien: true});
   }
   const PO = {
@@ -65,17 +66,23 @@ export function zywySwiat(gra, o) {
   Z.calosc = (async () => { await Z.bryly; for (const m of MODULY) await krok(m, async () => { const b = B.get(m.id); await oddech(); if (m.wszedzie) await ludzie(m, b); else { lampy(b.swiatla); await doSceny(m, b.g); await PO[m.id]?.(b); } b.gotowy = true; Z.stan[m.id] = 'gotowy'; noweJak = true; licz = 0; }); })();
 
 
-  const jakosc = () => { noweJak = false; const p = gra.STR?.jakosc?.poziomy?.[poz]?.miejsca ?? .5, s = .45 + .55 * f; for (const b of B.values()) { if (!b.gotowy) continue; if (b.V) { b.V.skala = p * s; b.V.nowe = true; } if (b.m.id === 'maszyny') b.X.ustawJakosc(MASZYNY[poz] * s); if (b.z) b.z.ustawJakosc(LUDZIE[poz] * s); } import('./nad_jeziorem/index.js').then(q => q.ustawJakosc?.(max(.4, MASZYNY[poz] * s))).catch(() => 0); };
+  const jakosc = () => { noweJak = false; const p = gra.STR?.jakosc?.poziomy?.[poz]?.miejsca ?? .5, s = .45 + .55 * f; for (const b of B.values()) { if (!b.gotowy) continue; if (b.V) { b.V.skala = p * s; b.V.nowe = true; } if (b.m.id === 'maszyny') b.X.ustawJakosc(MASZYNY[poz] * s); if (b.z) b.z.ustawJakosc(LUDZIE[poz]); } import('./nad_jeziorem/index.js').then(q => q.ustawJakosc?.(max(.4, MASZYNY[poz] * s))).catch(() => 0); };
   const wybierz = kamera => {
     kamera.getWorldPosition(kp); const x = kp.x + OX, y = OY - kp.z; fr.setFromProjectionMatrix(pm.multiplyMatrices(kamera.projectionMatrix, pm.copy(kamera.matrixWorld).invert())); let naj = null, dn = 1e9;
     for (const b of B.values()) { if (!b.gotowy || !b.V) continue; const [sx, sy] = b.m.srodek, d = hypot(x - sx, y - sy); b.d = d; if (d > b.m.zasieg + (miejsce === b.m ? 12 : 0)) continue; ku.center.set(sx - OX, kp.y, OY - sy); ku.radius = 32; const w = d * (d < 45 || fr.intersectsSphere(ku) ? 1 : 1.7) - (miejsce === b.m ? 10 : 0); if (w < dn) { dn = w; naj = b; } }
-    miejsce = naj?.m || null; for (const b of B.values()) if (b.gotowy) { const bylo = b.czynny; b.czynny = b.V ? b === naj : NARAZ[poz] > 1 || !naj || naj.d > 60; if (b.czynny !== bylo) { b.g.visible = b.czynny; if (b.V) b.V.nowe = true; o.cien?.(); } } Z.miejsce = miejsce?.id || null;
+    miejsce = naj?.m || null; for (const b of B.values()) if (b.gotowy) { const bylo = b.czynny; b.czynny = b.V ? b === naj : true; b.z?.ustawZasieg?.(NARAZ[poz] > 1 || !naj || naj.d > 60 ? 1e4 : 30);  if (b.czynny !== bylo) { b.g.visible = b.czynny; if (b.V) b.V.nowe = true; o.cien?.(); } } Z.miejsce = miejsce?.id || null;
+  };
+  
+  const zaDomem = (b, ciasno) => {
+    if (!b.zas) { const U = new T.Box3(), L = b.luz.children.map(m => { const g = m.geometry; let p = null; if (g?.attributes?.position && !g.isInstancedBufferGeometry && !m.isInstancedMesh) { g.boundingBox || g.computeBoundingBox(); m.updateMatrixWorld(); p = g.boundingBox.clone().applyMatrix4(m.matrixWorld); if (!(p.max.x - p.min.x < 60 && p.max.x > p.min.x)) p = null; else U.union(p); } return [m, p]; });
+      const siatka = p => { const P = [], n = Math.ceil((p.max.x - p.min.x) / 4), k = Math.ceil((p.max.z - p.min.z) / 4); for (let i = 0; i <= n; i++) for (let j = 0; j <= k; j++) P.push([p.min.x + (p.max.x - p.min.x) * i / (n || 1) + OX, OY - p.min.z - (p.max.z - p.min.z) * j / (k || 1), p.max.y + .3]); return P; }; b.zas = L.filter(q => q[0].isObject3D).map(([m, p]) => ({m, P: siatka(p || (U.isEmpty() ? new T.Box3(new T.Vector3(-105, 0, -20), new T.Vector3(-70, 4, 20)) : U)), org: m.visible})); }
+    for (const q of b.zas) { const z = ciasno && /^(dym|plomienie|ogrod_powietrze)$/.test(q.m.name) || ZASLONY.punkty(q.P); q.m.layers[z ? 'disableAll' : 'enable'](0); }
   };
   Z.update = (dt, gracz, kamera) => {
     spokoj = gracz.v > 1.2 ? 0 : spokoj + dt; czeka += dt; if (gra.Z && !pilne) for (const m of MODULY) if (m.trasy?.includes(gra.Z.id) && !B.get(m.id)?.gotowy && !B.get(m.id)?.zly) pilne = true; 
     if (noweJak) jakosc(); if (licz++ % 10 === 0) wybierz(kamera); gdzie.set(gracz.x - OX, gracz.z, OY - gracz.y);
     for (const b of B.values()) if (b.gotowy && b.czynny) try {
-      if (b.V) { b.V.aktualizuj(kamera); if (f < .6) for (const n in b.V.S) { const s = b.V.S[n]; if (n !== 'cien') s.m.visible = s.ile > 600; } else if (b.bylCiasno) b.V.nowe = true; b.bylCiasno = f < .6;  if (b.m.zDomu) b.luz.visible = !(f < .8 && b.d > 20 && b.m.zDomu(gracz)) && Object.values(b.V.S).some(s => s.n !== 'cien' && s.ile); b.aktualizuj?.(dt, kamera, gdzie); } else if (dt > 0) { b.z.cisza(!!gra.Z || !!gra.op?.film); if (licz % 10 === 0) b.z.opowiesc(gra.op); b.z.aktualizuj(dt, kamera, gracz); } b.blad = 0;
+      if (b.V) { b.V.aktualizuj(kamera); const ciasno = f < .6 || b.d > 27 && !!b.m.zDomu?.(gracz);  if (ciasno) for (const n in b.V.S) { const s = b.V.S[n]; if (n !== 'cien') s.m.visible = s.ile > 600; } else if (b.bylCiasno) b.V.nowe = true; b.bylCiasno = ciasno;  if (b.m.zDomu) { if (licz % 6 === 0) zaDomem(b, ciasno); b.luz.visible = !(f < .8 && b.d > 20 && b.m.zDomu(gracz)) && Object.values(b.V.S).some(s => s.n !== 'cien' && s.ile); } b.aktualizuj?.(dt, kamera, gdzie); } else if (dt > 0) { b.z.cisza(!!gra.Z || !!gra.op?.film); if (licz % 10 === 0) b.z.opowiesc(gra.op); b.z.aktualizuj(dt, kamera, gracz); } b.blad = 0;
     } catch (e) { if (++b.blad > 5) padl(b.m, b, e); }
     try { gra.ogrod?.klatka(dt); } catch (e) { padl(B.get('ogrod').m, B.get('ogrod'), e); }
   };

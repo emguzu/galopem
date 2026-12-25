@@ -2,6 +2,7 @@
 import * as T from '../../lib/three.module.js';
 import {malowany, glebia, U} from '../styl.js';
 import {atlas} from './atlas.js';
+import {LEKKO} from '../../gra/oszczedny.js';
 
 export const uRozkwit = {value: new T.Vector4(0, 0, 1e6, 8)};
 const zam = (s, a, b) => { if (!s.includes(a)) { console.warn('rosliny: styl.js zmienil sie, brak fragmentu: ' + a.slice(0, 60)); return s; } return s.replace(a, b); };
@@ -25,15 +26,17 @@ void roslina(){ int i=int(aP.w+.5)*48+int(position.x+.5); ivec2 t=ivec2((i&1023)
 const wierzch = v => zam(zam(zam(v, '#include <common>', '#include <common>\n' + G_ROS), '#include <uv_vertex>', 'roslina(); vMapUv=rU;'), '#include <begin_vertex>', 'vec3 transformed=rP;');
 const wiatrRos = v => zam(zam(v, 'vec3 kotw=modelMatrix[3].xyz;', 'vec3 kotw=aP.xyz;'), 'float wg=smoothstep(WIATR_OD,WIATR_DO,position.y);', 'float wg=rC.x;');
 
+export const PRZEN = .3;
+const postep = t => `clamp((uCzas-(${t}))/${PRZEN.toFixed(2)},0.,1.)`;
 const KROPKI = 'float kropki(vec2 p){ return fract(52.9829189*fract(dot(floor(p),vec2(.06711056,.00583715)))); }';
 const F_TANI = f => zam(f, 'vec4 pedzel(vec3 p, vec3 n){\n#ifdef TANIO', 'vec4 pedzel(vec3 p, vec3 n){\n#if 1');
 
 let mR, mG;
 export function materialRoslin() {
   return mR ||= latka(malowany({name: 'rosliny', map: atlas(), alphaTest: .42, vertexColors: true, side: T.DoubleSide, liscie: true, rim: .22, przeswit: .8, wind: {sila: .42, od: 0, do: 1}}), 'rosliny2', s => {
-    s.uniforms.uRos = uRos; s.vertexShader = zam(wiatrRos(wierzch(s.vertexShader)), 'vec3 transformed=rP;', 'vec3 transformed=rP; vKol2=rQ*aL.rgb; vWys=rP.y-aP.y; vLis=rC.y; { float od=distance(cameraPosition.xz,aP.xz), z=abs(aT.w), k=clamp((z-od)/(z*.09),0.,1.); vZan=aT.w>0.?k:k-1.; }');
+    s.uniforms.uRos = uRos; s.vertexShader = zam(wiatrRos(wierzch(s.vertexShader)), 'vec3 transformed=rP;', 'vec3 transformed=rP; vKol2=rQ*aL.rgb; vWys=rP.y-aP.y; vLis=rC.y; vZan=aT.w==0.?1.:aT.w>0.?1.-' + postep('aT.w') + ':-' + postep('-aT.w') + ';');
     s.vertexShader = zam(zam(zam(s.vertexShader, '#include <common>', '#include <common>\nvarying vec3 vKol2; varying float vLis; varying float vZan; varying float vWys;'), '#include <color_vertex>', 'vColor=rK*aK.rgb;'), '#include <beginnormal_vertex>', 'vec3 objectNormal=rN;');
-    s.fragmentShader = zam(zam(zam(F_TANI(piksele(s.fragmentShader)), 'void main(){', KROPKI + `\nvarying float vZan; varying float vWys;\nvoid main(){ { float kr=kropki(gl_FragCoord.xy); if(vZan>=0.?kr>=vZan:kr<1.+vZan) discard; if(vWys>1.1&&vLis>.5&&vLis<3.5&&kr>=smoothstep(.75,2.4,distance(cameraPosition,vSw))) discard; }`), 'diffuseColor*=tx;', 'diffuseColor.a*=tx.a;'), '#include <color_fragment>', `
+    s.fragmentShader = zam(zam(zam(F_TANI(piksele(s.fragmentShader)), 'void main(){', KROPKI + `\nvarying float vZan; varying float vWys;\nvoid main(){ { float kr=kropki(gl_FragCoord.xy); if(vZan>=0.?kr>=vZan:kr<1.+vZan) discard; if(vWys>1.1&&vLis>.5&&vLis<3.5&&kr>=smoothstep(${LEKKO ? '2.2,5.' : '.75,2.4'},distance(cameraPosition,vSw))) discard; }`) , 'diffuseColor*=tx;', 'diffuseColor.a*=tx.a;'), '#include <color_fragment>', `
     { if(vLis>3.5){ tx.g=smoothstep(.44,.56,vLis-4.+(tx.b-.5)*.95); tx.b=0.; } float l1=min(vLis,1.); vec3 kb=vColor; if(vLis>2.5&&vLis<3.5){ float cz=vColor.g; kb=mix(vec3(.25,.33,.085)*(.6+cz),uTrawa*(.62+cz*.9),min(uTrawaMoc*1.1,1.)); } vec3 kl=mix(kb,kb*vec3(1.45,1.02,.5),tx.b*.6*l1), kk=mix(vKol2,vec3(.88,.45,.035),tx.b*l1); { float a=min(kk.r,min(kk.g,kk.b)); kk*=mix(vec3(1.),vec3(.95,.96,1.17),smoothstep(.6,.85,a/max(max(kk.r,kk.g),.01))); } diffuseColor.rgb=mix(kl*(.2+1.12*tx.r),kk*(.12+.96*tx.r),tx.g);
       vec3 fn=normalize(cross(dFdx(vSw),dFdy(vSw))); if(vLis>.5&&vLis<1.5) diffuseColor.a*=smoothstep(.1,.4,abs(dot(fn,V))); ${SZARO} }`);
   });
@@ -47,9 +50,9 @@ export function materialDali(tex, norm) {
   return latka(m, 'roslinyDal2', s => {
     s.uniforms.uNorm = {value: norm};
     s.vertexShader = zam(zam(zam(zam(s.vertexShader, '#include <common>', '#include <common>\nattribute vec4 aPoz,aRect,aWym; attribute vec2 aSk; attribute vec3 aKol,aKw; varying vec3 vKol2,vKolI,vPr; varying float vLis,vZan;'), '#include <uv_vertex>', 'vMapUv=aRect.xy+vec2(aPoz.w>0.?uv.x:1.-uv.x,uv.y)*aRect.zw;'),
-      'vec4 pSw=vec4(transformed,1.);', 'vec2 dk=normalize(cameraPosition.xz-aPoz.xz+1e-4); vPr=vec3(dk.y,0.,-dk.x); vec4 pSw=vec4(aPoz.xyz+vPr*position.x*aWym.x*aSk.x+vec3(0.,(aWym.y+position.y*aWym.z)*aSk.y,0.),1.); vKolI=aKol; vKol2=aKw; vPr*=sign(aPoz.w); vLis=1.; { float od=distance(cameraPosition.xz,aPoz.xz), z=abs(aPoz.w); vZan=z>0.?1.-clamp((z-od)/(z*.09),0.,1.):1.; }'), 'vec3 kotw=modelMatrix[3].xyz;', 'vec3 kotw=aPoz.xyz;');
+      'vec4 pSw=vec4(transformed,1.);', 'vec2 dk=normalize(cameraPosition.xz-aPoz.xz+1e-4); vPr=vec3(dk.y,0.,-dk.x); vec4 pSw=vec4(aPoz.xyz+vPr*position.x*aWym.x*aSk.x+vec3(0.,(aWym.y+position.y*aWym.z)*aSk.y,0.),1.); vKolI=aKol; vKol2=aKw; vPr*=sign(aPoz.w); vLis=1.; { float z=abs(aPoz.w); vZan=z<1.?1.:z<1e5?' + postep('z-1.') + ':' + postep('z-1e5') + '-1.; }'), 'vec3 kotw=modelMatrix[3].xyz;', 'vec3 kotw=aPoz.xyz;');
     s.vertexShader = zam(s.vertexShader, 'float wg=smoothstep(WIATR_OD,WIATR_DO,position.y);', 'float wg=position.y*aWym.w;').replace('vPed=pSw.xyz;', 'vPed=pSw.xyz;');
-    s.fragmentShader = zam(zam(zam(zam(F_TANI(piksele(s.fragmentShader)), 'void main(){', KROPKI + '\nvoid main(){ if(1.-kropki(gl_FragCoord.xy)>vZan) discard;'), 'uniform float uRim;', 'uniform float uRim; uniform sampler2D uNorm; varying vec3 vKolI,vPr; varying float vZan;'), 'vec3 N=normalize(inverseTransformDirection(normal,viewMatrix)),', 'vec4 nt=texture2D(uNorm,vMapUv); vec2 nx=nt.rg*2.-1.; vec3 fr=vec3(-vPr.z,0.,vPr.x)*(dot(vec3(-vPr.z,0.,vPr.x),cameraPosition-vSw)<0.?-1.:1.); vec3 N=normalize(vPr*nx.x+vec3(0.,nx.y,0.)+fr*sqrt(max(.02,1.-dot(nx,nx)))),'), 'diffuseColor*=tx;', `diffuseColor.a*=tx.a; diffuseColor.rgb=tx.rgb*tx.rgb*mix(vKolI,vKol2,nt.b); ${SZARO}`);
+    s.fragmentShader = zam(zam(zam(zam(F_TANI(piksele(s.fragmentShader)), 'void main(){', KROPKI + '\nvoid main(){ if(vZan<1.){ float kr=kropki(gl_FragCoord.xy); if(vZan>=0.?1.-kr>vZan:kr>=-vZan) discard; }'), 'uniform float uRim;', 'uniform float uRim; uniform sampler2D uNorm; varying vec3 vKolI,vPr; varying float vZan;'), 'vec3 N=normalize(inverseTransformDirection(normal,viewMatrix)),', 'vec4 nt=texture2D(uNorm,vMapUv); vec2 nx=nt.rg*2.-1.; vec3 fr=vec3(-vPr.z,0.,vPr.x)*(dot(vec3(-vPr.z,0.,vPr.x),cameraPosition-vSw)<0.?-1.:1.); vec3 N=normalize(vPr*nx.x+vec3(0.,nx.y,0.)+fr*sqrt(max(.02,1.-dot(nx,nx)))),'), 'diffuseColor*=tx;', `diffuseColor.a*=tx.a; diffuseColor.rgb=tx.rgb*tx.rgb*mix(vKolI,vKol2,nt.b); ${SZARO}`);
   });
 }
 

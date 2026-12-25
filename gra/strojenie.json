@@ -634,8 +634,8 @@
   "bohaterMin": 0.3
  },
  "jakosc": {
-  "_opis": "px = najwieksze zageszczenie pikseli, cienCo = mapa cienia co ile klatek, cien0 = bez cienia ruchomych (plama pod koniem, cien budynkow i drzew odswiezany tylko po przejechaniu kawalka), zasieg/ros/rosCien = rosliny (zasieg, trojkaty w kadrze, trojkaty w cieniu), detal = od ilu pikseli rysowac drobiazgi budynkow, miejsca = mnoznik zasiegu szczegolow, dom = od ilu metrow budynek zamienia sie w jedna siatke bez tekstur, owce = z ilu metrow widac owce, cienBryla = dokladnosc bryl budynkow do cienia w metrach",
-  "cienBryla": 0.9,
+  "_opis": "px = najwieksze zageszczenie pikseli, cienCo = mapa cienia co ile klatek, cien0 = bez cienia ruchomych (plama pod koniem, cien budynkow i drzew odswiezany tylko po przejechaniu kawalka); bez cien0 cien rzeczy stojacych lezy w osobnej mapie odnawianej co kilkanascie metrow, a co klatke rysuja sie tylko postacie (odchudz.js, zPamieci), dlatego cien konia jest na kazdym poziomie, zasieg/ros/rosCien = rosliny (zasieg, trojkaty w kadrze, trojkaty w cieniu), detal = od ilu pikseli rysowac drobiazgi budynkow, miejsca = mnoznik zasiegu szczegolow, dom = od ilu metrow budynek zamienia sie w jedna siatke bez tekstur, owce = z ilu metrow widac owce, cienBryla = dokladnosc bryl budynkow do cienia w metrach",
+  "lekko": {"_opis": "tryb oszczedny (gra/oszczedny.js): te same pola co w poziomach; mpx = ile milionow pikseli rysowac", "px": 1.5, "mpx": 1, "styl": "niska", "cien": 512, "cienCo": 1, "cien0": true, "zasieg": 0.42, "ros": 13000, "rosCien": 2500, "detal": 15, "dom": 28, "miejsca": 0.27, "owce": 45}, "cienBryla": 0.9,
   "poziomy": [
    {
     "px": 2,
@@ -681,7 +681,6 @@
     "styl": "niska",
     "cien": 1024,
     "cienCo": 1,
-    "cien0": true,
     "zasieg": 0.4,
     "ros": 26000,
     "rosCien": 6000,
@@ -693,9 +692,8 @@
    {
     "px": 0.8,
     "styl": "niska",
-    "cien": 512,
+    "cien": 1024,
     "cienCo": 1,
-    "cien0": true,
     "zasieg": 0.3,
     "ros": 18000,
     "rosCien": 4000,

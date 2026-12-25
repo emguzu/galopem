@@ -521,7 +521,7 @@ function ogrod(b) {
   for (const x of [2.85, -2.65]) topiar(b, x, 8.27, .68, M.granit, 2); for (const x of [-5.9, 6.0]) lawka(b, x, 9.05, zGrunt(x, 9.05), 1); for (const x of [-2.55, 2.85]) latarenka(b, x, 9.2, .02, .46);
   b.klocek(.095, 6.05, 3.72, .014, .014, .44, M.grafit); latarenka(b, .095, 6.05, 3.2, .56);
   for (const [x, y, h] of [[-7.5, 15.4, .6], [-7.2, 16.3, .5], [-5.4, 15.1, .55], [-4.3, 15.5, .4], [-5.5, 16.5, .4], [-6.6, 14.95, .6]]) Z.kepa(x, y, zGrunt(x, y), h, .42, 24); for (const [x, y] of [[-6.4, 16.75], [-4.9, 16.5], [-7.7, 16.0]]) Z.klosy(x, y, zGrunt(x, y), .42, .22, 18);
-  for (const x of [11.3, 14.9]) topiar(b, x, 9.4, zGrunt(x, 9.4));
+  for (const [x, y] of [[11.3, 9.4], [13.6, 8.85]]) topiar(b, x, y, zGrunt(x, y));
 
   { const y = YP + 8.07; for (let i = 0; i < 5; i++) b.klocek(XE + .03, y - .5 + i * .25, .8, .014, .014, 2.75, M.grafit); for (let i = 0; i < 6; i++) b.klocek(XE + .035, y, 1.05 + i * .45, .014, 1.15, .014, M.grafit); rura(b, [[XE + .1, y, -.5], [XE + .06, y + .1, .8], [XE + .05, y - .1, 2]], .03, M.braz2, .6, 5); for (let i = 0; i < 150; i++) { const f = Math.pow(los(), .85), z = -.3 + f * 4.1, w = (.22 + .5 * Math.sin(f * Math.PI * .85)) * (.7 + .3 * Math.sin(z * 5)); Z.lisc([XE + .05 + los() * .14, y + (los() + los() - 1) * w, z], [1, 0, .4], .24, wyb([0, 1, 2, 3]), i % 3 ? 'galazka' : 'bluszcz', 1, .8); } for (let i = 0; i < 24; i++) { const z = .5 + los() * 3.2, w = .5 * Math.sin((z + .3) / 4.2 * 2.7); Z.glowka([XE + .17, y + (los() + los() - 1) * w, z], [1, roz(-.3, .3), .35], roz(.1, .15), wyb([14, 14, 13]), 'roza', .35); } }
   for (const y of [2.1, 4.0]) topiar(b, XW - 1.35, y, zGrunt(XW - 1.35, y));

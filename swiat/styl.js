@@ -403,7 +403,7 @@ export function malowany(o = {}) {
 }
 function ustawDef(m) { const d = m.defines; delete d.STYL_B; delete d.STYL_C; if (STYL !== 'A') d['STYL_' + STYL] = 1; if (JAKOSC === 'niska') d.TANIO = 1; else delete d.TANIO; m.needsUpdate = true; }
 /** 'A' malowane swiatlo, 'B' komiks z kreskowaniem, 'C' miniaturowa makieta. B i C wymagaja klasy Obraz (kontur / rozmycie). */
-export function ustawStyl(s) { STYL = s; for (const m of ZBIOR) ustawDef(m); for (const k of KONTURY) k.visible = s !== 'C'; if (atm) { atm.niebo.material.defines.STYL = {A: 0, B: 1, C: 2}[s]; atm.niebo.material.needsUpdate = true; } }
+export function ustawStyl(s) { STYL = s; for (const m of ZBIOR) ustawDef(m); for (const q of KONTURY) { const k = q.deref(); if (k) k.visible = s !== 'C'; else KONTURY.delete(q); } if (atm) { atm.niebo.material.defines.STYL = {A: 0, B: 1, C: 2}[s]; atm.niebo.material.needsUpdate = true; } }
 /** 'wysoka' = trzy rzuty pedzla, 'niska' = jeden rzut i jedna probka cienia (starsze telefony), bez winiety, plam slonca i kreskowania. Palety, mgla, glebia cienia i swiatlo bohatera zostaja zawsze. */
 export function ustawJakosc(j) { JAKOSC = j; for (const m of ZBIOR) ustawDef(m); if (cel) { if (j === 'niska') U.uWin.value.set(.5, .5, 0, 1); else U.uWin.value.copy(cel.p.uWin); } }
 
@@ -443,7 +443,7 @@ export function kontur(siatka, {grubosc = .018, kolor = '#1c1218', przerwy = .06
   const zr = siatka.material.defines || {}, m = new T.MeshLambertMaterial({color: kolor, side: T.BackSide}), gr = {value: grubosc}; m.defines = {KONTUR: 1, PRZERWY: v3(przerwy), ...wiatrDef(siatka.material.userData?.wiatr), ...(zr.PED_OBIEKT ? {PED_OBIEKT: zr.PED_OBIEKT} : {})}; m.userData.malowany = true;
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U, {uGrubosc: gr}); s.vertexShader = latajWierzcholki(s.vertexShader); s.fragmentShader = F_KONTUR; }; m.customProgramCacheKey = () => 'malowanyKontur';
   let k; if (siatka.isSkinnedMesh) { k = new T.SkinnedMesh(g, m); k.bind(siatka.skeleton, siatka.bindMatrix); } else if (siatka.isInstancedMesh) { k = new T.InstancedMesh(g, m, siatka.count); k.instanceMatrix = siatka.instanceMatrix; } else k = new T.Mesh(g, m);
-  if (siatka.morphTargetInfluences) { k.morphTargetInfluences = siatka.morphTargetInfluences; k.morphTargetDictionary = siatka.morphTargetDictionary; } k.userData.kontur = true; k.userData.grubosc = gr; k.frustumCulled = siatka.frustumCulled; k.name = 'kontur'; k.visible = STYL !== 'C'; KONTURY.add(k); siatka.add(k); return k;
+  if (siatka.morphTargetInfluences) { k.morphTargetInfluences = siatka.morphTargetInfluences; k.morphTargetDictionary = siatka.morphTargetDictionary; } k.userData.kontur = true; k.userData.grubosc = gr; k.frustumCulled = siatka.frustumCulled; k.name = 'kontur'; k.visible = STYL !== 'C'; KONTURY.add(new WeakRef(k));  siatka.add(k); return k;
 }
 
 

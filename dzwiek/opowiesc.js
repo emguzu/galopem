@@ -2,6 +2,7 @@
 
 
 import {kl, los} from './synteza.js';
+import {dekoduj} from './dekoduj.js';
 import {TEMATY} from './muzyka.js';
 const {sin, cos, hypot, abs, max, min, floor, round, PI, random} = Math, LG = f => 69 + 12 * Math.log2(f / 440);
 
@@ -33,7 +34,7 @@ export class DzwiekOpowiesci {
     this.gotowosc = new Promise(ok => dz.poBudowie(() => dane.then(([s, b]) => this.rozpakuj(s, b)).catch(e => dz.bledy.push('opowiesc: ' + e.message)).then(() => ok(this)))); if (gra?.na) this.sluchajGry(gra);
   }
   async rozpakuj(spis, ab) {
-    const c = this.dz.ctx, b = await new Promise((t, n) => { const q = c.decodeAudioData(ab, t, n); q?.catch?.(n); }), d = b.getChannelData(0), sr = b.sampleRate; let m = 0, i0 = 0; for (let k = 0; k < sr * .24; k++) if (abs(d[k]) > m) { m = abs(d[k]); i0 = k; } const prz = m > .2 ? i0 / sr - spis.wzorzec - .00075 : 0;
+    const c = this.dz.ctx, b = await dekoduj(c, ab), d = b.getChannelData(0), sr = b.sampleRate; let m = 0, i0 = 0; for (let k = 0; k < sr * .24; k++) if (abs(d[k]) > m) { m = abs(d[k]); i0 = k; } const prz = m > .2 ? i0 / sr - spis.wzorzec - .00075 : 0;
     const tnij = ([s, dl]) => { const n = round(dl * sr), a = max(0, round((s + prz) * sr)), o = c.createBuffer(1, n, sr); o.getChannelData(0).set(d.subarray(a, min(d.length, a + n))); return o; }; for (const [n, L] of Object.entries(spis.probki)) this.L.set(n, L.map(tnij)); for (const [n, q] of Object.entries(spis.petle)) this.L.set(n, [tnij(q)]); this.hz = spis.hz; this.gotowy = true;
   }
   mozna() { const d = this.dz; return !!d.ctx && (d.offline || d.ctx.state === 'running'); }
