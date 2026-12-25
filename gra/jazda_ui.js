@@ -68,7 +68,7 @@ export class JazdaUI {
     let pier = null; if (a.kto === 'motor') { const tk = dh / max(3, a.v), uczy = !(P.hopka >= 2); if (hop && a.dosWl && tk < .8 && gra.J.poziom !== 'trudno') pier = tk / .8;
       if (uczy && hop) { const pus = a.dosWl && tk < .09; K = {id: 'hopka', reka: [sk.x, sk.y - (pus ? 44 : a.dosWl ? 0 : 16 * (.5 + .5 * sin(this.t * 13))), a.dosWl && !pus], txt: a.dosWl ? 'Puść na szczycie' : 'Przytrzymaj skok', wolniej: a.dosWl && dh < 3 ? .5 : 1}; z.ostHop = this.t; } else if (uczy && a.wPow && this.t - (z.ostHop ?? -9) < .35 && we.skok) K = {id: 'hopka', reka: [sk.x, sk.y - 44, false], txt: 'Puść na szczycie', wolniej: .5};
       if (this.lekcja && a.wPow && a.lad && (a.wybicie?.lip ?? 0) > .55 && a.czasPow > .15 && abs(a.odLad) > gra.STR.motor.ladowanie.rowno.do && a.wlasne < .1 && this.lekcjaT < .9) { this.lekcjaT += dt; K = {id: 'lot', od: true, reka: [pal ? pal.x : lx, (pal ? pal.yl : ly) + (a.odLad > 0 ? -1 : 1) * 50 * min(1, this.lekcjaT % .7 * 2.4), true], txt: 'Wyrównaj motor do cienia', wolniej: .4}; } else if (this.lekcjaT && !a.wPow) { this.lekcja = this.lekcjaT = 0; this.lekcji++; } }
-    wolniej = this.pokazLekcje(K, pier, wolniej); if (z.L?.id === 'skok' && K?.id === 'skok' && n) n.lekcja = true;  return wolniej;
+    if (!Z && !z.L && gra.op?.F?.dymki?.gora?.childElementCount) K = null;  wolniej = this.pokazLekcje(K, pier, wolniej); if (z.L?.id === 'skok' && K?.id === 'skok' && n) n.lekcja = true;  return wolniej;
   }
   
   pokazLekcje(K, pier, wolniej) {
