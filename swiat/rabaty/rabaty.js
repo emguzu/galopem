@@ -56,6 +56,9 @@ export function createRabaty({mapa = MAPA, wysokosc = () => 0, sezon = 'lato', m
     if (!TY.has(e.g)) TY.set(e.g, {id: e.g, n: 0}); TY.get(e.g).n++;
   }
   const CI = E.filter(e => GAT[e.g].cien), kom = [...KM.values()], siatki = [];
+   
+  const HIST_MS = +(new URLSearchParams(globalThis.location?.search).get('hist') ?? 800);
+  const poziom = (e, d, z, z3, teraz) => { const l = e.lv, w = (i) => l === undefined ? 1 : l <= i ? 1.1 : .92; let n = d < z * w(0) ? 0 : d < z * 2.1 * w(1) ? 1 : d < z3 * w(2) ? 2 : 3; if (l !== undefined && n > l && teraz - e.tl < HIST_MS) n = l; if (n !== l) { e.lv = n; e.tl = teraz; } return n; };
   const inst = (g0, mt, poj) => { const g = new T.BufferGeometry(); for (const [n, a] of Object.entries(g0.attributes)) g.setAttribute(n, a); g.setIndex(g0.index); g.setAttribute('aKl', new T.InstancedBufferAttribute(new Float32Array(poj * 3), 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('aKw', new T.InstancedBufferAttribute(new Float32Array(poj * 3), 3).setUsage(T.DynamicDrawUsage)); const m = new T.InstancedMesh(g, mt, poj); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.count = 0; m.visible = false; m.frustumCulled = false; m.receiveShadow = true; m.userData.styl = false; return m; };
    
   let cien = null; if (CI.length) {
@@ -92,7 +95,7 @@ export function createRabaty({mapa = MAPA, wysokosc = () => 0, sezon = 'lato', m
   gr.update = (dt, cam) => {
     czas += dt || 0; if (!cam) return; if (!dal && r) piecz(); cam.updateMatrixWorld(); IC.copy(cam.matrixWorld).invert(); cam.getWorldPosition(pos); const ew = cam.matrixWorld.elements;
     if (!wymus && stare && hypot(stare[0] - pos.x, stare[1] - pos.y, stare[2] - pos.z) < .6 && stare[3] * ew[8] + stare[4] * ew[9] + stare[5] * ew[10] > .99905 && abs(stare[6] - cam.projectionMatrix.elements[0]) < .03) return;
-    const S7 = stare ||= new Float64Array(7); S7[0] = pos.x; S7[1] = pos.y; S7[2] = pos.z; S7[3] = ew[8]; S7[4] = ew[9]; S7[5] = ew[10]; S7[6] = cam.projectionMatrix.elements[0]; wymus = false; if (cam.isPerspectiveCamera) { szer.fov = min(150, cam.fov + 7); szer.aspect = cam.aspect * 1.04; szer.near = cam.near; szer.far = cam.far; szer.updateProjectionMatrix(); } else szer.projectionMatrix.copy(cam.projectionMatrix); fr.setFromProjectionMatrix(PM.multiplyMatrices(szer.projectionMatrix, IC)); for (const t of T0) { t.i0 = t.i1 = 0; t.l1.length = 0; } nd = 0; let tr = 0, nc = 0; const K = k * jakosc * ZASIEG;
+    const S7 = stare ||= new Float64Array(7); S7[0] = pos.x; S7[1] = pos.y; S7[2] = pos.z; S7[3] = ew[8]; S7[4] = ew[9]; S7[5] = ew[10]; S7[6] = cam.projectionMatrix.elements[0]; wymus = false; if (cam.isPerspectiveCamera) { szer.fov = min(150, cam.fov + 7); szer.aspect = cam.aspect * 1.04; szer.near = cam.near; szer.far = cam.far; szer.updateProjectionMatrix(); } else szer.projectionMatrix.copy(cam.projectionMatrix); fr.setFromProjectionMatrix(PM.multiplyMatrices(szer.projectionMatrix, IC)); for (const t of T0) { t.i0 = t.i1 = 0; t.l1.length = 0; } nd = 0; let tr = 0, nc = 0; const K = k * jakosc * ZASIEG, teraz = performance.now();
     for (const c of kom) c.d = sqrt((c.x - pos.x) ** 2 + (c.z - pos.z) ** 2); kom.sort(blizej);
     for (const c of kom) {
       if (c.d > 175) break; kula.center.set(c.x, c.y + .8, c.z); kula.radius = 5.6; const wid = fr.intersectsSphere(kula); if (!wid && c.d > 60) continue;
@@ -101,8 +104,9 @@ export function createRabaty({mapa = MAPA, wysokosc = () => 0, sezon = 'lato', m
         if (G.cien && cien && d < 22 + 48 * jakosc * jakosc) { M4.fromArray(e.M).scale(sk.set(G.R * .82, h * .62, e.g === 'roza_pnaca' || e.g === 'winobluszcz' ? .12 : G.R * .82)); cien.setMatrixAt(nc++, M4); }
         if (!wid) continue; kula.center.set(e.X, e.Y + h / 2, e.Z); kula.radius = max(h / 2, t.g0.userData.R * e.s) + .15; if (!fr.intersectsSphere(kula)) continue;
         const z = G.zas * K * (.75 + .25 * e.s);
-        if (d < z && t.i0 < t.poj) { kopiuj(t.m0, t.i0++, e); tr += t.g0.userData.tr; } else if (d < z * 2.1 && t.i1 < t.poj || !dal) t.l1.push(e);
-        else if (d < 34 + h * 95) { karta(t, e); tr += 2; }
+        const lv = poziom(e, d, z, 34 + h * 95, teraz);  
+        if (lv === 0 && t.i0 < t.poj) { kopiuj(t.m0, t.i0++, e); tr += t.g0.userData.tr; } else if (lv <= 1 && t.i1 < t.poj || !dal) t.l1.push(e);
+        else if (lv <= 2) { karta(t, e); tr += 2; }
       }
     }
      

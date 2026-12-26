@@ -50,8 +50,8 @@ class Widok {
   zdarzenie(typ, d) {
     const Z = this.Z, h = this.hud, a = Z.J.a, cz = this.gra.cz, ZOST = ['', 'zostały dwa', 'został jeden', ''];
     switch (typ) {
-      case 'start': this.rog(); this.powiedz('Dogoń lisa i zrównaj się z nim z lewej strony.', 4.5); break;
-      case 'hubChwyt': if (d.nr < 3) h.pop(d.ja ? ['', 'Pierwszy rzep!', 'Drugi rzep!'][d.nr] : 'Rzep puścił!', ZOST[d.nr], d.ja ? 'id' : 'zle', d.x, d.y, d.z); this.graj('drag', {}); this.graj(d.ja ? 'czysto' : 'zrzutka', {seria: d.nr * 2, sila: .8}); cz?.iskry(d.x, d.y, d.z, 14, LISCIE, 1.1); if (d.ja && d.nr < 3) this.graj('parsk', {sila: .7}); break;
+      case 'start': this.rog(); this.powiedz('Dogoń Magdalenę i jedź obok niej z lewej strony. Złap jej kitę!', 4.5); break;
+      case 'hubChwyt': if (d.nr < 3) h.pop(d.ja ? ['', 'Pierwszy chwyt!', 'Drugi chwyt!'][d.nr] : 'Kita się wyrwała!', ZOST[d.nr], d.ja ? 'id' : 'zle', d.x, d.y, d.z); this.graj('drag', {}); this.graj(d.ja ? 'czysto' : 'zrzutka', {seria: d.nr * 2, sila: .8}); cz?.iskry(d.x, d.y, d.z, 14, LISCIE, 1.1); if (d.ja && d.nr < 3) this.graj('parsk', {sila: .7}); break;
       case 'hubPrawie': h.pop(d.ja ? 'Prawie!' : 'Uff!', '', d.ja ? '' : 'id'); this.graj('swist', {sila: .7}); break;
       case 'hubLewa': this.powiedz('Kita wisi z lewej strony. Podjedź z lewej.', 3, true); break;
       case 'hubLisStoi': this.powiedz('Lis czeka. Jedź po liściach.', 3, true); if (this.kto === 'kon') this.graj('rzenie', {x: d.x, y: d.y, zasieg: 40}); break;

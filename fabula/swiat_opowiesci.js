@@ -28,10 +28,10 @@ export function policz(dane, etap, krok = 0, po = false) {
   return st;
 }
  
-export function postaw(M, historia, a, gracz) {
+export function postaw(M, historia, a, gracz, wolneF) {
   const w = {kto: a.kto, poza: a.poza || 'stoi'}; if (a.kolor) w.kolor = a.kolor; if (a.poza === 'jedzie') return w;  
   let p, x, y;
-  if (a.gdzie === 'gracz') { if (!gracz) return null; p = gracz; const k = gracz.kat || 0; for (const o of [a.przed ?? .35, .35, -.35, .8, -.8, 1.4, -1.4, 2.2, -2.2, 3.1]) { const od = a.odl || 3.2; x = p.x + Math.cos(k + o) * od; y = p.y + Math.sin(k + o) * od; if (wolne(M, x, y)) break; } }
+  if (a.gdzie === 'gracz') { if (!gracz) return null; p = gracz; const k = gracz.kat || 0, kat = [a.przed ?? .35, .35, -.35, .8, -.8, 1.4, -1.4, 2.2, -2.2, 3.1], odl = [a.odl || 3.2, 3.9, 2.7, 4.8, 6]; let naj = null;   for (const ok of [wolneF, (x, y) => wolne(M, x, y)]) { if (!ok) continue; for (const od of odl) { for (const o of kat) { const xx = p.x + Math.cos(k + o) * od, yy = p.y + Math.sin(k + o) * od; if (ok(xx, yy)) { naj = [xx, yy]; break; } } if (naj) break; } if (naj) break; } if (!naj) return null; [x, y] = naj; }
   else { p = gdzie(M, a.gdzie || a.baza, null, historia); if (!p) return null; const c = Math.cos(p.kat || 0), s = Math.sin(p.kat || 0), u = a.wzdluz || 0, b = a.bok || 0; x = p.x + (a.dx || 0) + u * c - b * s; y = p.y + (a.dy || 0) + u * s + b * c; }
   const d = Math.hypot(p.x - x, p.y - y), k = (d > .3 ? Math.atan2(p.y - y, p.x - x) : (p.kat || 0) + Math.PI) + (a.obrot || 0) * Math.PI / 180; if (a.kat != null) return {...w, x, y, kat: a.kat * Math.PI / 180}; return {...w, x, y, kat: Math.atan2(Math.sin(k), Math.cos(k))};
 }

@@ -3,7 +3,7 @@
 import * as T from '../../lib/three.module.js';
 import {Budynek, mat} from '../kit.js';
 import {wysokosc, JEZIORO} from './teren.js';
-import {gruntDomu10} from './poludnie_grunt.js';
+import {gruntDomu10, DECK} from './poludnie_grunt.js';
 import {KOPY} from '../../gra/wiaty.js';
 import {zLod, sciana, polac} from './lod.js';
 let zi = 5; const los = () => (zi = Math.imul(zi, 48271) % 2147483647, (zi & 0x7fffffff) / 2147483647), W = (x, y) => gruntDomu10(x, y, wysokosc(x, y)), k = c => mat('kolor', c);
@@ -68,7 +68,7 @@ export default () => {
 
   {  
      
-    const zb = new Zbior('dom nad jeziorem'), ref = new Uklad(zb, {x: 216, y: 81.2, kat: -35.3}); let D = -99; for (let u = 0; u <= 33; u += 1.5) for (const s of [.5, 2.5, 4.6]) D = Math.max(D, W(...ref.xy(u, s))); D += .05;
+    const zb = new Zbior('dom nad jeziorem'), ref = new Uklad(zb, {x: 216, y: 81.2, kat: -35.3}); const D = DECK;  
     const b = new Uklad(zb, {x: 216, y: 81.2, z: D, kat: -35.3, L: 32.4, S: 8.4}), LE = 32.7, UK = 26, Z0 = 2.45, Zz = 2.95, ZT = 2.45, zd = s => s < 2.8 ? Z0 + (Zz - Z0) * s / 2.8 : Zz - (s - 2.8) / 5.6 * (Zz - ZT), G = .12;
     const PJ = k('#5b5f69'), PT = k('#44474f');
      
@@ -122,7 +122,14 @@ export default () => {
     { const u = 24.6, s = .95, m = k('#2f6fc4'); b.klocek(u, s, .42, .36, .34, .06, m); b.klocek(u, s + .16, .48, .36, .05, .34, m); b.klocek(u, s - .16, .48, .36, .05, .2, m); for (const q of [-.2, .2]) { b.klocek(u + q, s, .45, .04, .34, .24, m); b.belka([u + q, s, .65], [u + q * 1.6, s, 2.6], .015, k('#d8cfae')); } }
     { const u = 16.2, s = 1.5, m = k('#ded6c2'); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; b.belka([u + .4 * Math.cos(a), s + .4 * Math.sin(a), .45], [u + .1 * Math.cos(a), s + .1 * Math.sin(a), 1.7], .02, m); } b.belka([u, s, 1.7], [u, s, 2.76], .02, m); b.walec(u, s, .4, .4, .08, m, 10); }
      
-    const T0 = 32.62, T1 = 39.5; b.klocek((T0 + T1) / 2, 2.9, -.05, T1 - T0, 5.4, .05, TK); { const z0 = Math.min(b.grunt(T1, .3), b.grunt(T0, .3), b.grunt(T1, 5)) - .2; b.klocek((T0 + T1) / 2, .26, z0, T1 - T0, .08, -.06 - z0, TK); b.klocek(T1 - .04, 2.9, z0, .08, 5.3, -.06 - z0, TK); }
+    const T0 = 32.62, T1 = 39.5; b.klocek((T0 + T1) / 2, 2.9, -.05, T1 - T0, 5.4, .05, TK); {  
+      const z0 = Math.min(b.grunt(T1, .3), b.grunt(T1, 5)) - .2, UL = 34.2, UP = 37.9, zl = Math.min(b.grunt(T0, .3), b.grunt(UL, .3)) - .2, zp = Math.min(b.grunt(UP, .3), b.grunt(T1, .3)) - .2, zt = Math.min(b.grunt(T0, 5.6), b.grunt(T1, 5.6)) - .2;
+      b.klocek((T0 + UL) / 2, .26, zl, UL - T0, .08, -.06 - zl, TK); b.klocek((UP + T1) / 2, .26, zp, T1 - UP, .08, -.06 - zp, TK); b.klocek(T1 - .04, 2.9, z0, .08, 5.3, -.06 - z0, TK); b.klocek((T0 + T1) / 2, 5.58, zt, T1 - T0, .06, -.06 - zt, TK);
+      for (const u of [UL, UP]) b.klocek(u, .26, -.9, .14, .14, .84, k('#3c342d')); b.klocek((UL + UP) / 2, .26, -.9, UP - UL, .1, .06, k('#3c342d'));  
+      for (const [u, s] of [[33.1, .9], [39.2, .9], [33.1, 5.3], [39.2, 5.3]]) { const g = b.grunt(u, s) - .1; b.klocek(u, s, g, .2, .2, -.06 - g, DB); }  
+      for (const u of [34.35, 37.75]) { const g = b.grunt(u, 3.3) - .1; b.klocek(u, 3.3, g, .16, .16, 1.9, DB); b.klocek(u, 3.3, g + 1.9, .26, .05, .05, k('#3c342d')); }  
+      { const g = b.grunt(37.2, 2) - .05, m = mat('deski', '#6e4a2c'); b.klocek(37.2, 2, g, .9, .5, .4, m); b.klocek(37.2, 2, g + .4, .94, .54, .05, k('#4b3320')); for (const q of [-.3, .3]) b.klocek(37.2 + q, 2, g + .15, .05, .54, .05, k('#8e8e8e')); }  
+    }
     for (const [u, s] of [[33, .3], [35.2, .3], [37.4, .3], [39.4, .3], [39.4, 2.8], [39.4, 5.3]]) b.klocek(u, s, -.05, .12, .12, .89, OC); b.klocek(36.2, .3, .84, 6.53, .13, .12, OC); b.klocek(39.4, 2.87, .84, .13, 5, .12, OC);
     b.klocek(39.4, 1.7, -.05, .14, .14, 2.45, OC); b.belka([31.9, 1.7, 2.48], [39.6, 1.7, 2.48], .15, OC, .2);
     for (const [u, s] of [[34.1, .3], [36.4, .3], [38.6, .3], [39.4, 3.7]]) { b.walec(u, s, .96, .14, .16, k('#ecebe6'), 10, .27); b.kula(u, s, 1.17, .22, k('#4f7d3a'), 0, .6); for (let i = 0; i < 4; i++) b.klocek(u + .13 * Math.cos(i * 1.57), s + .13 * Math.sin(i * 1.57), 1.24 + .03 * (i % 2), .09, .09, .07, k('#d02a2f'), i * 25); }

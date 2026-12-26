@@ -4,10 +4,11 @@ import {dekoduj} from './dekoduj.js'; import {LEKKO} from '../gra/oszczedny.js';
 const KLUCZ = 'mania-mowa', PAMIEC_S = LEKKO ? 45 : 90;  
 export const TRYBY = [['oba', 'Głos i napisy'], ['glos', 'Głos'], ['dymki', 'Same dymki']];
  
-const OSOBY = {mysz: [1.62, 1.16], witek: [1.95, 1], gutek: [1.45, 1.06], gracz: [1.2, 1.02], garncarka: [1.12, 1.03], kowal: [.62, .95, 'm'], straznik: [.5, .8, 'm'], nieznajomy: [.78, .95, 'm'], narrator: [.95, .92], kon: [.7, .9, 'm'], motor: [.55, 1.1, 'm'], kura: [1.8, 1.2], owca: [1.3, .86]};
+const OSOBY = {mysz: [1.62, 1.16], witek: [1.95, 1], gutek: [1.45, 1.06], gracz: [1.2, 1.02], garncarka: [1.12, 1.03], kowal: [.62, .95, 'm'], straznik: [.5, .8, 'm'], nieznajomy: [.78, .95, 'm'], narrator: [.95, .92], jerzy: [.58, .9, 'm'], michal: [.7, .98, 'm'], magdalena: [1.1, 1], wszyscy: [1, .95], kon: [.7, .9, 'm'], motor: [.55, 1.1, 'm'], kura: [1.8, 1.2], owca: [1.3, .86]};
 export const klucz = (kto, tekst) => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(kto + '|' + tekst)) h = Math.imul(h ^ b, 0x01000193); return (h >>> 0).toString(16).padStart(8, '0'); };
 const sylaby = t => Math.max(1, (t.toLowerCase().match(/[aąeęoóuy]|i(?![aąeęoóu])/g) || []).length) + .9 * (t.match(/[.,!?:;](?=\s)/g) || []).length;
 export const osoba = kto => OSOBY[kto] || OSOBY.narrator;
+export const STARE_NAGRANIA = false;
 export class Glosy {
    
   constructor(dz, o = {}) {
@@ -28,7 +29,8 @@ export class Glosy {
   niemy(kto) { return !!globalThis.gra?.op?.niemy?.(kto); }
   get cisza() { return this.tryb === 'dymki' || !!this.dz?.u?.wyciszony; }
   get _syntOk() { return !!(this.synt && this.Kwestia && this.odbl && this.awarie < 2 && this.glosy().length); }
-  _nagranie(kto, surowy) { return this.spis?.kwestie[klucz(kto, surowy)] || null; }
+   
+  _nagranie(kto, surowy) { return STARE_NAGRANIA ? this.spis?.kwestie[klucz(kto, surowy)] || null : null; }
   get _ctxOk() { return this.dz?.ctx?.state === 'running' && !!this.dz.glowny; }
    
   jest() { return !!(this.glosy().length || Object.keys(this.spis?.kwestie || {}).length); }
@@ -37,7 +39,7 @@ export class Glosy {
    
   mow(q, o = {}) {
     if (this.cisza || !q.tekst?.trim() || !o.zawsze && (this.pauzaWl || this.ukryta)) return null; if (this.niemy(q.kto)) { this._utnij('uciete'); return null; }   const surowy = q.surowy ?? q.tekst, n = this._ctxOk && this._nagranie(q.kto, surowy); if (!n && !this._syntOk) return null;
-    this._utnij('uciete'); const h = this.teraz = {q, o, n, id: this.nr = (this.nr || 0) + 1, trwa: true, t0: 0, czas: n ? n[2] : this.szacuj(q.kto, q.tekst), napis: n?.[3] || q.tekst, zegary: new Set(), glosy: this, stop() { if (this.trwa && this.glosy.teraz === this) this.glosy._utnij('uciete'); }, get zostalo() { return this.t0 ? Math.max(.12, this.czas - (performance.now() - this.t0) / 1000) : this.czas + .3; }};
+    this._utnij('uciete'); const h = this.teraz = {q, o, n, id: this.nr = (this.nr || 0) + 1, trwa: true, t0: 0, czas: n ? n[2] : Math.max(this.szacuj(q.kto, q.tekst), 2.2, q.tekst.length * .065)  , napis: n?.[3] || q.tekst, zegary: new Set(), glosy: this, stop() { if (this.trwa && this.glosy.teraz === this) this.glosy._utnij('uciete'); }, get zostalo() { return this.t0 ? Math.max(.12, this.czas - (performance.now() - this.t0) / 1000) : this.czas + .3; }};
     n ? this._graj(h) : this._synt(h); return h;
   }
   _za(h, ms, f) { const z = setTimeout(() => { h.zegary.delete(z); if (h.trwa && this.teraz === h && !h.wstrzymana) f(); }, ms); h.zegary.add(z); }
@@ -57,7 +59,7 @@ export class Glosy {
   _graj(h) {
     const zapas = () => { if (!h.trwa || this.teraz !== h || h.wstrzymana) return; h.n = null; if (this._syntOk) { h.napis = h.q.tekst; h.czas = this.szacuj(h.q.kto, h.q.tekst); this._synt(h); } else this._zamknij(h, 'brak'); }, nr = h.proba = (h.proba || 0) + 1;
     const f = b => { if (!h.trwa || this.teraz !== h || h.wstrzymana || h.t0 || h.proba !== nr || !h.n) return; try { const c = this.dz.ctx, g = c.createGain(), z = c.createBufferSource(), t = c.currentTime; g.gain.value = 1.15; g.connect(this.dz.glowny); z.buffer = b; z.connect(g); z.start(t, Math.max(0, h.n[1] - .02), h.n[2] + .08); h.zr = z; h.g = g; z.onended = () => { if (h.zr === z) this._zamknij(h, 'koniec'); }; this._ruszylo(h); this._za(h, h.czas * 1000 + 900, () => this._zamknij(h, 'koniec')); } catch { zapas(); } };
-    const got = this.pliki.get(h.q.kto)?.gotowy; if (got) { this._plik(h.q.kto); return queueMicrotask(() => f(got)); } this._za(h, 900, () => { if (!h.t0) zapas(); }); this._plik(h.q.kto).then(f, zapas);  
+    const got = this.pliki.get(h.q.kto)?.gotowy; if (got) { this._plik(h.q.kto); return queueMicrotask(() => f(got)); } const wLocie = this.pliki.has(h.q.kto); this._za(h, wLocie ? 3500 : 5000, () => { if (!h.t0) zapas(); }); this._plik(h.q.kto).then(f, zapas);  
   }
    
   _synt(h, ponownie = false) {

@@ -33,7 +33,7 @@ export async function wepnijZatoke(gra, {hud = null, st = null, dz = () => gra.d
    
   const dopiszAlbum = () => { const F = fab(); if (!F?.stan?.osada || F.stan.osada[ID] || !doAlbumu(F)) return false; F.zapis?.teraz?.(); return true; };
   const album = () => { dopiszAlbum(); setTimeout(() => D().odznaka({obraz: obrazGrzebien(), nad: 'Nowa strona w albumie', tytul: KARTA.tytul, opis: KARTA.dziecko}), 3600); };
-  const Z = zatokaSyren({scena: gra.scena, srodek, poziomWody, kat, miejsca, dzwiek: null, tekst, album, jakosc: lekko ? 'niska' : 'wysoka', spokojnie: () => gra.zap?.ust?.kolysz === false || matchMedia('(prefers-reduced-motion: reduce)').matches});
+  const Z = zatokaSyren({scena: gra.scena, srodek, poziomWody, kat, miejsca, dzwiek: null, tekst, album, jakosc: lekko ? 'niska' : 'wysoka', spokojnie: () => gra.zap?.ust?.kolysz === false || matchMedia('(prefers-reduced-motion: reduce)').matches, siwobrody: () => { const S = gra.siwobrody; return S ? {ma: id => S.ma(id), daj: id => S.daj(id), kalosze: () => { if (!S.get('kalosze')) S.ustaw('kalosze', 1); }} : null; }  });
   hud ??= gra.hud || gra.zero?.hud; st ??= gra.st; if (!document.getElementById('nixe-styl')) document.head.append(Object.assign(document.createElement('style'), {id: 'nixe-styl', textContent: STYL}));
   const cel = new Vector3(), na = new Vector3(), pat = new Vector3(), oko = new Vector3(), LP = {x: miejsca.lodka.x + OX, y: OY - miejsca.lodka.z}; let moja = false, skad = null, ruch = 0, bylo = false, bad = 0, fov = 50, ciem = 0;
    

@@ -91,13 +91,26 @@ export function uzyj(id) { if (!ST) return false; const m = ST.V[id], o = m ? m.
 function silniki(DZ) { const L = [...Object.values(ST.V).map(m => ({d: m.rz.d, x: m.p.x, y: m.p.y, g: (m.p.jedzie ? .5 : .3) * (m.st.stoi ? .45 : 1), r: /gas|kom/.test(m.n) ? .8 : 1.15})), {d: ST.klin.rz.d, x: ST.a.x, y: ST.a.y, g: .4 * (.3 + .7 * ST.vA), r: 1.3}].filter(q => q.d < 60).sort((a, b) => a.d - b.d); for (let i = 0; i < 2; i++) { const q = L[i]; if (q) DZ.zrodlo('maszyna_' + i, {co: 'ciagnik', x: q.x, y: q.y, zasieg: 11, g: q.g, r: q.r}); else if (ST['zr' + i]) DZ.zrodlo('maszyna_' + i, null); ST['zr' + i] = !!q; } }
 export const stan = () => ST && {maszyny: Object.fromEntries(Object.entries(ST.V).map(([n, m]) => [n, {x: m.p.x, y: m.p.y, akcja: m.p.akcja || 'jedzie', stoi: !!m.st.stoi}])), stosy: [ST.S1.ile, ST.S2.ile], trojkaty: ST.R.trojkaty, scena: ST};
 
+
+
+const KIER = {kombajn: 'marian', gasienicowy: 'janek'}, SIEDZ = [], SIEDZENIE = .5;  
+export function posadzLudzi(z) {
+  if (!ST || SIEDZ.length) return;
+  for (const m of Object.values(ST.V)) { const k = m.kier; if (!k?.kosc) continue; const o = new T.Object3D(); o.matrixAutoUpdate = false; o.matrixWorldAutoUpdate = false; const Tr = new T.Matrix4().makeTranslation(k.poz[0], k.poz[2] - SIEDZENIE - .12 + (KIER[m.n] ? .3 : 0), -k.poz[1]);
+    o.matrixWorld.copy(k.kosc.M).multiply(Tr); o.matrix.copy(o.matrixWorld);   const zdejmij = z.posadz(o, {osoba: KIER[m.n] || 'traktorzysta', robi: 'kieruje', sie: SIEDZENIE, kierowca: true}), a = z.sceny.at(-1).stworzone[0]; k.tu.sk = 1e-4; SIEDZ.push({m, o, Tr, a, zdejmij});
+  }
+}
+export function sadz(czynny = true) { for (const q of SIEDZ) { const a = q.a; a.wid = czynny; if (!czynny) continue; q.o.matrixWorld.copy(q.m.kier.kosc.M).multiply(q.Tr); q.o.matrix.copy(q.o.matrixWorld); const e = q.o.matrixWorld.elements; a.x = e[12] + OX; a.y = OY - e[14]; a.z = e[13]; a.kat = atan2(-e[2], e[0]); } }
+export const kierowcy = () => SIEDZ.map(q => ({maszyna: q.m.n, osoba: q.a.d.osoba, x: q.a.x, y: q.a.y, z: q.a.z, wid: q.a.wid, pokaz: q.a.pokaz}));
+
 export default function (H) {
+  SIEDZ.length = 0;
   if (LEKKO) { ruchome.length = 0; ST = null; return {siatki: [...stojace(H), ...slalom(H), new T.Group()], aktualizuj() {}, scena: null}; }  
   const W = [...stojace(H), ...slalom(H)], sc = ST = new Scena(H), [m, c] = sc.R.zbuduj(), kam = new T.Vector3(), g = {x: 0, y: 0, kat: 0, wsp: 0}, fr = new T.Frustum(), pm = new T.Matrix4(), sx = sc.sr[0] - OX, sz = OY - sc.sr[1], S5 = [m, c, sc.ks.m, sc.kr.m, sc.ku.m]; let zal = 0, pop = null, n = 0;
   const aktualizuj = (dt, kamera, gracz) => {
-    kamera.getWorldPosition(kam); const d = hypot(kam.x - sx, kam.z - sz); if (d > 215) { for (const q of S5) q.visible = false; return; } sc.ku.m.visible = d < 110; c.visible = c.userData.tylkoCien !== true; zal += min(dt, .1); if (d > 120 && zal < .09) return;
+    kamera.getWorldPosition(kam); const d = hypot(kam.x - sx, kam.z - sz); if (d > 215) { for (const q of S5) q.visible = false; sadz(false); return; } sc.ku.m.visible = d < 110; c.visible = c.userData.tylkoCien !== true; zal += min(dt, .1); if (d > 120 && zal < .09) return;
     if (gracz) { const x = gracz.x + OX, y = OY - gracz.z; if (pop && zal > 1e-4) { const vx = (x - pop[0]) / zal, vy = (y - pop[1]) / zal, w = hypot(vx, vy); if (w < 40) { g.wsp += (w - g.wsp) * min(1, zal * 8); if (w > .4) g.kat = atan2(vy, vx); } } pop = [x, y]; g.x = x; g.y = y; }
-    fr.setFromProjectionMatrix(pm.multiplyMatrices(kamera.projectionMatrix, pm.copy(kamera.matrixWorld).invert())); sc.krok(zal, kam, fr, gracz ? g : null); zal = 0; if (n++ % 24 === 0 && DZ()) try { silniki(DZ()); } catch { DZF = null; }
+    fr.setFromProjectionMatrix(pm.multiplyMatrices(kamera.projectionMatrix, pm.copy(kamera.matrixWorld).invert())); sc.krok(zal, kam, fr, gracz ? g : null); sadz(true); zal = 0; if (n++ % 24 === 0 && DZ()) try { silniki(DZ()); } catch { DZF = null; }
   };
   return {siatki: [...W, ...S5], aktualizuj, scena: sc};
 }

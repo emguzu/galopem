@@ -11,13 +11,13 @@ import {PORTRETY, rzecz, CIEPLA, obrazek2} from './rysunki2.js';
 const odl = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), json = async p => { const o = await fetch(new URL(p, import.meta.url)); if (!o.ok) throw new Error('fabula: ' + p + ' ' + o.status); return o.json(); };
 export const PROFIL = 'chleb';
 export async function stworzChleb(o = {}) {
-  const [historia, scenki, osada, skarby, zielnik, zielnikBaza] = await Promise.all([...['historia', 'scenki', 'osada', 'skarby', 'zielnik'].map(n => json((o.nr === 2 ? 'dane_v2/' : 'dane_v3/') + n + '.json')), json('dane/zielnik.json')]);
+  const [historia, scenki, osada, skarby, zielnik, zielnikBaza] = await Promise.all([...['historia', 'scenki', 'osada', 'skarby', 'zielnik'].map(n => json((o.nr === 2 ? 'dane_v2/' : 'dane_v6/') + n + '.json')), json(o.nr === 2 ? 'dane/zielnik.json' : 'dane_v6/zielnik_baza.json')]);
   if (!maSyrene()) skarby.karty = skarby.karty.filter(k => k.id !== 's_grzebien');  
   const {dane, braki} = dopasuj(zloz({historia, scenki, osada, skarby, zielnik, zielnikBaza}), o.mapa, o.opcje); return new Chleb({...o, dane, braki, profil: (o.nr === 2 ? PROFIL : 'ogien') + (o.profil ? '.' + o.profil : ''), portrety: {...PORTRETY, ...o.portrety}});
 }
 
  
-const KTO = [[.09, 'Kasztan'], [.205, 'Kucyk'], [.308, 'Malutki kucyk'], [.41, 'Mania'], [.497, 'Gutek'], [.565, 'Witek'], [.632, 'Bocian'], [.705, 'Paw'], [.808, 'Lis'], [.888, 'Bóbr'], [.958, 'Plewka']];
+const KTO = [[.09, 'Kasztan'], [.205, 'Kucyk'], [.308, 'Malutki kucyk'], [.41, 'Mania'], [.497, 'Gutek'], [.565, 'Witek'], [.632, 'Bocian'], [.705, 'Paw'], [.808, 'Lis'], [.888, 'Bóbr']];
 class Album extends Ekrany {
   otworz(k, id) { const w = super.otworz(k, id); for (const z of this.e?.querySelectorAll('.zakl') || []) if (z.textContent === 'Osada') z.textContent = 'Album'; return w; }
   osada(e, id) {
@@ -43,7 +43,7 @@ class Album extends Ekrany {
 
 export class Chleb extends Fabula {
   constructor(o) {
-    super(o); if (!document.querySelector('link[data-chleb]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = new URL('chleb.css', import.meta.url); l.dataset.chleb = 1; document.head.append(l); }
+    super(o); this.wolneXY = o.wolne; if (!document.querySelector('link[data-chleb]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = new URL('chleb.css', import.meta.url); l.dataset.chleb = 1; document.head.append(l); }
     Object.assign(this, {opowiesc: o.nr || 3, braki: o.braki || [], rytmWGrze: o.rytm === 'gra', swiatla: o.swiatla !== false, kamera2: o.kamera, wys2: o.wysokosc || (() => 0), rytm: null, zar: null, pauza: false, _ogn: new Map()}); this.ekrany.zniszcz(); this.ekrany = new Album(this); if (this.opowiesc === 3 && this.zapis.info === 'nowy') this._zeStarego(o.profil);
     const m = this.dymki.r.querySelectorAll('.skrot')[1]?.querySelector(':scope > canvas'); m?.replaceWith(kopia(rzecz('garnek', 128)));
   }
@@ -72,7 +72,7 @@ export class Chleb extends Fabula {
    
   async _krok(k) {
     if (k.nagroda) { for (const n of [k.nagroda].flat()) this.wyslij('nagroda', this._miejsceN(n)); return; }
-    if (k.cel) { const c = {...k.cel}; if (c.przez) c.punkty = c.przez.map(q => gdzie(this.mapa, q)).filter(Boolean).map(({x, y}) => ({x, y})); if (c.nuty) c.nuty = c.nuty.map(q => ({...q, p: gdzie(this.mapa, q.gdzie)})).filter(q => q.p); if (c.zar) this._zarStart(); else this._zarStop(); return super._krok({...k, cel: c}); }
+    if (k.cel) { const c = {...k.cel}; if (c.przez) c.punkty = c.przez.map(q => gdzie(this.mapa, q)).filter(Boolean).map(({x, y}) => ({x, y})); if (c.nuty) c.nuty = c.nuty.map(q => ({...q, p: gdzie(this.mapa, q.gdzie)})).filter(q => q.p); if (c.zar) this._zarStart(); else this._zarStop(); if (c.meta) c.metaP = gdzie(this.mapa, c.meta); return super._krok({...k, cel: c}); }
     return super._krok(k);
   }
   _kolor(id, cicho) {
@@ -83,14 +83,14 @@ export class Chleb extends Fabula {
   _zaczep(c, q) { super._zaczep(c, q); const z = q[4]?.zdarzenie; if (z) this.wyslij(z[0], z[1]); }
    
   _rytmStart(c) {
-    this.wyslij('rytm', {stan: 'start', def: c.rytm, x: c.p.x, y: c.p.y}); if (this.rytmWGrze) { this._czekaRytm = true; return; }
+    this.wyslij('rytm', {stan: 'start', def: c.rytm, x: c.p.x, y: c.p.y}); if (c.rytm.zabawa) { this._czekaRytm = true; this.wyslij('zabawa', {id: c.rytm.zabawa, x: c.p.x, y: c.p.y}); return; }   if (this.rytmWGrze) { this._czekaRytm = true; return; }
     this.rytm = new Rytm(this.dymki, c.rytm, {pauza: () => this.pauza || this.dymki.r.style.display === 'none', uderzenie: d => this.wyslij('uderzenie', d), takt: t => { for (const o of c.rytm.okrzyki || []) if (o[0] === t) this._okrzyk(o.slice(1)); }, koniec: w => { this.rytm = null; this._zajetosc(); this.wynikRytmu(w); }}); this._zajetosc();
   }
   _rytmStop() { this._czekaRytm = false; if (this.rytm) { this.rytm.zamknij(); this.rytm = null; this._zajetosc(); } }
    
-  wynikRytmu({trafione = 0, wszystkie = 1} = {}) {
+  wynikRytmu({trafione = 0, wszystkie = 1, wyszedl = false} = {}) {
     const c = this.celTeraz, S = this.stan, O = this.dane.historia.okrzyki; if (c?.typ !== 'rytm') return {zaliczone: false}; this._czekaRytm = false; const u = trafione / wszystkie, dobrze = u >= .5, klucz = S.etap + '/' + S.krok, n = (S.nieudane.klucz === klucz ? S.nieudane.n : 0) + (dobrze ? 0 : 1); S.nieudane = {klucz, n}; const lit = !dobrze && n >= (c.litosc || 2), gw = u >= .9 ? 3 : u >= .7 ? 2 : 1;
-    const r = S.wyniki['rytm_' + c.rytm.skorka] ??= {}; if (dobrze) r.gwiazdki = Math.max(r.gwiazdki || 0, gw); this.wyslij('rytm', {stan: 'koniec', trafione, wszystkie, gwiazdki: dobrze ? gw : 0, zaliczone: dobrze || lit}); this._okrzyk(...(dobrze ? gw === 3 ? O.rytmCzysto : O.rytmDobrze : lit ? O.litosc : O.proba)); this.zapis.zapisz(); if (dobrze || lit) this._celGotowy(); else c.nieWczesniej = this.stan.czas + 2.2; return {zaliczone: dobrze || lit, gwiazdki: dobrze ? gw : 0};
+    const r = S.wyniki['rytm_' + c.rytm.skorka] ??= {}; if (dobrze) r.gwiazdki = Math.max(r.gwiazdki || 0, gw); this.wyslij('rytm', {stan: 'koniec', trafione, wszystkie, gwiazdki: dobrze ? gw : 0, zaliczone: dobrze || lit}); this._okrzyk(...(dobrze ? gw === 3 ? O.rytmCzysto : O.rytmDobrze : lit ? O.litosc : O.proba)); this.zapis.zapisz(); if (dobrze || lit) this._celGotowy(); else c.nieWczesniej = this.stan.czas + (c.rytm.zabawa ? (wyszedl ? 20 : .9) : 2.2); return {zaliczone: dobrze || lit, gwiazdki: dobrze ? gw : 0};
   }
    
   _zarStart() { if (!this.zar) this.zar = new Zar(this.dane.historia.zar, this.stan.wyniki.zar?.wDrodze); if (!this._zarE) { const i = el('i'), e = this._zarE = el('div', 'zar', kopia(rzecz('garnek', 96)), el('div', '', i)); e.i = i; e.setAttribute('role', 'img'); e.setAttribute('aria-label', 'Jasność żaru'); this.dymki.r.append(e); } this._zarRys(true); }

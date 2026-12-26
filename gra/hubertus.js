@@ -14,7 +14,7 @@ export const HUB = {
   srednio: {limit: 110, ustaje: 70, obie: 55, strefa: [-2.8, 2.1, .4, 3.7], trzymaj: [.75, .95, 1.15], v: 1.08, wzgl: 9, za: .92, blisko: .92, zryw: 1.42, zrywS: 3, czeka: 40, daleko: 24, zmeczenie: .16, zmeczOd: 30, kluczy: .7, celCzas: 55, celUcieczka: 40, przewaga: 3, pv: [1.03, 1.8], pT: 56, pTrzymaj: 1},
   trudno: {limit: 90, kon: {v: 1.16, za: .9, zmeczOd: 35, zmeczenie: .2, pv: [1.16, 1.8]}, motor: {wzgl: .97, za: .93, zryw: 1.3, zmeczOd: 30, zmeczenie: .2, pv: [1.24, 1.85], pTrzymaj: .6}, strefa: [-2.3, 1.7, .5, 3.1], trzymaj: [.9, 1.15, 1.4], v: 1.3, wzgl: 9, za: .97, blisko: .98, zryw: 1.4, zrywS: 2.8, czeka: 60, daleko: 34, zmeczenie: .13, zmeczOd: 45, kluczy: 1.15, celCzas: 55, celUcieczka: 60, przewaga: 2.5, pv: [1.24, 2], pT: 50, pTrzymaj: .8}};
 const sek = s => s >= 60 ? floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0') : s + ' s';
-export const celeHubertusa = p => [{t: 'Zerwij choć jeden rzep'}, {t: 'Kita w ręku w ' + sek(HUB[p].celCzas)}, {t: 'Jako lis uciekaj ' + sek(HUB[p].celUcieczka)}];
+export const celeHubertusa = p => [{t: 'Chwyć kitę choć raz'}, {t: 'Kita w ręku w ' + sek(HUB[p].celCzas)}, {t: 'Jako lis uciekaj ' + sek(HUB[p].celUcieczka)}];
 export const OPIS = {nazwa: 'Hubertus', jak: 'Lisem jest jeździec z pluszową kitą. Zrównaj się z nim z lewej strony i trzymaj się blisko. Potem uciekasz Ty!', kto: 'kon', start: HUB.start, wiecej: true, rekord: 'najdłuższa ucieczka', cele: celeHubertusa};
 
  
@@ -79,7 +79,7 @@ export const zrobHubertusa = Baza => class Hubertus extends Baza {
     const wolne = (u, b) => { for (const q of [b, b * .6, b * 1.5, 0]) { const X = x + c * u - s * q, Y = y + s * u + c * q; if (J.sw.odSciany(X, Y).d > 1.1) return [X, Y]; } return [x + c * u, y + s * u]; };
     this.lis.ustaw(...wolne(11, -1.2), kat); this.druh.ustaw(...wolne(.5, -3.2), kat); this.lis.D = new Droga(this.siec, this.los).zacznij(this.lis.a.x, this.lis.a.y, kat); J.a.tor = q => this.prowadz(q); for (const n of this.NPC) this.zapamietaj(n);
   }
-  get napis() { return this.faza === 'pogon' ? `rzepy ${this.rzepy}/${HUB.rzepy}` : this.faza === 'honor' ? 'runda honorowa' : `rzepy ${HUB.rzepy - this.rzepy}/${HUB.rzepy}`; }
+  get napis() { return this.faza === 'pogon' ? `chwyty ${this.rzepy}/${HUB.rzepy}` : this.faza === 'honor' ? 'runda honorowa' : `chwyty ${HUB.rzepy - this.rzepy}/${HUB.rzepy}`; }
   get tHud() { return this.faza === 'ucieczka' ? this.tU : this.tP; }
   get cel() { if (this.faza !== 'pogon') return null; const a = this.lis.a; return {x: a.x, y: a.y, co: 'lis'}; }
   cele() { if (this.samaPogon) return [{t: 'Zerwij kitę', ok: !!this.zlapany}]; const H = this.H, zl = this.zlapany && !this.oddana, ok = [!!this.zlapany || this.zerwane > 0, !!zl && this.tP <= H.celCzas, this.tU >= H.celUcieczka]; return celeHubertusa(this.J.poziom).map((c, i) => ({...c, ok: ok[i]})); }
@@ -188,7 +188,7 @@ export const zrobHubertusa = Baza => class Hubertus extends Baza {
   koniecH() {
     this.stan = 'meta'; const cele = this.cele(), tU = +this.tU.toFixed(1), g = cele.filter(c => c.ok).length; this.zd('hubKoniec', {tU, nieudane: !!this.nieudane, wytrwane: !!this.wytrwane});
     this.wynik = {id: this.id, kto: this.kto, poziom: this.J.poziom, ukonczone: true, czas: +this.tP.toFixed(2), kary: 0, razem: tU, bezRekordu: !!this.nieudane || this.samaPogon, cele, gwiazdki: this.samaPogon ? 3 : g, punkty: 0, bledy: 0, krople: 0, kropleWszystkie: 0, zlote: 0, zloteWszystkie: 0, seria: this.rzepy, ref: this.H.celCzas, ...this.licz,
-      naglowek: this.samaPogon ? 'Kita w ręku!' : this.nieudane ? (g ? 'Prawie! Lis ledwo uciekł.' : 'Lis był szybszy!') : this.wytrwane ? 'Nikt nie dał rady!' : ['', 'Kita zerwana!', 'Świetny Hubertus!', 'Mistrzowski Hubertus!'][g], liczby: this.samaPogon ? [[sek(Math.round(this.tP)), 'pogoń']] : this.nieudane ? [[this.rzepy + '/' + HUB.rzepy, 'rzepy']] : [[sek(Math.round(this.tP)), 'pogoń'], [String(tU).replace('.', ',') + ' s', 'ucieczka']]};
+      naglowek: this.samaPogon ? 'Kita w ręku! Magdalena da nam garnek.' : this.nieudane ? (g ? 'Prawie! Lis ledwo uciekł.' : 'Lis był szybszy!') : this.wytrwane ? 'Nikt nie dał rady!' : ['', 'Kita zerwana!', 'Świetny Hubertus!', 'Mistrzowski Hubertus!'][g], liczby: this.samaPogon ? [[sek(Math.round(this.tP)), 'pogoń']] : this.nieudane ? [[this.rzepy + '/' + HUB.rzepy, 'chwyty']] : [[sek(Math.round(this.tP)), 'pogoń'], [String(tU).replace('.', ',') + ' s', 'ucieczka']]};
     this.zd('meta', {wynik: this.wynik});
   }
   zakoncz() { super.zakoncz(); this.J.sw.odstawPrzeszkody(); this.widok?.koniec(); this.widok = null; }

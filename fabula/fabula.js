@@ -41,7 +41,7 @@ export class Fabula {
   _odswiez(po = false) { const st = this._policz(po), s = this._swiatZ(st); if (JSON.stringify(s) !== JSON.stringify(this.swiat)) { this.swiat = s; this.wyslij('swiat', s); } this._ustawAktorow(st.aktorzy); }
   _ustawAktorow(L) {
     const klucz = this.stan.etap + '/' + this.stan.krok, C = new Map(); this._czeka = false;
-    for (const a of L) { let q; if (a.gdzie === 'gracz') { if (this._obok?.klucz === klucz + a.kto) q = this._obok.q; else if (q = postaw(this.mapa, this.dane.historia, a, this.gracz)) this._obok = {klucz: klucz + a.kto, q}; else this._czeka = true; } else q = postaw(this.mapa, this.dane.historia, a, this.gracz); if (q) C.set(q.kto, q); }
+    for (const a of L) { let q; if (a.gdzie === 'gracz') { if (this._obok?.klucz === klucz + a.kto) q = this._obok.q; else if (q = postaw(this.mapa, this.dane.historia, a, this.gracz, this.wolneXY)) this._obok = {klucz: klucz + a.kto, q}; else this._czeka = true; } else q = postaw(this.mapa, this.dane.historia, a, this.gracz, this.wolneXY); if (q) C.set(q.kto, q); }
     for (const [kto, q] of [...this._akt]) { const n = C.get(kto); if (!n || (n.x == null) !== (q.x == null) || n.x != null && odl(n, q) > 1.5) this._aktor({kto, poza: 'znika', x: q.x, y: q.y}); }
     for (const q of C.values()) { const b = this._akt.get(q.kto); if (!b || b.poza !== q.poza || b.kolor !== q.kolor || b.x !== q.x || b.y !== q.y) this._aktor(q); }
   }
@@ -121,7 +121,7 @@ export class Fabula {
     const S = this.stan, c = this.celTeraz; if ((g.predkosc ?? 0) < 5) for (const q of this.karty) if (!S[q.rodzaj][q.id] && odl(g, q) < q.r) { this.odkryj(q.rodzaj, q.id); break; } if (S.kolory.length) S.osada.o_kolory = 1;
     if (c?.typ === 'karty') { this._gdzieCel(); if (new Set(this.karty.filter(k => k.rodzaj === 'karty' && k.m === c.m && S.karty[k.id]).map(k => k.id)).size >= c.ile) return this._celGotowy(); }
     if (this.slad && odl(g, this.slad.p) < 7) { this.slad = null; this.wyslij('prowadz', {cel: null}); } if (!this.pokazCel) return; const z = this.slad || c; if (!z) return this.dymki.cel(null);
-    let kat = null, m = null; if (z.p) { const n = this.nawigator?.(z, g), do_ = n || z.p; m = n ? n.m : odl(z.p, g); if (z.typ === 'konkurencja' && odl(z.p, g) < 12) m = null; else { kat = (g.kat ?? Math.PI / 2) - Math.atan2(do_.y - g.y, do_.x - g.x); kat = Math.atan2(Math.sin(kat), Math.cos(kat)); } } this.dymki.cel({opis: z.opis, m, kat}, () => { if (!this.zajeta) this.ekrany.otworz('mapa'); });
+    let kat = null, m = null; if (z.p) { const n = this.nawigator?.(z, g), do_ = n || z.p; m = n ? n.m : odl(z.p, g); if (z.metaP) m = odl(z.metaP, g);   if (z.typ === 'konkurencja' && odl(z.p, g) < 12) m = null; else { kat = (g.kat ?? Math.PI / 2) - Math.atan2(do_.y - g.y, do_.x - g.x); kat = Math.atan2(Math.sin(kat), Math.cos(kat)); } } this.dymki.cel({opis: z.opis, m, kat}, () => { if (!this.zajeta) this.ekrany.otworz('mapa'); });
   }
    
    

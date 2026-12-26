@@ -1,5 +1,6 @@
  
 import {rysujGrzebien} from '../swiat/zatoka_syren/album.js';
+import {rysujKrasnale} from '../swiat/krasnale/rysunki.js';
 import {chlopak, plama, kreska, gladka, elipsa, plotno, portret, obrazek, naczynie, TUSZ, PAPIER} from './rysunki.js';
 const linia = (g, P, gr, kol = TUSZ) => { g.save(); g.strokeStyle = kol; g.lineWidth = gr; g.lineCap = g.lineJoin = 'round'; g.stroke(gladka(P, false)); g.restore(); };
 const kropka = (g, x, y, a, b, kol, o = 0) => { g.fillStyle = kol; g.fill(elipsa(x, y, a, b, o)); };
@@ -82,6 +83,7 @@ const daj = (g, id, x, y, s) => { g.save(); g.translate(x - 50 * s, y - 50 * s);
 const plomyk = (g, x, y, s) => { const q = g.createRadialGradient(x, y, 0, x, y, 44 * s); q.addColorStop(0, '#ffcf6ad0'); q.addColorStop(1, '#ffcf6a00'); g.fillStyle = q; g.fillRect(0, 0, W, H); for (const [k, r] of [['#e2622a', 1], ['#f5a637', .66], ['#ffe79a', .34]]) { g.fillStyle = k; g.fill(gladka([[x, y - 26 * s * r, 1], [x + 9 * s * r, y - 6 * s * r], [x + 5 * s * r, y + 4], [x - 5 * s * r, y + 4], [x - 9 * s * r, y - 6 * s * r]])); } };
 const OBRAZKI = {
   grzebien: rysujGrzebien,  
+  krasnale: rysujKrasnale,  
   hubertus(g) { niebo(g, '#7fa8c0', '#f0d8a0'); trawa(g, 150, '#b08a48'); for (let i = 0; i < 12; i++) kropka(g, (i * 67) % W, 152 + (i * 23) % 44, 7, 4, ['#c8562c', '#d9922e', '#b03a2c'][i % 3], i); plama(g, gladka([[70, 60], [96, 40], [150, 44], [206, 66], [246, 104], [258, 138, 1], [214, 134], [150, 116], [96, 96]]), '#e2702a', [70, 40, 188, 98], {z: 7, tusz: 2.8, cienK: '#9a3a2a'}); plama(g, gladka([[218, 82], [246, 104], [258, 138, 1], [214, 134], [204, 108]]), '#f6ead6', [204, 82, 54, 56], {z: 4, tusz: 2}); linia(g, [[70, 58], [52, 44]], 8, '#f4c95d'); for (const s of [-1, 1]) plama(g, elipsa(56 + s * 4, 46 + s * 13, 14, 8, s * .7), '#c0342c', [38, 24, 36, 44], {z: 3}); daj(g, 'podkowa', 84, 150, .5); },
   dwa_mosty(g) { niebo(g, '#6f8fb0', '#f0cfa6'); trawa(g, 104); for (const x of [92, 226]) { plama(g, gladka([[x - 26, 100, 1], [x + 26, 100, 1], [x + 46, 206, 1], [x - 46, 206, 1]]), '#5b8a8a', [x - 46, 100, 92, 104], {cienK: '#2f4a6a'}); plama(g, gladka([[x - 48, 146, 1], [x, 134], [x + 48, 146, 1], [x + 48, 158, 1], [x, 146], [x - 48, 158, 1]]), '#a8744a', [x - 48, 134, 96, 24]); for (const s of [-34, 34]) linia(g, [[x + s, 146], [x + s, 126]], 4, '#6b4630'); } },
   dwa_ognie(g) { niebo(g, '#1f2a55', '#46568a'); trawa(g, 84, '#2f4a4e'); g.fillStyle = '#3a5a86'; g.fillRect(0, 96, W, 66); for (let i = 0; i < 9; i++) linia(g, [[(i * 71) % 300, 104 + (i * 19) % 50], [(i * 71) % 300 + 24, 103 + (i * 19) % 50]], 1.5, '#9ab4d8'); trawa(g, 166, '#2f4a3e'); plomyk(g, 232, 86, .8); plomyk(g, 84, 168, 1.7); },

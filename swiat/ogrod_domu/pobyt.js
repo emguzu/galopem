@@ -13,7 +13,7 @@ const SMAK = ['Słodki jak słońce.', 'Ciepły od szyby. Pycha!', 'Jeszcze jede
 
 export class Pobyt {
   constructor(gra, o = {}) { Object.assign(this, {gra, graj: () => 0, ...o, siad: null, plywa: false, t: 0, tP: 0, nr: 0, lot: null, ruch: 0, kadr: null, plyw: new Plywak()}); this.szkl = new Szklarnia(this); const h = this.hud, f = h?.ustawAkcje; if (f && !h.ogrod) { h.ogrod = true; h.ustawAkcje = L => f.call(h, L.some(q => /^ogrod_/.test(q[0])) ? L.filter(q => !/^(prowadz|zmien)$/.test(q[0])) : L); }
-    const sw = this.gra.sw, d0 = sw?.niskiDach; if (sw && !sw.ogrodDach) { sw.ogrodDach = true; sw.niskiDach = (x, y) => { const q = d0?.(x, y) || 0; if (abs(x - 115.3) > 9 || abs(y - 194.8) > 9) return q; const [u, v] = zPlanu(x, y); return max(q, ogr(1 - hypot(max(0, -u, u - 11), max(0, .3 - v, v - 8.5)) / 1.4, 0, 1)); }; } }  
+    const sw = this.gra.sw, d0 = sw?.niskiDach; if (sw && !sw.ogrodDach) { sw.ogrodDach = true; sw.niskiDach = (x, y, z) => { const q = d0?.(x, y, z) || 0; if (abs(x - 115.3) > 9 || abs(y - 194.8) > 9) return q; const [u, v] = zPlanu(x, y); return max(q, ogr(1 - hypot(max(0, -u, u - 11), max(0, .3 - v, v - 8.5)) / 1.4, 0, 1)); }; } }  
   get siedzi() { return this.siad ? this.siad.sie : null; }
   get wolno() { const g = this.gra; return g.stan === 'jazda' && !g.Z && !g.dom?.wl && !g.op?.zajeta && !g.zero?.zajeta && !g.zajeta && !g.J.przej; }
   get blisko() { const a = this.gra.J.a; return abs(a.x - 122) < 30 && abs(a.y - 202) < 28; }

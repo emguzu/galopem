@@ -97,7 +97,7 @@ export function ustawPalete(nazwa, t = 1, zNazwy) {
 }
  
 export function przejdzDo(nazwa, sekundy = 4) { if (cel?.nazwa === nazwa) return; ustawPalete(nazwa, 0); przejscie = {nazwa, s: sekundy, t: 0}; }
-export const paletaTeraz = () => cel?.nazwa;
+export const paletaTeraz = () => cel?.nazwa?.id ?? cel?.nazwa;  
 const _lk = new T.Color();
  
 export function lampa(i, poz, kolor = '#ff9a3c', promien = 12, moc = 2) { if (!poz || !moc) { U.uLampK.value[i].setRGB(0, 0, 0); U.uLampN.value = U.uLampK.value.reduce((n, k, j) => k.r + k.g + k.b > 0 ? j + 1 : n, 0); return; } const L = cel?.L; U.uLampP.value[i].set(poz.x, poz.y, poz.z, promien * (L?.promien ?? 1)); U.uLampK.value[i].set(kolor); if (L) U.uLampK.value[i].lerp(_lk.set(L.kolor), L.ciag); U.uLampK.value[i].multiplyScalar(moc * (L?.moc ?? 1)); U.uLampN.value = U.uLampK.value.reduce((n, k, j) => k.r + k.g + k.b > 0 ? j + 1 : n, 0); }
@@ -164,7 +164,7 @@ vPed=position*PED_OBIEKT;
 vPed=pSw.xyz;
 #endif
 #ifdef WIATR
-{ float wg=smoothstep(WIATR_OD,WIATR_DO,position.y); pSw.xyz=podmuch(pSw.xyz,wg*WIATR,kotw); }
+{ float wg=smoothstep(WIATR_OD,WIATR_DO,position.y); pSw.xyz=podmuch(pSw.xyz,wg*WIATR*(1.-.9*smoothstep(25.,110.,distance(pSw.xyz,cameraPosition))),kotw); } 
 #endif`;
 const latajWierzcholki = vs => vs.replace('#include <common>', '#include <common>\n' + W_NAGL).replace('#include <project_vertex>', W_POZ + `
 #ifdef KONTUR

@@ -17,7 +17,7 @@ export class Ekrany {
   tresc(e, ...d) { const t = el('div', 'ek-tresc', ...d); e.append(t); return t; }
    
   przyciski(ktory, cel, opis) { const r = el('div', 'rzad'); if (cel) r.append(guzik('przyc', '', () => { this.f.prowadz(cel, opis); this.zamknij(); }, 'Prowadź tam')); r.append(guzik('przyc cichy', '', () => this.otworz(ktory), 'Wszystkie strony')); return r; }
-  mysi(t) { return el('div', 'mysi', this.dom.obraz('mysz', 'radosc', this.f.opcjeMyszy()), el('q', '', t)); }
+  mysi(t) { if (!t) return document.createTextNode(''); return el('div', 'mysi', this.dom.obraz('mysz', 'radosc', this.f.opcjeMyszy()), el('q', '', t)); }
    
   zielnik(e, id) {
     const f = this.f, S = f.stan, L = f.dane.zielnik.karty, jes = f.pora === 'jesien' || f.pora === 'mroz' ? 1 : 0; if (id) return this.kartaRosliny(e, L.find(k => k.id === id), jes);

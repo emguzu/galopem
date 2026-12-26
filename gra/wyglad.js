@@ -25,7 +25,7 @@ export const LISTY = {
     ['plec', 'Kim jestem?', [['dziewczynka', 'Dziewczynka'], ['chlopiec', 'Chłopiec']]],
     ['wzrost', 'Jaki wzrost?', [['maluch', 'Maluch'], ['maly', 'Mały'], ['sredni', 'Średni'], ['duzy', 'Duży'], ['nastolatka', 'Największy']]],
     ['fryzura', 'Fryzura', [['warkocz', 'Warkocz'], ['dwa', 'Dwa warkocze'], ['kucyk', 'Kucyk'], ['krotkie', 'Krótkie'], ['puszek', 'Czupryna'], ['loki', 'Loki'], ['bob', 'Do brody'], ['zaczesane', 'Zaczesane'], ['potargane', 'Potargane'], ['dluzsze', 'Za uszy'], ['grzywka', 'Z grzywką'], ['proste', 'Długie proste'], ['kucyk_wysoki', 'Wysoki kucyk'], ['dwa_kucyki', 'Dwa kucyki'], ['krecone', 'Kręcone'], ['maluch', 'Jak maluch'], ['jezyk', 'Na jeżyka'], ['prosta_grzywka', 'Prosta grzywka'], ['rwana', 'Postrzępiona'], ['na_bok', 'Na bok'], ['falowane', 'Falowane'], ['gladkie', 'Gładko do tyłu'], ['meszek', 'Meszek']]], ['wlosy', 'Kolor włosów', barwy(WLOSY)],
-    ['nakrycie', 'Na głowie', [['toczek', 'Kask'], ['gogle', 'Gogle'], ['czapka', 'Czapka'], ['brak', 'Nic']]], ['kask', 'Kolor kasku, gogli i czapki', barwy(KASKI)], ['skora', 'Kolor skóry', barwy(SKORY)],
+    ['nakrycie', 'Na głowie', [['toczek', 'Kask'], ['gogle', 'Gogle'], ['czapka', 'Czapka'], ['pirat', 'Kapelusz pirata'], ['brak', 'Nic']]], ['kask', 'Kolor kasku, gogli i czapki', barwy(KASKI)], ['skora', 'Kolor skóry', barwy(SKORY)],
     ['oczy', 'Kolor oczu', barwy(OCZY)], ['okulary', 'Okulary', [['brak', 'Bez okularów'], ['okragle', 'Okrągłe'], ['prostokatne', 'Prostokątne'], ['duze', 'Duże'], ['kocie', 'Kocie']]], ['oprawka', 'Kolor okularów', barwy(OPRAWKI)],
     ['stroj', 'Ubranie', [['swoj', 'Do jazdy'], ['bluza', 'Bluza'], ['koszulka', 'Koszulka'], ['sukienka', 'Sukienka'], ['ogrodniczki', 'Ogrodniczki']]],
     ['bluza', 'Kolor ubrania', barwy(UBRANIA)], ['wzor', 'Wzór na bluzie', [['brak', 'Gładka'], ['paski', 'Paski'], ['raglan', 'Inne rękawy'], ['kotek', 'Kotek'], ['dinozaur', 'Dinozaur'], ['stokrotki', 'Stokrotki'], ['serce', 'Serce'], ['podkowa', 'Podkowa']]], ['bluza2', 'Drugi kolor', barwy(['#f0e2c4', '#3a2f35', '#c9432f', '#f0c02e', '#3f7ac0', '#4a8a5a', '#c9476b'])], ['spodnie', 'Spodnie', barwy(SPODNIE)], ['nogawki', 'Jakie spodnie', [['zwykle', 'Zwykłe'], ['szerokie', 'Szerokie'], ['krotkie', 'Krótkie'], ['wstawki', 'Kolorowe kolana']]], ['szalik', 'Szalik', [['brak', 'Bez szalika'], ...barwy(['#efe3c8', '#f2b632', '#ae2a2f', '#3f7f78', '#c9476b'])]],
@@ -37,6 +37,8 @@ export const LISTY = {
     ['odmiana', 'Biały znak na pysku', [['brak', 'Bez znaku'], ['gwiazdka', 'Gwiazdka'], ['strzalka', 'Kreska'], ['lysina', 'Szeroki pas']]],
     ['czaprak', 'Kocyk pod siodłem', barwy(UBRANIA)], ['oglowie', 'Paski na głowie', barwy(['#4a2a20', '#2b2430', '#8a4b28', '#a8323a'])]],
   motor: [['motor', 'Kolor motoru', Object.keys(MOTORY).map(k => [k, {czerwony: 'Czerwony', morski: 'Morski', sloneczny: 'Żółty', zielony: 'Zielony'}[k] || k, [MOTORY[k].k, MOTORY[k].a]])]]};
+ 
+const opcje = (k, O) => k === 'nakrycie' && !globalThis.gra?.siwobrody?.get?.('kapelusz') ? O.filter(q => q[0] !== 'pirat') : O;
 const POZWOLONE = {}; for (const L of Object.values(LISTY)) for (const [k, , o] of L) POZWOLONE[k] = o.map(q => q[0]); POZWOLONE.rysy = ['', ...Object.keys(RYSY)];
 const BARWNE = new Set(Object.values(LISTY).flat().filter(l => l[2].some(q => /^#/.test(q[0]))).map(l => l[0])), dobra = (k, v) => POZWOLONE[k].includes(v) || BARWNE.has(k) && /^#[0-9a-f]{6}$/i.test(v || '');  
 const imie = (t, d) => (String(t ?? '').replace(/[^\p{L}\p{N} '-]/gu, '').trim().slice(0, 14)) || d;
@@ -155,14 +157,14 @@ export class Kreator {
   wypelnij() {
     const W = this.gra.wyglad, L = this.lista, prz = this.rysZ === this.zakl ? L.scrollTop : 0; this.rysZ = this.zakl; L.replaceChildren(); if (this.zakl === 'kon') L.append(this.pole('imieKonia', 'Imię konia'));
     if (this.zakl === 'ja') { const r = this.rzadDzieci(); if (r) L.append(r); }
-    for (let [k, n, O] of LISTY[this.zakl]) { if (BARWNE.has(k) && /^#/.test(W[k]) && !O.some(q => q[0] === W[k])) O = [...O, [W[k], '', [W[k]]]];  
+    for (let [k, n, O] of LISTY[this.zakl]) { O = opcje(k, O); if (BARWNE.has(k) && /^#/.test(W[k]) && !O.some(q => q[0] === W[k])) O = [...O, [W[k], '', [W[k]]]];  
       const r = el('div', 'wopc' + (k === 'plec' ? ' plec' : '')); r.setAttribute('role', 'group'); r.setAttribute('aria-label', n);
       O.forEach(([id, t, kol], i) => { const b = el('button', (kol && !t ? 'barwa' : 'nazwa') + (W[k] === id ? ' ma' : '')); b.dataset.k = k; b.dataset.v = id; b.setAttribute('aria-pressed', W[k] === id); if (k === 'plec') b.innerHTML = twarz(id); if (kol) { const p = el('i', 'plamka'); p.style.background = kol.length > 1 ? `linear-gradient(115deg,${kol[0]} 60%,${kol[1]} 61%)` : kol[0]; b.append(p); } if (t) b.append(el('span', '', t)); else b.setAttribute('aria-label', n + ' ' + (i + 1)); b.onclick = () => { this.zmien(k, id); for (const q of r.children) { q.classList.toggle('ma', q === b); q.setAttribute('aria-pressed', q === b); } }; r.append(b); });
       L.append(el('div', 'wrz', el('span', '', n), r)); if (k === 'plec') L.append(this.pole('imie', 'Moje imię'));
     } L.scrollTop = prz; { const m = prz ? null : L.querySelector('.dziecko.ma:not([data-v=""])'), a = m?.getBoundingClientRect(), b = L.getBoundingClientRect(); if (a && a.top + a.height * .75 > b.bottom) L.scrollTop += a.bottom - b.bottom + 12; }   this.wiecejWidac?.(); if (this.znak) this.przelicz(false);
   }
   zakladka(id) { if (id === this.zakl) return; this.zakl = id; this.blisko = false; this.graj('klik'); this.poza(); for (const b of this.zak.children) { b.className = b.dataset.z === id ? 'ma' : ''; b.setAttribute('aria-pressed', b.dataset.z === id); } this.wypelnij(); }
-  losuj() { const W = this.gra.wyglad; for (const [k, , O] of LISTY[this.zakl]) if (k !== 'plec' && k !== 'wzrost') W[k] = losuj(O)[0]; zapiszWyglad(W); this.graj('wybierz'); this.blisko = false; this.odswiez('los'); }
+  losuj() { const W = this.gra.wyglad; for (const [k, , O] of LISTY[this.zakl]) if (k !== 'plec' && k !== 'wzrost') W[k] = losuj(opcje(k, O))[0]; zapiszWyglad(W); this.graj('wybierz'); this.blisko = false; this.odswiez('los'); }
   rysuj() {
     const h = this.hud, L = this.lista = el('div', 'wlista'); this.rysZ = null;
     this.zak = el('div', 'wzakl', ...[['ja', 'Ja'], ['kon', 'Koń'], ['motor', 'Motor']].map(([id, n]) => { const b = el('button', id === this.zakl ? 'ma' : '', n); b.dataset.z = id; b.setAttribute('aria-pressed', id === this.zakl); b.onclick = () => this.zakladka(id); return b; }));

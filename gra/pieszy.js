@@ -12,6 +12,15 @@ export class Pieszy {
     const pusto = (vx, vy) => { const l = hypot(vx, vy) || 1; return this.topi(this.x + vx * dt + vx / l * .12, this.y + vy * dt + vy / l * .12, h0); }; if (!pusto(this.vx, this.vy)) return;
     for (const o of [.35, -.35, .7, -.7, 1.05, -1.05, 1.4, -1.4]) { const c = cos(o), s = sin(o), vx = (this.vx * c - this.vy * s) * c, vy = (this.vx * s + this.vy * c) * c; if (!pusto(vx, vy)) { this.vx = vx; this.vy = vy; return; } } this.vx = this.vy = 0;
   }
+   
+  bezpiecznik(dt, sw, h0) {
+    const zle = !Number.isFinite(this.x + this.y + this.z + this.vz + this.vx + this.vy) || abs(this.z) > 300 || abs(this.x) > 1e5 || abs(this.y) > 1e5;
+    if (zle) { const o = this.ost; this.vx = this.vy = this.vz = this.v = 0; this.wPow = false; this.gleb = 0; this.wisi = this.dlugi = 0; if (o && o.sw === sw) { this.x = o.x; this.y = o.y; this.z = o.z; } else { if (!Number.isFinite(this.x + this.y)) { this.x = this.px ?? 0; this.y = this.py ?? 0; if (!Number.isFinite(this.x + this.y)) this.x = this.y = 0; } this.z = sw.grunt(this.x, this.y); } this.zd('uratowany'); return; }
+    const g = sw.grunt(this.x, this.y, this.z + .3), wysoko = this.z - g;
+    if (!this.wPow && this.gleb < .06 && abs(wysoko) < .1) { this.tOst = (this.tOst || 0) + dt; if (this.tOst > .25 && sw.odSciany(this.x, this.y).d > this.P.promien) { this.tOst = 0; this.ost = {x: this.x, y: this.y, z: this.z, sw}; } } else this.tOst = 0;
+    if (!this.wPow && this.gleb < .06 && wysoko > .15) { this.wisi = (this.wisi || 0) + dt; if (this.wisi > .5) { this.wisi = 0; this.wPow = true; this.vz = 0; this.czasPow = 0; this.zd('opada'); } } else this.wisi = 0;
+    if (this.wPow && this.vz <= .01 && wysoko > .05 && this.gleb < .06) { this.dlugi = (this.dlugi || 0) + dt; if (this.dlugi > 4) { this.dlugi = 0; this.z = g; this.vz = 0; this.wPow = false; this.zd('uratowany'); } } else this.dlugi = 0;
+  }
   krok(dt, we) {
     const P = this.P, sw = this.J.sw, G = this.J.S.grawitacja, m = min(1, hypot(we.kx, we.ky)), wod = 1 - P.wodaZwalnia * gl(this.gleb / P.zanurzenie), vt = m < .08 ? 0 : (m < .6 ? P.marsz * (.5 + m / 1.2) : P.marsz + (P.bieg - P.marsz) * (m - .6) / .4) * wod, tx = we.kx / (m || 1) * vt, ty = we.ky / (m || 1) * vt;
     const a = P.przyspieszenie * (this.wPow ? .35 : 1) * dt, dx = tx - this.vx, dy = ty - this.vy, q = hypot(dx, dy); if (q > a) { this.vx += dx / q * a; this.vy += dy / q * a; } else { this.vx = tx; this.vy = ty; }
@@ -29,6 +38,7 @@ export class Pieszy {
     else if (g < this.z - .4 && this.gleb < .3) { this.wPow = true; this.vz = 0; this.czasPow = 0; } else { if (abs(g - this.z) > .08) this.miekko -= g - this.z; this.z = g; }
     this.miekko *= exp(-dt * 12); const l = sw.woda(this.x, this.y); this.gleb = l > -90 ? max(0, l - this.z) : 0; if (this.gleb > P.zanurzenie) { this.z = l - P.zanurzenie; this.gleb = P.zanurzenie; this.wPow = false; this.vz = 0; }
     if (this.gleb > .06) { this.bryzg = (this.bryzg || 0) - dt * (1 + this.v); if (this.bryzg < 0 && this.v > .4) { this.bryzg = .6; this.zd('chlup', {sila: .2, gleb: this.gleb}); } }
+    this.bezpiecznik(dt, sw, h0);
     this.przysiadV += (-this.przysiad * 210 - this.przysiadV * 17) * dt; this.przysiad = kl(this.przysiad + this.przysiadV * dt, -.45, .35); this.chod = this.v < .12 ? 0 : this.v > 2.6 ? 2 : 1; this.faza += this.wPow ? 0 : dt * [0, (1.15 + this.v * .45) / 2, (2.2 + this.v * .14) / 2][this.chod];
   }
 }

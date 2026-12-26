@@ -15,7 +15,8 @@ export class Droga {
    
   koszt(k) {
     let v = this.K[k]; if (v) return v; const S = this.sw, x = k % N + X0, y = floor(k / N) + Y0, z = S.grunt(x, y, 99); v = MIEDZY(x, y) ? 23 : this.D[k] ? 10 : 13;
-    if (S.woda(x, y) > z - .15 || S.odSciany(x, y).d < .85) v = ZLE; else {
+    const d0 = S.odSciany(x, y).d; if (S.woda(x, y) > z - .15 || d0 < .85) v = ZLE; else {
+      if (d0 < 1.3) v += 10;  
       let c = 9; for (const [a, b] of [[1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]]) c = min(c, S.odSciany(x + a, y + b).d); if (c < .75) v += 16; else if (c < 1) v += 9; else { for (const [a, b] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1.5, 1.5], [-1.5, 1.5], [1.5, -1.5], [-1.5, -1.5]]) c = min(c, S.odSciany(x + a, y + b).d); if (c < .9) v += 5; }
       const st = max(abs(S.grunt(x + 1, y, 99) - S.grunt(x - 1, y, 99)), abs(S.grunt(x, y + 1, 99) - S.grunt(x, y - 1, 99))) / 2; if (st > 1.1) v = ZLE; else if (st > .55) v += 30;
       if (v !== ZLE) for (const o of S.przyPrzeszkodach(x, y)) if (hypot(o.x - x, o.y - y) < 2.4) { v += 40; break; }

@@ -14,7 +14,7 @@ const reka = (z, dl, r0, r1, c) => z.rura([[0, 0, 0], [0, 0, -dl]], [r0, r1], 6,
  
 export function kierowca(rz, r, p, o = {}) {
   const c = o.koszula || '#4f7a9c', tu = rz.kosc(r, p, z => { wal(z, 0, 0, 0, [[0, 0], [.19, .02], [.18, .2], [.22, .42], [.12, .54], [0, .56]], [.74, 1], c); for (const s of [-1, 1]) z.rura([[.05, s * .1, .05], [.42, s * .12, .08]], [.1, .085], 6, {c: '#3d4a63'}); z.rura([[.42, 0, .1], [.34, 0, .34]], .02, 4, {c: CZ}); z.w(.34, 0, .35, 0, () => z.tocz(0, 0, 0, [[.13, 0], [.17, 0], [.17, .025], [.13, .025]], 9, {c: CZ}), {ry: -25}); }), gw = rz.kosc(tu, [.02, 0, .55], z => glowa(z, o)), R = [-1, 1].map(s => { const ra = rz.kosc(tu, [.02, s * .23, .45], z => reka(z, .25, .062, .05, c)), pr = rz.kosc(ra, [0, 0, -.25], z => { reka(z, .22, .048, .04, SKORA); dlon(z, -.26); }); ra.ry = -.75; pr.ry = -.75; ra.rx = s * .1; return {ra, pr, s}; });
-  return {gw, ruch(t, mach, kg = 0) { gw.rz += (ogr(kg, -1.3, 1.3) - gw.rz) * .08; gw.ry = sin(t * 1.1) * .03; const l = R[1]; l.ra.ry = mix(-.75, -2.6, mach); l.pr.ry = mix(-.75, -.3, mach); l.ra.rx = mix(.1, .5 + sin(t * 9) * .3, mach); }};
+  return {gw, tu, kosc: r, poz: p, ruch(t, mach, kg = 0) { gw.rz += (ogr(kg, -1.3, 1.3) - gw.rz) * .08; gw.ry = sin(t * 1.1) * .03; const l = R[1]; l.ra.ry = mix(-.75, -2.6, mach); l.pr.ry = mix(-.75, -.3, mach); l.ra.rx = mix(.1, .5 + sin(t * 9) * .3, mach); }};
 }
  
 export class Ludzik {

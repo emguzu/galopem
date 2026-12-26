@@ -29,7 +29,7 @@ function glosy(l) { const d = DZ?.(); if (!d?.zrodlo) return; if (zrodla?.d !== 
 export const ustawOgien = (id, moc) => ST?.ogn.ustaw(id, moc) || false, mocOgnia = id => ST?.ogn.moc(id) ?? null;
  
 export function postoj() { const O = osPomostu(), c = cos(O.kat * RAD), s = sin(O.kat * RAD), w = [s, -c]; return {x: O.b[0] + c * 1.72 + w[0] * 2.05, y: O.b[1] + s * 1.72 + w[1] * 2.05, kat: atan2(w[1], w[0]) / RAD}; }
-let ST = null, SKALA = 1; export const LODZ = () => ST?.lodka || null, hustaj = (s = 1.6) => { if (ST?.gniazdo) ST.gniazdo.sila = s; }, ustawJakosc = k => { SKALA = k; };
+let ST = null, SKALA = 1; export const LODZ = () => ST?.lodka || null, ZAGLOWKA = () => ST?.inne?.[1] || null, hustaj = (s = 1.6) => { if (ST?.gniazdo) ST.gniazdo.sila = s; }, ustawJakosc = k => { SKALA = k; };
 
 export default function (H) {
   const R = new Ruch(), SZ = new Szklo('siatka_trampoliny'), W = trawnik(H, R, SZ), wk = M.miejsca.some(m => m.id === 'ognisko_houseboat'), P = pomost(H), c = postoj(), lodka = lodz(R).ustaw(c.x, c.y, c.kat), inne = [rowerWodny(R), zaglowka(R)]; cumy(P[0], lodka); for (const u of [-2.4, -.8, .8, 2.3]) { const q = lodka.punkt(u, 0, 0); P[0].kolizje.push({x: q[0], y: q[1], r: 1.2, co: 'lodka'}); }

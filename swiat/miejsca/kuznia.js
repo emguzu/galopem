@@ -73,7 +73,7 @@ export default function (h) {
   const cyf = zGeo(z => { for (const [k, x] of [['1', -.67], ['9', -.35], ['2', .37]]) for (const L of CYFRY[k]) z.rura(L.map(([a, q]) => [-.0, -(x + a * .62), q * CY.h - CY.h / 2]), .033, 6, {c: ZLOTE, t: 'gladkie', j: 0}); }); cyf.material = zlote(); cyf.castShadow = false; cyf.name = 'cyfry_19_2'; cyf.position.copy(zeroM.position); cyf.rotation.y = KOWAL.kat + PI;
   const k = new T.Vector3(); let ost = 9; W.push(F.g, zeroM, cyf);
   return {siatki: W, aktualizuj(dt, kam) {
-    kam.getWorldPosition(k); const d = hypot(k.x - F.g.position.x, k.z - F.g.position.z); gdzieKowal(d); F.g.visible = d < 60 && !wSrodku(); cyf.visible = d < 48; if (d > 60 || !dt) return; let u = 0;
+    kam.getWorldPosition(k); const d = hypot(k.x - F.g.position.x, k.z - F.g.position.z); gdzieKowal(d); F.g.visible = d < 60 && !wSrodku() && !F.g.userData.zastapiony;   cyf.visible = d < 48; if (d > 60 || !dt) return; let u = 0;
     if (tryb === 'kuje') { faza += dt; const c = faza % 3.1, i = Math.floor(c / RAZ); if (i < 4) { u = c / RAZ - i; } } else if (chce || faza > 0) { if (faza === 0) chce--; faza += dt / (RAZ * .62); u = faza; if (faza >= 1) { faza = 0; u = 0; } }  
     if (tryb !== 'kuje' && u > 0 && u < .5 && ost === 9) { u = max(u, .3); }
     F.reka.rotation.z = rzut(u) + (tryb === 'drabina' ? .75 : 0); F.cialo.rotation.z = -.035 * (1 - min(1, rzut(u))) ; F.g.scale.y = 1 + sin(k.x * 0 + performance.now() / 700) * .004;

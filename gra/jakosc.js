@@ -12,13 +12,14 @@ export class Rytm {
   constructor() { Object.assign(this, {okr: 16.667, co: 1, zbior: 0, dlug: 0, L: [], spozniona: false, stale: false, szybki: false}); }
    
   get norma() { return max(1, floor(16.9 / this.okr)) * this.co; }
-  przerwa() { this.zbior = this.dlug = 0; }
+  przerwa() { this.zbior = this.dlug = this.winien = 0; }
   tik(ms) {
     if (!(ms > 0)) return null; if (ms > 250) { this.przerwa(); this.spozniona = false; return ms; }
     this.L.push(ms); if (this.L.length >= 40) { const S = this.L.sort((a, b) => a - b), q = kwantyl(S, .12), sr = S.slice(0, 20).reduce((a, b) => a + b) / 20; this.L = []; if (q < this.okr * 1.3) this.szybki = true; this.stale = !this.szybki && q > this.okr * 1.7 && kwantyl(S, .9) < q * 1.2;   if (q < this.okr * .8 || q < 22 && q > this.okr * 1.15) { if (this.nowy && okres(sr) === this.nowy) { this.okr = this.nowy; this.nowy = 0; } else this.nowy = okres(sr); } else this.nowy = 0; }
     this.zbior += ms; const N = this.norma, m = this.zbior; if (m < (N - .5) * this.okr) return null; this.zbior = 0;
-    const k = max(1, round(m / this.okr)); this.spozniona = k > N; if (m < this.okr * .7) return m;  
-    this.dlug = max(-this.okr, min(this.okr, this.dlug + m - k * this.okr)); const o = this.dlug * .1; this.dlug -= o; return k * this.okr + o;
+     
+    this.winien = max(-this.okr, min(8 * this.okr, (this.winien || 0) + m)); const k = max(1, round(this.winien / this.okr)); this.spozniona = max(1, round(m / this.okr)) > N; if (m < this.okr * .7) { this.winien = max(0, this.winien - m); return m; }  
+    this.winien -= k * this.okr; return k * this.okr;
   }
 }
 
@@ -38,7 +39,19 @@ export class Automat {
     }
     if (zle < .02 && this.st > 0 && this.zle[this.st - 1] < 2) return this.zmien({st: this.st - 1}); return null;
   }
-  klatka(ms, spozniona, {jazda = true, praca = null, stale = false, x = 0, y = 0} = {}) {
+  
+
+  klatka(ms, spozniona, o = {}) {
+    const {jazda = true, x = 0, y = 0} = o; if (this.zast === undefined) { this.zast = {poz: this.poz, st: this.st, co: this.co}; this.vSr = 0; this.px = x; this.py = y; this.czeka = false; this.zw = null; }
+    if (ms > 0 && ms < 250) this.vSr += (min(60, hypot(x - this.px, y - this.py) / (ms / 1000)) - this.vSr) * min(1, ms / 300); this.px = x; this.py = y; const stoi = !jazda || this.vSr < .5;
+    let z = this.klatka0(ms, spozniona, o), A = this.zast;
+    if (!stoi) {
+      if (this.czeka) { this.poz = this.zw.poz; this.st = this.zw.st; }  
+      if (z && (z.poz !== A.poz || z.st !== A.st)) { if (!this.czeka) { this.czeka = true; this.zw = {poz: z.poz, st: z.st}; } z = z.co !== A.co ? {poz: A.poz, st: A.st, co: z.co} : null; }
+    } else if (!z && this.czeka) z = {poz: this.zw.poz, st: this.zw.st, co: this.co};
+    if (z) { this.zast = {poz: z.poz, st: z.st, co: z.co}; if (stoi) this.czeka = false; } return z;
+  }
+  klatka0(ms, spozniona, {jazda = true, praca = null, stale = false, x = 0, y = 0} = {}) {
     this.t += ms; if (jazda !== this.jazda) { this.jazda = jazda; this.przerwa(jazda ? 1500 : 0); if (!jazda) return this.wMenu(); } if (!jazda) return null;
     if (this.czekaj > 0) { this.czekaj -= ms; return null; } if (ms > 250) { this.przerwa(1000); return null; }  
     this.w += ms; this.n++; this.jT += ms; this.jN++; if (spozniona) { this.pozne++; this.jP++; } if (praca != null) this.P.push(praca); if (this.w < this.okno || this.n < 12) return null;

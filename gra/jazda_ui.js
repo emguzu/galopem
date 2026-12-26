@@ -53,12 +53,13 @@ export class JazdaUI {
    
   nauka(dt, we) {
     const {gra, hud, st, umie: P, z} = this, a = gra.J.a, Z = gra.Z, przed = Z?.stan === 'odliczanie' && !!Z.sp; if (st.rodzaj === 'klawisze' || st.rodzaj === 'pad' || gra.bot || a.kto === 'pieszo' || gra.zajeta || gra.J.przej || gra.op?.film || !['jazda', 'zawody'].includes(gra.stan) || Z && Z.stan !== 'jazda' && !przed || !gra.calosc || przed && gra.kamera.film) { hud.dlon(null); hud.pierscien(null); if (z.L) { z.L = null; hud.podpowiedz(null); } return 1; }
+    const N = gra.zap.nauka; if (!N.ruszyl && a.kto && !a.wPow && a.v > 1.5 && we.gaz > .2) { N.ruszyl = 1; gra.zap.zapisz(); }   const pchnij = !N.ruszyl && !(P.pchnij >= 1);
     const M = st.miejsca(), sk = M.skok, [lx, ly] = st.dom(), fala = 1.5; let wolniej = 1, K = null; z.t = (z.t || 0) + dt; const u = (z.t % fala) / fala, ruch = .5 - .5 * cos(min(PI, u * 4.4)), r = 58 * st.sk, pal = st.R.skret, ox = pal ? pal.x0 : lx, oy = pal ? pal.y0 : ly;
     if (a.kto && !a.wPow) { if (we.gaz > .35) this.ma('pchnij', dt / (przed ? .35 : .7)); if (we.gaz < -.35) this.ma('wolniej', dt / .5); if (abs(we.skret) > .35) this.ma('skret', dt / .8); }
-    if (przed) { if (!(P.pchnij >= 1) && st.schemat === 'kciuki' && a.kto && (z.czeka = (z.czeka || 0) + dt) < 7) { Z.odl = max(Z.odl, 1.2); K = {id: 'pchnij', reka: [ox, oy - r * ruch, u > .08], txt: 'Pchnij kciuk do przodu: ruszamy!'}; } return this.pokazLekcje(K, null, 1); }
+    if (przed) { if (pchnij && st.schemat === 'kciuki' && a.kto && (z.czeka = (z.czeka || 0) + dt) < 7) { Z.odl = max(Z.odl, 1.2); K = {id: 'pchnij', reka: [ox, oy - r * ruch, u > .08], txt: 'Pchnij kciuk do przodu: ruszamy!'}; } return this.pokazLekcje(K, null, 1); }
     const n = Z?.nast?.('prz'), d = n ? n.s - Z.post : 99, hop = a.kto === 'motor' && Z?.trasa?.hopki.find(h => h.typ !== 'mulda' && h.kraw - Z.s > -.4 && h.kraw - Z.s < 16), dh = hop ? hop.kraw - Z.s : 99, zapas = 12 + 1.5 * a.v, wBok = k => { if (st.schemat === 'strzalki') { const m = M[k < 0 ? 's1' : 's2']; return [m.x, m.y, u < .5]; } return [ox + k * r * ruch, oy, true]; };
      
-    if (!(P.pchnij >= 1) && a.tempo != null && d > zapas && dh > zapas && (!Z || Z.t > .8)) K = {id: 'pchnij', reka: [ox, oy - r * ruch, u > .08], txt: 'Pchnij kciuk do przodu: szybciej!'};
+    if (pchnij && a.tempo != null && d > zapas && dh > zapas && (!Z || Z.t > .8)) K = {id: 'pchnij', reka: [ox, oy - r * ruch, u > .08], txt: 'Pchnij kciuk do przodu: szybciej!'};
      
     else if ((P.skret || 0) < 1 && a.kto && !a.wPow) {
       if (Z?.T) { if (abs(Z.T.w(Z.s + a.v * .8).kr) > .04 && d > 12 && dh > 12) K = {id: 'skret', reka: wBok(-sign(Z.T.w(Z.s + 6).kr || 1)), txt: 'Kciuk w bok: skręcasz.'}; }

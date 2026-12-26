@@ -21,12 +21,13 @@ const KADRY = {
   poziom: {siedz: [-1.75, 1.05, 1.62, -.4, 0, .36, 50], blisko: [.85, .85, 1.2, 0, .14, .8, 43], wola: [.75, 3.1, 1.35, -1.75, .1, .6, 46], zguby: [-1.2, 1.1, 1.75, -.5, .15, .28, 50], dar: [.35, .8, 1.25, 0, -.12, .62, 42], papa: [.1, .85, 1.35, 0, .3, .55, 48]},
   pion: {siedz: [-2.4, .62, 1.95, -.4, 0, .2, 58], blisko: [.1, .62, 1.35, 0, .2, .98, 60], wola: [-2.4, .95, 2, -.9, -.12, .4, 58], zguby: [-1.9, .95, 2.05, -.5, .29, .6, 58], dar: [.1, .6, 1.35, 0, .16, .6, 58], papa: [-.1, .6, 1.5, 0, .2, .5, 58]}};
  
-export const PROMIEN = {slychac: 34, budzi: 60, lodka: 2.6, cicho: 7};
+export const PROMIEN = {slychac: 34, budzi: 60, lodka: 2.6, cicho: 4};
 const ZGUBY = [['kalosz', .88, .02, .3, 2.6], ['czajnik', .5, .24, .1, 2.2], ['wioslo', .12, .36, .4, .06]], ZN = Object.fromEntries(POLA.map((n, i) => [n, i])), OGON = 4.4, DALEKO = 15, WIDAC = 56;  
 
 
 
-export function zatokaSyren({scena, srodek, poziomWody = 0, kat = 0, miejsca = {}, pora = 'dzien', data = () => new Date(), dzwiek = null, tekst = () => {}, album = () => {}, spokojnie = () => matchMedia('(prefers-reduced-motion: reduce)').matches, jakosc = 'wysoka', pamiec = true} = {}) {
+export function zatokaSyren({scena, srodek, poziomWody = 0, kat = 0, miejsca = {}, pora = 'dzien', data = () => new Date(), dzwiek = null, tekst = () => {}, album = () => {}, spokojnie = () => matchMedia('(prefers-reduced-motion: reduce)').matches, jakosc = 'wysoka', pamiec = true, siwobrody = null} = {}) {  
+  const SB = () => typeof siwobrody === 'function' ? siwobrody() : siwobrody;
   const Y = poziomWody, C = cos(kat), S = -sin(kat), pkt = (a, b, y = Y) => ({x: srodek.x + C * a - S * b, y, z: srodek.z + S * a + C * b});  
   const D = {nixe: pkt(.75, .25), lodka: {...pkt(-2.6, 0, Y + .12), kat}, kamien: pkt(-.6, 2.7, Y + .22), trzciny: pkt(4.9, -1.5), zapros: pkt(1.5, 1), ...miejsca}, L = D.lodka;
   const spok = () => typeof spokojnie === 'function' ? !!spokojnie() : !!spokojnie, dzis = () => srodekLata(typeof data === 'function' ? data() : data);
@@ -59,7 +60,7 @@ export function zatokaSyren({scena, srodek, poziomWody = 0, kat = 0, miejsca = {
   function polozSlady() {
     const c = cos(L.kat), s = -sin(L.kat), kb = Math.sign((D.nixe.x - L.x) * -s + (D.nixe.z - L.z) * c) || 1;  
     D.kos = {x: D.kosmyk?.x ?? L.x + c * .75 - s * kb * .6, y: D.kosmyk?.y ?? (L.y ?? Y) + .5, z: D.kosmyk?.z ?? L.z + s * .75 + c * kb * .6, kat: atan2(-(c * kb), -s * kb)}; R.ustaw('kosmyk', D.kos.x, D.kos.y, D.kos.z, D.kos.kat, 1.25);
-    if (zap.umie) ZGUBY.forEach(([n], i) => { const p = gdzieZguba(i); R.ustaw(n, p.x, p.y, p.z, p.kat); }); if (zap.dar) R.schowaj('grzebien'); else R.ustaw('grzebien', ...naKamieniu(), 1.7);
+    if (zap.umie && !SB()) ZGUBY.forEach(([n], i) => { const p = gdzieZguba(i); R.ustaw(n, p.x, p.y, p.z, p.kat); }); if (zap.dar) R.schowaj('grzebien'); else R.ustaw('grzebien', ...naKamieniu(), 1.7);
   }
   function slad(dt) {
     if ((tK -= dt) < 0) { tK = 5 + random() * 6; const a = random() * 6.283, r = 1 + random() * 1.6; for (const op of [0, .5, 1]) W.krag(D.nixe.x + cos(a) * r, D.nixe.z + sin(a) * r, 1.3, 3.2, .5, op); }
@@ -84,33 +85,41 @@ export function zatokaSyren({scena, srodek, poziomWody = 0, kat = 0, miejsca = {
   function cicho() { if (etap !== 'lodka') return; czysc(); etap = 'cicho'; cichoT = 0; mow(T0.cicho, 3); }
   function wynurz() {
     czysc(); etap = 'wynurza'; tE = 0; celG = 1; ogonT = nurek = null; sprzataj(); poz = {x: D.nixe.x, z: D.nixe.z, kat: doLodki(D.nixe) + .12}; R.schowaj('grzebien'); poza = 'spoczynek'; mina = 'spokoj'; patrz = [0, 0]; wyn = 0; celW = .43; W.krag(poz.x, poz.z, 1.2, 2.4, .6); W.krag(poz.x, poz.z, 1.2, 2.4, .5, .6);  
-    const q = lato ? .55 : 1, polud = lato && (typeof data === 'function' ? data() : data).getHours() === 12; if (polud) za(.3, () => G.slowo('poludnie'));  
+    const q = lato ? .4 : .55, polud = lato && (typeof data === 'function' ? data() : data).getHours() === 12; if (polud) za(.3, () => G.slowo('poludnie'));  
     za(.9 * q, () => mow(T0.podglada, 2)); za(2.9 * q, () => { celW = 1; mina = 'radosc'; plusk(poz.x, poz.z, 9, .8); }); za(3.9 * q, () => mow(T0.jest, 1.8)); za(3.5 * q, () => { bok = 1; }); za(5.1 * q, klapnij);
-    let s = 5.9 * q; if (!lato) { za(s, () => { etap = 'spiew'; tE = 0; poza = 'myje'; patrz = null; mina = 'spokoj'; mow(T0.myje, 2.6); }); for (const e of [.55, 1.65]) za(s + e, () => { plusk(poz.x + cos(poz.kat) * .3, poz.z - sin(poz.kat) * .3, 6, .5); mina = 'nixe_ulga'; }); s += 2.7; }
-    za(s, () => { etap = 'spiew'; poza = 'czesze'; patrz = null; mina = 'spokoj'; }); za(s + 3.8, () => { poza = 'spiewa'; mowi = .75; wolno = true; mow(zap.umie ? T0.poKoncu : T0.spiewa, 3.6); }); za(s + 9, witaj);
+    let s = 5.9 * q;
+    za(s, () => { etap = 'spiew'; poza = 'czesze'; patrz = null; mina = 'spokoj'; }); za(s + 2.2, () => { poza = 'spiewa'; mowi = .75; wolno = true; mow(zap.umie && !SB() ? T0.poKoncu : T0.spiewa, 2.6); }); za(s + 4.8, witaj);
   }
   function witaj() {
     czysc(); etap = 'echo'; tE = tC = 0; poza = 'spoczynek'; patrz = [0, 0]; zajete = true; bok = 1; let s = 0; if (lato) { s = mow(T0.latoSyrena, 3.2) + .2; poza = 'macha'; }
-    if (zap.umie) { trafy = [1, 1, 1]; celK = 1; za(s, () => { mow(T0.znowu, 3); poza = 'macha'; klapnij(); }); za(s + 3, () => { poza = 'spoczynek'; zajete = false; chmurka('wolaj', 4); }); } else { za(s, () => { poza = 'spoczynek'; mow(T0.dzien, 3.2); celK = 1; }); za(s + 3.3, () => { poza = 'slucha'; mow(T0.echo, 3.2); chmurka('wolaj', 5); zajete = false; }); }
+    if (SB()) {  
+      if (SB().ma('syrena')) { za(s, () => { mow(T0.znowu2, 3); poza = 'macha'; klapnij(); }); za(s + 3.2, () => zap.dar ? pozegnanie() : wreczenie()); }
+      else { za(s, () => { poza = 'spoczynek'; mow(T0.dzien2, 3.4); }); za(s + 3.5, () => { poza = 'slucha'; mow(T0.zanies, 2.8); }); za(s + 6.4, () => { poza = 'daje'; mow(T0.dam, 2.8); }); za(s + 8.9, kalosze); }
+      return;
+    }
+    if (zap.umie) { trafy = [1, 1, 1]; celK = 1; za(s, () => { mow(T0.znowu, 3); poza = 'macha'; klapnij(); }); za(s + 3, () => { poza = 'spoczynek'; zajete = false; chmurka('wolaj', 4); }); } else { za(s, () => { poza = 'spoczynek'; mow(T0.dzien, 3.2); celK = 1; }); za(s + 3.2, () => { poza = 'slucha'; mow(T0.echo, 3.2); chmurka('wolaj', 5); zajete = false; }); }
+  }
+   
+  function kalosze() {
+    czysc(); zajete = true; etap = 'zguby'; tE = 0; zapisz({umie: 1}); G.umie = true; poza = 'cieszy'; mow(T0.kalosze, 3.2); G.efekt('sukces', {sila: .6}); plusk(poz.x, poz.z, 14, 1.1); for (let i = 0; i < (spok() ? 3 : 8); i++) za(i * .16, () => iskry(2, poz.x, Y + .3, poz.z, 1.6)); za(.9, klapnij);
+    oddaj(0); za(2.7, () => { R.schowaj('kalosz'); iskry(10, L.x, Y + .6, L.z, .7); try { const h = SB(); h.kalosze?.(); h.daj('syrena'); } catch (e) { console.warn('zatoka_syren siwobrody:', e.message); } });
+    za(4.4, () => zap.dar ? pozegnanie() : wreczenie());
   }
    
   function fala() { const dx = D.nixe.x - L.x, dz = D.nixe.z - L.z, d = hypot(dx, dz) || 1, k = (r, ...a) => W.krag(L.x + dx / d * r, L.z + dz / d * r, ...a); for (let i = 0; i < 5; i++) k(1.4 + i * 1.15, .75 + i * .16, 1.3, .6, i * .15); for (let i = 0; i < 4; i++) k(6 - i * 1.15, 1.2 - i * .16, 1.3, .42, 1.1 + i * .17); }
-  function wolaj(co) {
-    if (etap !== 'echo' || zajete) return; czysc(); zajete = true; tC = 0; poza = 'slucha'; mina = 'spokoj'; znak = null; wola = 2.7; if (pszcz) pszcz.odlot = true; const p = co === 'przepraszam'; fala(); mow(p ? T0.wola : T0.hop, 1.2); G.slowo(co, 'gracz'); za(1.3, () => mow(p ? T0.wolaEcho : T0.hopEcho, 2.3)); for (let i = 0; i < 3; i++) G.slowo(co, 'echo', 1.25 + i * .62, i);
-    const wolne = p2 => () => { poza = p2; zajete = false; stul = 0; chmurka('wolaj', 4); };
-    if (!p) { za(3.6, () => { mow(T0.hopy[hopow++ % T0.hopy.length], 3); poza = 'cieszy'; }); za(4.4, klapnij); za(6.2, wolne('slucha')); return; }
-    if (zap.umie) { za(3.5, () => { poza = 'cieszy'; mow(T0.umiem[umiemNr++ % T0.umiem.length], 3.2); G.slowo(co); }); za(4.3, klapnij); za(6.7, () => !zap.dar ? wreczenie() : umiemNr >= 2 ? pozegnanie() : wolne('spoczynek')()); return; }  
-    const n = ++proba; za(3.5, () => { poza = 'probuje' + n; mow(T0['proba' + n], n === 3 ? 2.8 : 2); wolno = n === 3; powiedz(n); });
-    if (n < 3) { za(4.3, () => { chmurka(n === 1 ? 'zelazko' : 'pszczola', n === 1 ? 4.2 : 1.9); stul = 1; }); if (n === 2) za(5.7, () => { const c = gdzieChmurka(); pszcz = {x: c.x, y: c.y, z: c.z, t: 0}; }); za(5.8, () => { poza = 'spoczynek'; stul = 0; mow(T0['po' + n], 3.2); if (n === 2) mina = 'zdziwienie'; }); za(7.2, klapnij); za(8.3, wolne('slucha')); } else za(6.6, udalo);
+  function wolaj() {
+    if (etap !== 'echo' || zajete) return; czysc(); zajete = true; tC = 0; poza = 'slucha'; mina = 'spokoj'; znak = null; wola = 2.7; if (pszcz) pszcz.odlot = true; const co = 'przepraszam'; fala(); mow(T0.wola, 1.2); G.slowo(co, 'gracz'); za(1.3, () => mow(T0.wolaEcho, 2.3)); for (let i = 0; i < 3; i++) G.slowo(co, 'echo', 1.25 + i * .62, i);
+    if (zap.umie) { za(3.5, () => { poza = 'cieszy'; mow(T0.umiem[umiemNr++ % T0.umiem.length], 3.2); G.slowo(co); }); za(4.3, klapnij); za(6.7, () => !zap.dar ? wreczenie() : umiemNr >= 2 ? pozegnanie() : (() => { poza = 'spoczynek'; zajete = false; stul = 0; chmurka('wolaj', 4); })()); return; }  
+    za(3.4, udalo);  
   }
    
   function powiedz(n) { const L = SLOWA[n === 3 ? 'prawie' : 'zle' + n]; G.slowo(n === 3 ? 'prawie' : 'zle' + n); trafy = [0, 0, 0]; let s = .05; L.forEach(([, dl], i) => { za(s, () => { trafy[i] = i < n ? 1 : -1; }); s += dl; }); if (n < 3) za(s + 1.3, () => { trafy = trafy.map(q => max(0, q)); }); }
   function udalo() {
     czysc(); etap = 'zguby'; tE = 0; zapisz({umie: 1}); G.umie = true; poza = 'cieszy'; trafy = [1, 1, 1]; mow(T0.po3, 3.4); G.slowo('przepraszam'); G.efekt('sukces', {sila: .6}); plusk(poz.x, poz.z, 14, 1.1); for (let i = 0; i < (spok() ? 3 : 8); i++) za(i * .16, () => iskry(2, poz.x, Y + .3, poz.z, 1.6)); za(.9, klapnij); za(1.9, klapnij);
-    za(3.7, () => { poza = 'spoczynek'; celK = 0; mow(T0.rybacy, 3.2); chmurka('rybak', 3.2); }); let s = 7.1; ZGUBY.forEach(([k], i) => { za(s, () => { poza = 'daje'; oddaj(i); mow(T0[k], 3.3); chmurka(k, 3.2); }); za(s + 1.8, () => { poza = 'spoczynek'; }); s += 3.6; }); za(s, wreczenie);
+    za(3.6, wreczenie);
   }
    
-  function wreczenie() { czysc(); zajete = true; etap = 'dar'; tE = 0; celK = 0; znak = null; poza = 'spoczynek'; mow(T0.mamCos, 2.2); za(1.5, () => { poza = 'daje'; }); za(2.3, () => { mow(T0.dar, 3.6); podaruj(); }); za(3.6, () => { poza = 'spoczynek'; }); za(7.4, pozegnanie); }
+  function wreczenie() { czysc(); zajete = true; etap = 'dar'; tE = 0; celK = 0; znak = null; poza = 'spoczynek'; za(.3, () => { poza = 'daje'; }); za(1, () => { mow(T0.dar, 3.4); podaruj(); }); za(2.4, () => { poza = 'spoczynek'; }); za(5.6, pozegnanie); }
   function oddaj(i) { N.dlon(v3); plusk(v3.x, v3.z, 8, .8); lot.push({n: ZGUBY[i][0], a: {x: v3.x, y: Y - .1, z: v3.z}, b: gdzieZguba(i), t: 0, s: 1.9, luk: .55, obr: i === 2 ? 1 : 2}); }
   function podaruj() {
     N.dlon(v3); plusk(v3.x, v3.z, 6, .6); const a = {x: v3.x, y: v3.y, z: v3.z}, h = kC ? {x: mix(kC.x, kC.nx, .42) + kC.lx * .27, y: mix(kC.y, kC.ny, .42) - (kC.pion ? .3 : .12), z: mix(kC.z, kC.nz, .42) + kC.lz * .27} : {x: mix(L.x, a.x, .6), y: Y + 1, z: mix(L.z, a.z, .6)};  
@@ -118,8 +127,8 @@ export function zatokaSyren({scena, srodek, poziomWody = 0, kat = 0, miejsca = {
   }
   function maszGrzebien() { iskry(8, D.kos.x, D.kos.y, D.kos.z, .5); const nowa = !zap.dar; zapisz({dar: 1}); G.efekt('karta'); if (nowa) try { album(ID, KARTA); } catch (e) { console.warn('zatoka_syren album:', e.message); } }
   function pozegnanie() {
-    czysc(); zajete = true; etap = 'papa'; tE = 0; poza = 'macha'; mow(T0.koniec, 3.2); const n0 = 3.2; bok = 1; za(1.2, klapnij); za(n0, () => { nurek = 0; bok = 0; mina = 'radosc'; }); za(n0 + .42, () => plusk(poz.x, poz.z, 8, .9)); za(n0 + 1.2, () => plusk(poz.x, poz.z, 16, 1.2)); za(n0 + 3.1, () => plusk(poz.x, poz.z, 20, 1.5));
-    za(n0 + N.NURKUJE + .1, () => { nurek = null; wyn = celW = 0; celG = .35; etap = 'po'; tE = 0; zajete = false; mow(T0.poKoncu, 3.4); });
+    czysc(); zajete = true; etap = 'papa'; tE = 0; poza = 'macha'; mow(T0.koniec, 2.6); const n0 = 2.6; bok = 1; za(1.2, klapnij); za(n0, () => { nurek = 0; bok = 0; mina = 'radosc'; }); za(n0 + .42, () => plusk(poz.x, poz.z, 8, .9)); za(n0 + 1.2, () => plusk(poz.x, poz.z, 16, 1.2)); za(n0 + 3.1, () => plusk(poz.x, poz.z, 20, 1.5));
+    za(n0 + N.NURKUJE + .1, () => { nurek = null; wyn = celW = 0; celG = .35; etap = 'po'; tE = 0; zajete = false; mow(SB() ? T0.poKonca : T0.poKoncu, 3.4); });
   }
    
   function wyjdz(cichutko = false) {
@@ -139,7 +148,7 @@ export function zatokaSyren({scena, srodek, poziomWody = 0, kat = 0, miejsca = {
     const u = cichoT / PROMIEN.cicho, a = D.trzciny, c = atan2(D.nixe.z - L.z, D.nixe.x - L.x), b = {x: L.x + cos(c) * 2.5 - sin(c) * .35, z: L.z + sin(c) * 2.5 + cos(c) * .35}, w = i => ({x: mix(a.x, b.x, i / 6) + sin(i * 2.1) * .2, z: mix(a.z, b.z, i / 6) + cos(i * 1.7) * .2}), kt = min(6, u * 7 | 0);
     for (let i = 0; i < 7; i++) { const p = w(i), zost = gl((i + 1 - u * 7) * 2), pul = spok() ? 0 : .05 * sin(t * 3 - i * .7); if (zost > .02) W.obrecz(p.x, p.z, (.4 + pul) * (1.25 - .25 * zost), zost, i === kt ? [1, .74, .2] : [1, 1, .94], .16); if (bylo < (i + 1) * PROMIEN.cicho / 7 && cichoT >= (i + 1) * PROMIEN.cicho / 7) W.krag(p.x, p.z, .9, 1.4, .8); }
     if ((tB -= dt) < 0) { tB = .13; const p = w(min(6, u * 7)); W.dodaj({typ: 2, x: p.x + (random() - .5) * .22, y: Y + .03, z: p.z + (random() - .5) * .22, vx: 0, vz: 0, vy: .55 + random() * .4, g: 2.4, r: .05 + random() * .06, s: .7, a: .95, k: [.86, .97, 1]}); }
-    celG = .35 + .65 * gl(cichoT / PROMIEN.cicho); if (cichoT > 3.4 && bylo <= 3.4) mow(T0.gladko, 3); if (cichoT > PROMIEN.cicho) wynurz();
+    celG = .35 + .65 * gl(cichoT / PROMIEN.cicho); if (cichoT > 2 && bylo <= 2) mow(T0.gladko, 2.6); if (cichoT > PROMIEN.cicho) wynurz();
   }
   function oprawaLata(dt) {  
     const s = lato && (siedzi || odl < 40), polud = s && (typeof data === 'function' ? data() : data).getHours() === 12; ciepl += ((s ? polud ? 1.35 : 1 : 0) - ciepl) * (1 - exp(-dt * 1.2)); W.u.uCiepl.value = ciepl + (pora === 'noc' ? .25 : 0);
@@ -174,7 +183,7 @@ export function zatokaSyren({scena, srodek, poziomWody = 0, kat = 0, miejsca = {
     if (zwolniona) return; dt = min(max(dt, 0), .1); t += dt; tE += dt; if (g) gr = g; odl = hypot(gr.x - srodek.x, gr.z - srodek.z); if (siedzi && gr.tryb !== 'pieszo') wyjdz(true);  
     grupa.visible = siedzi || odl < PROMIEN.budzi; if (!grupa.visible) { if (sluch) { sluch = 0; G.klatka(dt, 0, D.nixe.x, D.nixe.z); } return; }
     halas(dt); for (const p of plan) p.t -= dt; for (let k = 0; k < 8; k++) { const i = plan.findIndex(p => p.t <= 0); if (i < 0) break; plan.splice(i, 1)[0].f(); }
-    if (etap === 'slady') { lato = dzis(); slad(dt); } else if (etap === 'cicho') czekanie(dt); else if (etap === 'lodka' && tE > 16) { tE = 4; mow(T0.podpowiedz); } else if (etap === 'echo' && !zajete && (tC += dt) > 11) { tC = 0; mow(T0.czeka[proba % 2], 3); }
+    if (etap === 'slady') { lato = dzis(); slad(dt); } else if (etap === 'cicho') czekanie(dt); else if (etap === 'lodka' && tE > 16) { tE = 4; mow(T0.podpowiedz); } else if (etap === 'echo' && !zajete && (tC += dt) > 11) { tC = 0; mow(T0.czeka[0], 3); }
     gladz += (celG - gladz) * (1 - exp(-dt * (celG > gladz ? .8 : 1.4))); Object.assign(W.lustro, {x: mix(D.nixe.x, L.x, .22), z: mix(D.nixe.z, L.z, .22), r: D.lustroR ?? 6.2, a: gladz}); oprawaLata(dt); loty(dt); syrena(dt); W.tik(dt, spok());
     wola = max(0, wola - dt); { const co = wola > 0 ? 'wola' : etap === 'cicho' ? 'szsz' : null; if (co && (co === pD[0] || pD[1] < .05)) { pD[0] = co; pD[1] += (1 - pD[1]) * (1 - exp(-dt * 9)); } else pD[1] *= exp(-dt * 7); }
     G.klatka(dt, {slady: .85 * sluch, lodka: .6 * sluch, cicho: .6 * sluch, spiew: 1, po: .6}[etap] ?? 0, D.nixe.x, D.nixe.z); if (etap === 'spiew' && G.zyje) G.dz.przycisz?.(9, 1.2);
@@ -188,7 +197,7 @@ export function zatokaSyren({scena, srodek, poziomWody = 0, kat = 0, miejsca = {
      
     akcje() {
       if (!siedzi) return gr.tryb === 'pieszo' && przyLodce() ? [['nixe_wsiadz', AKCJE.wsiadz, 'Enter', true]] : gr.tryb === 'pieszo' && przyKamieniu() ? [['nixe_kamien', AKCJE.kamien, '']] : []; const w = ['nixe_wyjdz', AKCJE.wyjdz, 'Esc'];
-      if (etap === 'lodka' && !lato) return [['nixe_cicho', AKCJE.cicho, 'Enter', true], w]; if (etap === 'echo' && !zajete) return [['nixe_hop', AKCJE.hop, ''], ['nixe_przepraszam', AKCJE.przepraszam, 'Enter', true], w]; return [w];
+      if (etap === 'lodka' && !lato) return [['nixe_cicho', AKCJE.cicho, 'Enter', true], w]; if (etap === 'echo' && !zajete && !SB()) return [['nixe_przepraszam', AKCJE.przepraszam, 'Enter', true], w]; return [w];
     },
      
     akcja(id) { if (!/^nixe_/.test(id)) return false; if (id === 'nixe_wsiadz') { if (!siedzi && przyLodce()) wsiadz(); } else if (id === 'nixe_kamien') { if (!siedzi && przyKamieniu()) dotknij(); } else if (id === 'nixe_wyjdz') wyjdz(); else if (id === 'nixe_cicho') cicho(); else if (siedzi) wolaj(id === 'nixe_hop' ? 'hop' : 'przepraszam'); return true; },

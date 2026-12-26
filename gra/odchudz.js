@@ -118,7 +118,7 @@ export class ZaDomem {
   constructor() { this.L = []; this.i = 0; }
   dodaj(gr, wzor) { gr?.updateMatrixWorld(true); for (const o of gr?.children || []) if (wzor.test(o.name)) { const b = new T.Box3(), S = []; o.traverse(m => { if (!m.isMesh) return; S.push(m); const g = m.geometry; if (m.isInstancedMesh) { m.boundingBox || m.computeBoundingBox(); box.copy(m.boundingBox); } else { g.boundingBox || g.computeBoundingBox(); box.copy(g.boundingBox); } b.union(box.applyMatrix4(m.matrixWorld)); }); if (S.length && b.max.x > b.min.x) this.L.push({b: b.expandByScalar(.3), S, z: false}); } return this; }
    
-  ustaw() { const n = this.L.length; for (let j = Math.ceil(n / 6); j-- > 0;) { const q = this.L[this.i = (this.i + 1) % n], z = ZASLONY.pudlo(q.b); if (z !== q.z) { q.z = z; for (const m of q.S) m.layers[z ? 'disable' : 'enable'](0); } } }
+  ustaw() { const n = this.L.length; for (let j = Math.ceil(n / 6); j-- > 0;) { const q = this.L[this.i = (this.i + 1) % n], was = q.z, z = ZASLONY.trzymaj(q, ZASLONY.pudlo(q.b)); if (z !== was) { for (const m of q.S) m.layers[z ? 'disable' : 'enable'](0); } } }
 }
 
  

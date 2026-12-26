@@ -43,8 +43,13 @@ export class Jazda {
   krok(dt, we = pusty) {
     this.t += dt; this.dt = dt; if (!this.zawody) for (const o of this.sw.przeszkody) if (o.lezy && this.t - o.lezyT > 14 && hypot(o.x - this.a.x, o.y - this.a.y) > 12) { o.lezy = false; this.zd.push({typ: 'odstaw', o}); }
     const q = this.przej; if (q) { q.t += dt; q.k.krok(dt, pusty); if (q.t < q.T) return; this.przej = null; if (q.co === 'zsiada') { this.ostatni = q.k.kto; this.tryb = 'pieszo'; this.jakWolny = 'stoi'; } else { this.tryb = q.k.kto; q.k.vCel = null; q.k.tempo = 0; } this.zd.push({typ: q.co === 'zsiada' ? 'zsiadl' : 'wsiadl', kto: q.k.kto, x: q.k.x, y: q.k.y, z: q.k.z}); return; }
-    if (this.tryb !== 'pieszo') { this.a.krok(dt, we); return; }
-    this.pieszy.krok(dt, we); const k = this.obok; if (k.kto === 'motor') { k.vCel = 0; k.krok(dt, pusty); } else this.wolnyKon(dt, k);
+    if (this.tryb !== 'pieszo') { this.a.krok(dt, we); this.straz(this.a); return; }
+    const sw = this.sw; sw.pieszyKrok = true; try { this.pieszy.krok(dt, we); } finally { sw.pieszyKrok = false; } const k = this.obok; if (k.kto === 'motor') { k.vCel = 0; k.krok(dt, pusty); } else this.wolnyKon(dt, k);
+  }
+   
+  straz(a) {
+    if (!Number.isFinite(a.x + a.y + a.z + a.v) || abs(a.z) > 300 || abs(a.x) > 1e5 || abs(a.y) > 1e5) { const o = this.ostK; if (o && o.sw === this.sw) { a.ustaw(o.x, o.y, o.kat); a.z = o.z; } else a.ustaw(0, 0, 0); this.zd.push({typ: 'uratowany', kto: a.kto}); return; }
+    if (!a.wPow && !a.plywa && a.gleb < .06 && (this.t - (this.tOstK || 0)) > .3) { this.tOstK = this.t; this.ostK = {x: a.x, y: a.y, z: a.z, kat: a.kat, sw: this.sw}; }
   }
   wolnyKon(dt, k) {
     const p = this.pieszy, d = hypot(p.x - k.x, p.y - k.y), w = {...pusty}, jak = this.jakWolny; k.tor = null; k.vCel = 0;

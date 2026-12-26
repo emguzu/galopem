@@ -17,7 +17,7 @@ import {OX, OY} from '../kit.js';
 import {malowany} from '../styl.js';
 import {LEKKO} from '../../gra/oszczedny.js';
 const {floor, ceil, hypot, min, max, sqrt, imul, abs, round, tan, PI} = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), _k = V(), _o = V(), _q = V(), _bx = new T.Box3();
-export const LOD = {dal: 36, px: 4.5, pelne: false, histereza: .92, przenikanie: 320, sr: 14, reczne: false, px0: 0};  
+export const LOD = {dal: 36, px: 4.5, pelne: false, histereza: .92, przenikanie: 320, trzymaj: +(new URLSearchParams(globalThis.location?.search).get('hist') ?? 900)  , sr: 14, reczne: false, px0: 0};  
 export function ustawLod(o = {}) { if (o.px !== undefined && o.pxOd === undefined) LOD.px0 = o.px;   Object.assign(LOD, o); for (const c of CZESCI) c.brudne = true; }
 const CZESCI = [], AT = LEKKO ? 1024 : 2048, AH = LEKKO ? 1024 : 1664, GEST = LEKKO ? 6.5 : 13, RAMKA = 3;
 
@@ -88,18 +88,20 @@ class Czesc extends T.Object3D {
   tylem() { let s = ''; const T0 = this.tyl ||= []; this.F.forEach((f, i) => { const d = f.krata || f.azur || f.odSpodu ? 9 : _o.copy(_k).applyMatrix4(this.odwSw || (this.odwSw = this.matrixWorld.clone().invert())).sub(f.o).dot(f.n); T0[i] = d < (T0[i] ? -.8 : -1.4) ? 1 : 0; s += T0[i]; }); return s; }
    
   pelnePudlo() { const b = new T.Box3().setFromObject(this); b.union(_bx.copy(this.box).applyMatrix4(this.matrixWorld)); return b; }
-  koniecPrz() { if (this.fm) { this.fm.userData.zajety = false; this.fm = null; } if (this.dal) this.dal.material = MD; }
+  koniecPrz() { this.tZ = performance.now();   if (this.fm) { this.fm.userData.zajety = false; this.fm = null; } if (this.dal) this.dal.material = MD; }
   constructor(nazwa) { super(); this.name = nazwa; this.isLOD = true; this.autoUpdate = true; this.bl = []; this.dal = null; this.dodatki = []; this.box = new T.Box3(); this.daleko = false; this.brudne = true; this.gotowe = false; this.userData.ruchome = true; }
   update(kam) {
     _k.setFromMatrixPosition(kam.matrixWorld); _q.copy(_k).applyMatrix4(this.odwMU); const d = this.boxL.distanceToPoint(_q), hv = globalThis.innerHeight || 800, f = kam.isPerspectiveCamera ? hv / 2 / tan(kam.fov * PI / 360) * kam.zoom : 1e3, lupa = max(.7, f / 794);  
-    const daleko = !LOD.pelne && this.gotowe && d / lupa > LOD.dal * (this.daleko ? LOD.histereza : 1), px = LOD.pelne ? 0 : (LOD.pxOd && d < LOD.pxOd ? min(LOD.px, LOD.px0 || LOD.px) : LOD.px) * max(0, d - 4) / max(f, 560);  
-    if (!LOD.pelne && this.gotowe && d > 6 && ZASLONY.L.length && ZASLONY.pudlo(this.pudloS || (this.pudloS = this.pelnePudlo()))) { if (!this.zaDomem) { this.zaDomem = true; this.koniecPrz(); for (const q of this.children) q.visible = false; } this.daleko = d / lupa > LOD.dal; return; } this.zaDomem = false;  
+    const teraz = performance.now(), skok = abs(d - (this.d0 ?? 1e9)) > 6;  
+    let daleko = !LOD.pelne && this.gotowe && d / lupa > LOD.dal * (this.daleko ? LOD.histereza : 1); if (daleko !== this.daleko && !skok && !LOD.pelne && this.gotowe && this.bylo !== undefined && teraz - (this.tZ || 0) < LOD.trzymaj) daleko = this.daleko;
+    const px = LOD.pelne ? 0 : (LOD.pxOd && d < LOD.pxOd ? min(LOD.px, LOD.px0 || LOD.px) : LOD.px) * max(0, d - 4) / max(f, 560);  
+    const za = !LOD.pelne && this.gotowe && d > 6 && ZASLONY.L.length ? ZASLONY.trzymaj(this.zh ||= {}, ZASLONY.pudlo(this.pudloS || (this.pudloS = this.pelnePudlo())), teraz) : (this.zh && (this.zh.z = false), false); if (za) { if (!this.zaDomem) { this.zaDomem = true; this.koniecPrz(); for (const q of this.children) q.visible = false; } this.daleko = d / lupa > LOD.dal; return; } this.zaDomem = false;  
      
-    const teraz = performance.now(), skok = abs(d - (this.d0 ?? 1e9)) > 6; this.d0 = d;
-    if (daleko !== this.daleko) { this.daleko = daleko; const m = skok || LOD.pelne || !(LOD.przenikanie > 0) || this.bylo === undefined ? null : this.fm || PULA.find(m => !m.userData.zajety); if (m) { if (!this.fm) { this.prz = daleko ? 0 : 1; m.userData.zajety = true; this.fm = m; } this.tP = teraz; } else this.koniecPrz(); }
+    this.d0 = d;
+    if (daleko !== this.daleko) { this.daleko = daleko; this.tZ = teraz; const m = skok || LOD.pelne || !(LOD.przenikanie > 0) || this.bylo === undefined ? null : this.fm || PULA.find(m => !m.userData.zajety); if (m) { if (!this.fm) { this.prz = daleko ? 0 : 1; m.userData.zajety = true; this.fm = m; } this.tP = teraz; } else this.koniecPrz(); }
     this.bylo = 1; if (this.fm) { if (skok) this.koniecPrz(); else { const k = min(100, teraz - this.tP) / LOD.przenikanie; this.tP = teraz; this.prz += daleko ? k : -k; if (daleko ? this.prz >= 1 : this.prz <= 0) this.koniecPrz(); else { this.fm.userData.przen.value = this.prz; this.dal.material = this.fm; } } }
-    const oba = !!this.fm; if (this.dal) this.dal.visible = daleko || oba; const chowaj = daleko && !oba, sr = this.sr; if (sr) this.srWl = !chowaj && !LOD.pelne && d / lupa > LOD.sr * (this.srWl ? LOD.histereza : 1); else this.srWl = false; if (sr) { sr.m.visible = this.srWl; if (this.srWl) zakres(sr, px); }
-    for (const q of this.dodatki) { q.wl = LOD.pelne || (q.B ? min(...q.B.map(b => b.distanceToPoint(_k))) : d) / lupa < (q.odl ?? 1e9) && (q.zDala || !chowaj) || !!q.otwarte?.(); q.G.visible = q.wl && !(q.tylkoGdyNie?.wl); }
+    const oba = !!this.fm; if (this.dal) this.dal.visible = daleko || oba; const chowaj = daleko && !oba, sr = this.sr; if (sr) { const n = !chowaj && !LOD.pelne && d / lupa > LOD.sr * (this.srWl ? LOD.histereza : 1); if (n !== this.srWl && !chowaj && !skok && !LOD.pelne && teraz - (this.tS || 0) < LOD.trzymaj) {   } else { if (n !== this.srWl) this.tS = teraz; this.srWl = n; } } else this.srWl = false; if (sr) { sr.m.visible = this.srWl; if (this.srWl) zakres(sr, px); }
+    for (const q of this.dodatki) { const n = LOD.pelne || (q.B ? min(...q.B.map(b => b.distanceToPoint(_k))) : d) / lupa < (q.odl ?? 1e9) * (q.wl ? 1 / LOD.histereza : 1) && (q.zDala || !chowaj) || !!q.otwarte?.(); if (n !== q.wl && q.wl !== undefined && !skok && !LOD.pelne && !q.otwarte?.() && teraz - (q.tW || 0) < LOD.trzymaj) {   } else { if (n !== q.wl) q.tW = teraz; q.wl = n; } q.G.visible = q.wl && !(q.tylkoGdyNie?.wl); }
     const maska = chowaj || LOD.pelne || !this.gotowe ? null : this.tylem();
     for (const q of this.bl) { const m = q.m; if (chowaj || q.gdy && q.gdy.wl || q.maly && this.srWl) { m.visible = false; continue; } odwrocone(this, q, maska); zakres(q, px); }
   }
@@ -121,7 +123,7 @@ function odwrocone(c, q, maska) {
  
 const pelneIndeksy = L => { for (const c of L) for (const q of c.bl) if (q.pelI && q.m.geometry.index !== q.pelI) { q.m.geometry.setIndex(q.pelI); q.idx = q.pelI; q.R = q.pelR; q.ma = -1; q.war = null; } };
  
-function zakres(q, px) { const m = q.m; if (m.geometry.index !== q.idx) przelicz(q); const R = q.R; let a = 0, b = R.length; if (px <= 0) a = b; else while (a < b) { const s = (a + b) >> 1; if (R[s] >= px) a = s + 1; else b = s; } m.visible = a > 0; if (a !== q.ma) { q.ma = a; m.geometry.setDrawRange(0, a * 3); } }
+function zakres(q, px) { const m = q.m; if (px > 0) { const pe = q.pe ?? px; q.pe = px < pe || px > pe * 1.12 ? px : pe; px = q.pe; } else q.pe = undefined;   if (m.geometry.index !== q.idx) przelicz(q); const R = q.R; let a = 0, b = R.length; if (px <= 0) a = b; else while (a < b) { const s = (a + b) >> 1; if (R[s] >= px) a = s + 1; else b = s; } m.visible = a > 0; if (a !== q.ma) { q.ma = a; m.geometry.setDrawRange(0, a * 3); } }
 function przelicz(q) { const I = q.m.geometry.index.array, R = new Float32Array(I.length / 3); for (let t = 0; t < R.length; t++) R[t] = q.w[I[t * 3]]; q.R = R; q.idx = q.m.geometry.index; q.ma = -1; }  
 function zKosza(q, c) {
   const P = new Float32Array(q.p), {w, kt, B} = wielkosci(P, q.i, c.o.waga), nt = q.i.length / 3, kol = Uint32Array.from({length: nt}, (_, i) => i).sort((a, b) => w[q.i[b * 3]] - w[q.i[a * 3]] || kt[q.i[a * 3]] - kt[q.i[b * 3]] || a - b), J = new (P.length / 3 > 65535 ? Uint32Array : Uint16Array)(nt * 3); for (let t = 0; t < nt; t++) for (let e = 0; e < 3; e++) J[t * 3 + e] = q.i[kol[t] * 3 + e];

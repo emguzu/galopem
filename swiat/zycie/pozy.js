@@ -15,6 +15,13 @@ export const POZY = {
   macha(P, t, a) { POZY.stoi(P, t, {...a, l: .3}); const w = sin(t * 8.5); u(P.h[1], .08, a.hb + .55, .3 + w * .07); u(P.e[1], -.2, -.6, 1); u(P.r[1], w * .3, 0, 0); P.c[1] = .05; u(P.h[0], .02, a.hb + .02, -.22); u(P.e[0], -1, -.2, -.5); P.g[2] = .06; P.g[0] = .06; P.t[0] = -.05; },
    
   ustepuje(P, t, a) { a = {...a, v: 1.3, F: t * 1.6}; POZY.idzie(P, t, a); P.br[2] = .06; P.t[2] = .08; for (const [i, sg] of ST) { u(P.h[i], .2, a.hb + .3 + sin(t * 9 + i) * .02, sg * .2); u(P.e[i], -.3, -1, sg * .6); P.c[i] = .05; } },
+   
+  jedzie_rower(P, t, a) {
+    const k = 1 / a.sk, th = (a.droga || 0) / .828, hip = kl(a.hb * a.sk * .99, .9, 1.06); P.b[0] = -.2 * k; P.b[1] = (hip + sin(th * 2) * .004) * k; P.br[2] = -.2; P.t[2] = -.3; P.p[2] = -.08; P.g[2] = .46 + sin(t * .4) * .02; P.g[1] = sin(t * .5 + a.l * 7) * .2; P.br[0] = sin(th) * .03;
+    for (const [i, sg] of ST) { const q = th + (i ? 0 : PI), px = -.17 * sin(q), py = .3 - .17 * cos(q); stopa(P, i, (px - .045) * k, sg * .125 * k, (py + .012) * k, .1 * sin(q), 0); u(P.k[i], 1, .45, sg * .25); u(P.h[i], .35 * k, 1.0 * k, sg * .33 * k); u(P.e[i], -.5, -.7, sg * .9); P.c[i] = 1.1; }
+  },
+   
+  stoi_rower(P, t, a) { POZY.stoi(P, t, {...a, l: .3}); const k = 1 / a.sk; u(P.h[1], .34 * k, 1.0 * k, .24 * k); u(P.e[1], -.5, -.6, 1); P.c[1] = 1.1; P.t[1] = -.12; },
   siedzi(P, t, a) { const y = a.sie + .1, od = sin(t * 1.6), ki = sin(t * .45 + a.l * 6), w = (a.l * 3 | 0) % 3; P.b[0] = -.06; P.b[1] = y; P.br[2] = -.06; P.t[2] = -.1 + od * .01 + (w === 0 ? -.12 : 0); P.p[1] = ki * .1; P.p[2] = -.05; P.g[1] = sin(t * .33 + a.l * 5) * .35; P.g[2] = .1; const kx = min(.36, .2 + max(0, a.hb - .62) * .9);
     for (const [i, sg] of ST) { stopa(P, i, kx + (i ? .04 : -.02), sg * .11); u(P.k[i], 1, .8, sg * .25); if (w === 0) { u(P.h[i], kx + .02, y + .07, sg * .07); u(P.e[i], -.4, -.4, sg); } else if (w === 1) { u(P.h[i], .16, y + .05, sg * .12); u(P.e[i], -.6, -.2, sg); } else { u(P.h[i], i ? .14 : -.14, y + (i ? .06 : -.02), sg * (i ? .1 : .22)); u(P.e[i], -1, -.1, sg); } P.c[i] = .8; } },
    

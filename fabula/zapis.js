@@ -1,8 +1,11 @@
  
-export const WERSJA = 1, KLUCZ = 'mania3d.fabula';
+export const WERSJA = 2, KLUCZ = 'mania3d.fabula';
 export const pusty = () => ({w: WERSJA, etap: null, krok: 0, zrobione: [], kolory: [], pora: 'wiosna', karty: {}, osada: {}, proby: {}, nieudane: {}, wyniki: {}, scenki: {}, rozkwit: '', imiona: {}, czas: 0});
  
-export const MIGRACJE = {0: s => ({...pusty(), etap: s.etap ?? null, zrobione: s.zrobione || [], kolory: s.kolory || []})};
+ 
+export const ETAPY_V3 = ['a_psik', 'kuznia', 'motor', 'hubertus', 'na_cypel', 'wyscig', 'ognisko', 'wolna_droga'];
+export const MIGRACJE = {0: s => ({...pusty(), etap: s.etap ?? null, zrobione: s.zrobione || [], kolory: s.kolory || []}),
+  1: s => { const stara = ETAPY_V3.includes(s.etap) || (Array.isArray(s.zrobione) && s.zrobione.some(z => ETAPY_V3.includes(z))); if (!stara) return s; const p = pusty(); return {...s, etap: null, krok: 0, zrobione: [], kolory: [], pora: p.pora, scenki: {}, nieudane: {}}; }};
 const obiekt = q => q && typeof q === 'object' && !Array.isArray(q);
 export function wczytajZapis(surowy) {  
   if (!surowy) return {stan: pusty(), info: 'nowy'};

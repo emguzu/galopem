@@ -1,9 +1,9 @@
  
 import {gladka, elipsa, plama, kreska, plotno, TUSZ} from '../../fabula/rysunki.js';
 export const ID = 's_grzebien';
-export const KARTA = {id: ID, tytul: 'Muszelkowy grzebień', pewnosc: 'legenda', obraz: 'grzebien', gdzie: {x: 152.8, y: 5.6}, r: 0, zGry: true, dziecko: 'Podobno w tej zatoczce ktoś się czesze.',
-  tekst: 'Nad jeziorem opowiadano dawniej o syrenie z długimi zielonymi włosami. Raz w roku, w środku lata, w samo południe miała wypływać, czesać się i śpiewać. Dawni mieszkańcy przychodzili tu szukać echa.',
-  bajka: 'Kalosz, czajnik, lewe wiosło i naukę słowa wymyśliliśmy.', mysz: 'Pożyczyłam ten grzebień. Mam jeden wąs do ułożenia.'};
+export const KARTA = {id: ID, tytul: 'Muszelkowy grzebień', pewnosc: 'legenda', obraz: 'grzebien', gdzie: {x: 152.8, y: 5.6}, r: 0, zGry: true, dziecko: 'Syrena zgubiła słowo z piosenki.',
+  tekst: 'Nad jeziorem opowiadano dawniej o syrenie z zielonymi włosami. Miała śpiewać i czesać się na brzegu, a ludzie przychodzili tu posłuchać echa.',
+  bajka: 'Zgubione słowo i grzebień wymyśliliśmy.'};
 const linia = (g, P, gr, kol = TUSZ) => { g.save(); g.strokeStyle = kol; g.lineWidth = gr; g.lineCap = g.lineJoin = 'round'; g.stroke(gladka(P, false)); g.restore(); };
 const kropka = (g, x, y, a, b, kol, o = 0) => { g.fillStyle = kol; g.fill(elipsa(x, y, a, b, o)); };
 

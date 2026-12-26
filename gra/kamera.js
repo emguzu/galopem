@@ -4,10 +4,18 @@
 import {roznica} from './wierzchowiec.js';
 const {sin, cos, exp, min, max, abs, hypot, PI} = Math, kl = (v, a, b) => v < a ? a : v > b ? b : v, gl = t => (t = kl(t, 0, 1), t * t * (3 - 2 * t)), mix = (a, b, t) => a + (b - a) * t;
 const ZW = (r, dt) => 1 - exp(-dt * r);
+ 
+const MQ = (() => { try { return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)') || null; } catch { return null; } })(), zapisana = () => { try { return JSON.parse(globalThis.localStorage?.getItem('mania3d.jazda') || 'null')?.ust?.kamera === 'zywa'; } catch { return false; } };
+export const ruchKamery = () => MQ?.matches ? 0 : (globalThis.kameraZywa ?? (globalThis.kameraZywa = zapisana())) ? 1 : .25;
 export const WIDOKI = ['za', 'oczy', 'daleko'];
  
-const NISKIE = /drzewo|pien|slup|klomb|glaz|latarnia|palenisko|naczynia|sprzet|koryto|pompa|porecz|plot|lawk|tasma|bariera|studnia|kowadlo|drogowskaz|przeszkody_|slalom_|moto_(banda|start)|beczka|skrzynia|tablica|zycie|pm_(plug|grubber|talerzowka|klody|rama|siewnik|glazy)/;
+const NISKIE = /drzewo|pien|slup|klomb|glaz|latarnia|palenisko|naczynia|sprzet|koryto|pompa|porecz|plot|lawk|tasma|bariera|studnia|kowadlo|drogowskaz|przeszkody_|slalom_|moto_(banda|start)|(?<!sauna_)beczka|skrzynia|tablica|zycie|pm_(plug|grubber|talerzowka|klody|rama|siewnik|glazy)/;
 const PRZOD = [0, .15, .3, .45, .65, .85];  
+ 
+const SONDY = (() => { const L = []; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) for (const c of [-1, 0, 1]) if (a || b || c) { const l = hypot(a, b, c); L.push([a / l, b / l, c / l]); } return L; })();
+const norm = (x, y, z) => { const l = hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+ 
+const KANDYDACI = (() => { const L = []; for (const sk of [1, .6, .3]) for (const dz of [0, 1.2, 2.4, -1.2, -2.4, -3.6]) for (const f of [0, .5, -.5, 1.1, -1.1]) L.push([f, dz, sk, abs(f) + abs(dz) * .25 + (1 - sk) * 2.2]); return L.sort((p, q) => p[3] - q[3]); })();
 const WJAZD = 3.2, ODJAZD = 1.8, ZWLOKA = .5;  
 export class Kamera {
   constructor(cam, S, sw, {ox = 0, oy = 0} = {}) { Object.assign(this, {cam, K: S.kamera, sw, ox, oy, widok: 'za', kat: 0, z: 0, zGr: 0, sciana: 1, fov: 52, kop: 0, film: null, przej: 1, zimny: true, p: [0, 0, 0], c: [0, 0, 0], p0: [0, 0, 0], c0: [0, 0, 0], f0: 52, lot: 0, zak: 0, W: 844, H: 390, pamiec: {}}); }
@@ -19,31 +27,52 @@ export class Kamera {
    
   kopnij(ile = 1) { this.kop = max(this.kop, ile); }
   aktualizuj(dt, a, o = {}) {
-    const pi = o.tryb === 'pieszo', w = pi ? 'pieszo' : this.widok, kto = o.kto || 'kon', K = this.opcje(w, kto), zim = this.zimny; this.zimny = false; this.ostA = a; if (this.film || w === 'oczy') this.celOst = null; if (this.film) return this.kadrFilmu(dt, a, zim); if (w === 'oczy') return this.zOczu(dt, a, o, K, zim);
+    const ru = this.ru = ruchKamery(), pi = o.tryb === 'pieszo', w = pi ? 'pieszo' : this.widok, kto = o.kto || 'kon', K = this.opcje(w, kto), zim = this.zimny; this.zimny = false; this.ostA = a; if (this.film || w === 'oczy') this.celOst = null; if (this.film) return this.kadrFilmu(dt, a, zim); if (w === 'oczy') return this.zOczu(dt, a, o, K, zim);
      
-    this.zak += ((K.zakret || 0) * PI / 180 * (o.skret || 0) - this.zak) * (zim ? 1 : ZW(7, dt)); const cel = a.kat - this.zak;
+    this.zak += ((K.zakret || 0) * (.4 + .6 * ru) * PI / 180 * (o.skret || 0) - this.zak) * (zim ? 1 : ZW(7, dt)); const cel = a.kat - this.zak;
      
     const R = K.obrot * (pi ? kl(a.v / 3, 0, 1) * (o.rozglada ? 0 : 1) : .35 + .65 * kl(a.v / 4, 0, 1)), c0 = this.celOst ?? cel, dc = roznica(cel, c0), Rt = R * dt; if (zim || abs(dc) > .6) this.kat += roznica(cel, this.kat) * (zim ? 1 : ZW(R, dt)); else this.kat += roznica(c0, this.kat) * (1 - exp(-Rt)) + dc * (Rt > 1e-4 ? 1 - (1 - exp(-Rt)) / Rt : 0); this.celOst = cel; if (pi) this.kat -= o.obrot || 0;
      
     const gr = a.wPow ? min(a.z, max(this.sw.grunt(a.x, a.y, a.z + .3), this.zGr - 1.2)) : a.z; this.zGr += (gr - this.zGr) * (zim ? 1 : ZW(a.wPow ? 2.4 : K.pion || 4.5, dt)); this.lot += ((a.wPow ? 1 : 0) - this.lot) * ZW(a.wPow ? 5 : 3.2, dt);
-    this.z = this.zGr + (a.wPow || this.lot > .05 ? max(0, a.z - this.zGr) * (K.wLocie ?? .35) : 0);
+    this.z = this.zGr + (a.wPow || this.lot > .05 ? max(0, a.z - this.zGr) * (K.wLocie ?? .35) * (.55 + .45 * ru) : 0);
      
-    const L = o.lot, chce = L && K.lotBok ? gl(L.t / .22) * gl((L.zost - .12) / .24) * K.lotBok * PI / 180 * L.bok : 0; this.wych = zim ? 0 : (this.wych || 0) + (chce - (this.wych || 0)) * ZW(16, dt); const obs = abs(this.wych) / ((K.lotBok || 20) * PI / 180);
-    const roz = kl((a.v - 7.4) / 4, 0, 1), las = max(this.wLesie(a, dt, zim), this.sw.niskiDach?.(a.x, a.y) || 0), prow = this.prow = (this.prow || 0) + ((pi && o.prowadzi ? 1 : 0) - (this.prow || 0)) * ZW(2, dt), dl = K.dal * (1 + .5 * prow) * mix(1, min(1, 5.6 / K.dal), las) * (1 + (K.lotDalej || 0) * this.lot + .05 * roz), wy = mix(K.wys, min(K.wys, 2.3 - .5 * (this.sw.niskiDach?.(a.x, a.y) || 0)), las) + (K.lotDalej ? .35 * this.lot : 0) - .75 * obs, k0 = this.kat + this.wych + this.bokMuru(a, dl, zim, pi, dt) + this.prow * .62, ck = cos(k0), sk = sin(k0); let x = a.x - ck * dl, y = a.y - sk * dl;
+    const L = o.lot, chce = L && K.lotBok ? gl(L.t / .22) * gl((L.zost - .12) / .24) * K.lotBok * ru * PI / 180 * L.bok : 0; this.wych = zim ? 0 : (this.wych || 0) + (chce - (this.wych || 0)) * ZW(16, dt); const obs = abs(this.wych) / ((K.lotBok || 20) * PI / 180);
+    const roz = kl((a.v - 7.4) / 4, 0, 1), las = max(this.wLesie(a, dt, zim), this.sw.niskiDach?.(a.x, a.y, a.z) || 0), prow = this.prow = (this.prow || 0) + ((pi && o.prowadzi ? 1 : 0) - (this.prow || 0)) * ZW(2, dt), dl = K.dal * (1 + .5 * prow) * mix(1, min(1, 5.6 / K.dal), las) * (1 + (K.lotDalej || 0) * this.lot + .05 * roz), wy = mix(K.wys, min(K.wys, 2.3 - .5 * (this.sw.niskiDach?.(a.x, a.y, a.z) || 0)), las) + (K.lotDalej ? .35 * this.lot : 0) - .75 * obs, k0 = this.kat + this.wych + this.bokMuru(a, dl, zim, pi, dt) + this.prow * .62, ck = cos(k0), sk = sin(k0); let x = a.x - ck * dl, y = a.y - sk * dl;
     this.dojazd(dt, a, k0, dl, R, zim, pi); x = mix(a.x, x, this.sciana); y = mix(a.y, y, this.sciana);
-    const z = max(this.z + mix(wy + 2.6 * (1 - (this.sw.dachLodzi?.(a.x, a.y) || 0)), wy, this.sciana), this.sw.grunt(x, y) + 1.1, this.sw.woda(x, y) + .6), P = K.przed * (1 - .75 * obs) * (pi ? 1 : mix(.3, 1, kl((this.sciana - .42) / .58, 0, 1)));  
+    let z = min(max(this.z + mix(wy + 2.6 * (1 - (this.sw.dachLodzi?.(a.x, a.y, a.z) || 0)), wy, this.sciana), (this.sw.gruntKam ? this.sw.gruntKam(x, y, a.z) : this.sw.grunt(x, y)) + 1.1, this.sw.woda(x, y) + .6), (this.sw.sufit?.(x, y, a.z) ?? 1e9) - .3  ), P = K.przed * (1 - .75 * obs) * (pi ? 1 : mix(.3, 1, kl((this.sciana - .42) / .58, 0, 1)));  
+    if (pi && this.geo) { const q = this.geoPrzeslona(dt, a, x, y, z, zim); x = q[0]; y = q[1]; z = q[2]; }  
     this.ustaw([x, y, z], [a.x + ck * P, a.y + sk * P, mix(this.z, a.z, .3) + K.cel - (K.lotDalej ? .35 * this.lot : 0)], zim, dt, w); this.kop = max(0, this.kop - dt / this.K.uderzenie.wraca);
-    const fg = K.fovGalop ?? K.fovV * .5, f = K.fov + fg * kl((a.v - 3) / 4, 0, 1) + ((K.fovCwal ?? K.fovV) - fg) * roz; this.fov += (f - this.fov) * (zim ? 1 : ZW(2.6, dt)); this.zastosuj(this.fov + this.K.uderzenie.fov * gl(this.kop));
+    const fg = K.fovGalop ?? K.fovV * .5, f = K.fov + fg * kl((a.v - 3) / 4, 0, 1) + ((K.fovCwal ?? K.fovV) - fg) * roz; this.fov += (f - this.fov) * (zim ? 1 : ZW(2.6, dt)); this.zastosuj(this.fov + this.K.uderzenie.fov * ru * gl(this.kop));
+  }
+   
+  geoPrzeslona(dt, a, x, y, z, zim) {
+    const G = this.geo, st = this.gs ||= {f: 0, dz: 0, sk: 1, tf: 0, tdz: 0, tsk: 1, wolne: 9, lic: 0, sh: 1}; G.klatka(dt);
+    const hx = a.x, hy = a.y, hz = a.z + 1.45, dx = x - hx, dy = y - hy, dz = z - hz, MAX = .6;
+     
+    const zapas = (f, w, sk, wszystko = true) => {
+      const c = cos(f), s = sin(f), ex = (dx * c - dy * s) * sk, ey = (dx * s + dy * c) * sk, ez = max(-.25, dz + w), L = hypot(ex, ey, ez); if (L < .08) return MAX;
+      let m = min(MAX, G.prom(hx, hy, hz, ex / L, ey / L, ez / L, L + MAX) - L); if (m < .35 && wszystko || m < MAX && !wszystko || m <= 0) return max(0, m);  
+      const cx = hx + ex, cy = hy + ey, cz = hz + ez; for (const q of SONDY) { m = min(m, G.prom(cx, cy, cz, q[0], q[1], q[2], MAX)); if (m < .1) break; } return max(0, m);
+    };
+    if (zim || ++st.lic % 3 === 0 || abs(st.f) > .01 || abs(st.dz) > .02 || st.sk < .99 || st.sh < .99) {
+      if (zapas(0, 0, 1) >= MAX - 1e-3) { st.szuk = 0; st.wolne += dt * (zim ? 9 : 1.5); if (st.wolne > .5 || zim) { st.tf = 0; st.tdz = 0; st.tsk = 1; } }
+      else if (zim || !st.szuk || ++st.szuk % 3 === 0) { st.szuk = 1; st.wolne = 0; let n = null, b = -1; for (const q of KANDYDACI) { const m = zapas(q[0], q[1], q[2], true); if (m >= MAX - 1e-3) { n = q; break; } if (m > b + .02) { b = m; n = q; } } st.tf = n[0]; st.tdz = n[1]; st.tsk = n[2]; }
+    }
+    const w = (c, t, r1, r2) => c + (t - c) * (zim ? 1 : ZW(abs(t) > abs(c) ? r1 : r2, dt)); st.f = w(st.f, st.tf, 5, 1.4); st.dz = w(st.dz, st.tdz, 5, 1.4); st.sk += (st.tsk - st.sk) * (zim ? 1 : ZW(st.tsk < st.sk ? 8 : 1.4, dt));
+    const c = cos(st.f), s = sin(st.f); let ex = (dx * c - dy * s) * st.sk, ey = (dx * s + dy * c) * st.sk, ez = max(-.25, dz + st.dz), L = hypot(ex, ey, ez);
+    if (L > .08) { const h = G.prom(hx, hy, hz, ex / L, ey / L, ez / L, L + MAX), cel = h < 1e9 ? max(.3, h - MAX) / L : 1; st.sh += (min(1, cel) - st.sh) * (zim ? 1 : ZW(min(1, cel) < st.sh ? 25 : 2, dt)); const q = min(1, st.sh); ex *= q; ey *= q; ez *= q; }
+    return [hx + ex, hy + ey, hz + ez];
   }
    
   zOczu(dt, a, o, K, zim) {
-    this.z += (a.z - this.z) * (zim ? 1 : ZW(a.wPow ? 2.2 : 4, dt)); this.zGr = this.z; this.kat += roznica(a.kat, this.kat) * (zim ? 1 : ZW(K.obrot, dt)); const c = cos(a.kat), k = sin(a.kat), L = this.lok ||= {x: 0, y: 0, z: 0}, f = r => zim || this.przej < .02 ? 1 : ZW(r, dt); let g = [a.x + c * .3, a.y + k * .3, a.z + 2.4]; if (o.glowa) { o.glowa.updateWorldMatrix(true, false); const e = o.glowa.matrixWorld.elements; g = [e[12] + this.ox, this.oy - e[14], e[13]]; }
+    const ru = this.ru ?? ruchKamery(), mk = .5 + .5 * ru;  
+    this.z += (a.z - this.z) * (zim ? 1 : ZW(a.wPow ? 2.2 : 4, dt)); this.zGr = this.z; this.kat += roznica(a.kat, this.kat) * (zim ? 1 : ZW(K.obrot, dt)); const c = cos(a.kat), k = sin(a.kat), L = this.lok ||= {x: 0, y: 0, z: 0}, f = r => zim || this.przej < .02 ? 1 : ZW(r * mk, dt); let g = [a.x + c * .3, a.y + k * .3, a.z + 2.4]; if (o.glowa) { o.glowa.updateWorldMatrix(true, false); const e = o.glowa.matrixWorld.elements; g = [e[12] + this.ox, this.oy - e[14], e[13]]; }
     const dx = g[0] - a.x, dy = g[1] - a.y; L.x += (dx * c + dy * k - L.x) * f(6); L.z += (dx * k - dy * c - L.z) * f(18); L.y += (g[2] - a.z - L.y) * f(5); const pr = L.x + K.przod, bo = (L.z + sin(a.przechyl) * K.gora) * K.bok, p = [a.x + c * pr + k * bo, a.y + k * pr - c * bo, mix(this.z, a.z, .75) + L.y + K.gora * cos(a.przechyl)], d = 9, pat = a.kat - (o.skret || 0) * .16;
-    this.ustaw(p, [p[0] + cos(pat) * d, p[1] + sin(pat) * d, p[2] - d * K.wDol + kl(a.pochyl, -.3, .3) * d * .25], zim, dt, 'oczy'); this.fov += (K.fov + K.fovV * kl((a.v - 3) / 9, 0, 1) - this.fov) * (zim ? 1 : ZW(2.6, dt)); this.kop = max(0, this.kop - dt / this.K.uderzenie.wraca); this.zastosuj(this.fov); this.cam.rotateZ?.(-a.przechyl * .6 * gl(this.przej));
+    this.ustaw(p, [p[0] + cos(pat) * d, p[1] + sin(pat) * d, p[2] - d * K.wDol + kl(a.pochyl, -.3, .3) * d * .25], zim, dt, 'oczy'); this.fov += (K.fov + K.fovV * kl((a.v - 3) / 9, 0, 1) - this.fov) * (zim ? 1 : ZW(2.6, dt)); this.kop = max(0, this.kop - dt / this.K.uderzenie.wraca); this.zastosuj(this.fov); this.cam.rotateZ?.(-a.przechyl * .6 * ru * gl(this.przej));
   }
   ustaw(p, c, zim, dt, co) {
-    if (this.ost && this.ost !== co) { this.p0 = [...this.p]; this.c0 = [...this.c]; this.f0 = this.cam.fov; this.przej = zim ? 1 : 0; } this.ost = co; if (zim) this.przej = 1; this.przej = min(1, this.przej + dt / this.K.przejscie); const u = gl(this.przej), g = zim ? 1 : ZW(24, dt);
-    for (let i = 0; i < 3; i++) { if (this.przej < 1) { this.p[i] = mix(this.p0[i], p[i], u); this.c[i] = mix(this.c0[i], c[i], u); } else { const v = zim ? 1 : i === 2 && co !== 'oczy' ? g * .7 : 1; this.p[i] += (p[i] - this.p[i]) * v; this.c[i] += (c[i] - this.c[i]) * v; } }
+    if (this.ost && this.ost !== co) { this.p0 = [...this.p]; this.c0 = [...this.c]; this.f0 = this.cam.fov; this.przej = zim ? 1 : 0; } this.ost = co; if (zim) this.przej = 1; this.przej = min(1, this.przej + dt / this.K.przejscie); const u = gl(this.przej), g = zim ? 1 : ZW(15.7, dt);  
+    for (let i = 0; i < 3; i++) { if (this.przej < 1) { this.p[i] = mix(this.p0[i], p[i], u); this.c[i] = mix(this.c0[i], c[i], u); } else { const v = zim ? 1 : i === 2 && co !== 'oczy' ? g : 1; this.p[i] += (p[i] - this.p[i]) * v; this.c[i] += (c[i] - this.c[i]) * v; } }
   }
   zastosuj(fov) { const C = this.cam, [x, y, z] = this.p, f = this.przej < 1 ? mix(this.f0, fov, gl(this.przej)) : fov; C.position.set(x - this.ox, z, this.oy - y); C.lookAt(this.c[0] - this.ox, this.c[2], this.oy - this.c[1]); if (abs(C.fov - f) > .01 || this.asp !== C.aspect) { C.fov = f; this.asp = C.aspect; C.updateProjectionMatrix?.(); } }
    
