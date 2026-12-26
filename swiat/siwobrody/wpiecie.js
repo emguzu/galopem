@@ -11,7 +11,7 @@ import {stworzRek} from './rek.js';
 export async function wepnijSiwobrodego(gra, {dz = () => gra.dzwiek, lekko = false, stopien = 0} = {}) {
   if (stopien > 1 || gra.siwobrody) return gra.siwobrody || null;  
   const S = siwobrody(gra, {dz, lekko}); gra.siwobrody = S; let bad = 0;
-  S.gw = stworzGwiazdki(gra.scena, lekko ? 6 : 10);
+  S.gw = stworzGwiazdki(gra.scena, 14);
   S.dodaj({tik(dt) { const a = gra.J.a; S.gw.krok(dt, a.x - OX, OY - a.y) && S.gw.mig(dt); }, przygotuj: (r, kam) => S.gw.rozgrzej(r, kam, gra.scena), zwolnij() { S.gw.zniszcz(); }});
    
   let Rk = null, rkT = 9; const rkG = new T.Group(); rkG.name = 'siwobrody_rekwizyty'; S.rekMiejsca = [];
@@ -26,6 +26,8 @@ export async function wepnijSiwobrodego(gra, {dz = () => gra.dzwiek, lekko = fal
   S.maKadr = () => !!K;
   if (op?.klatka && !op.siwobrody) { op.siwobrody = true; const k0 = op.klatka; op.klatka = function (...a) { const w = k0.apply(this, a); if (K) gra.obcaKamera = true; return w; }; }  
   S.dodaj({tik(dt) { if (!K || !K.oko) return; const k = K.ciecie ? 1 : 1 - Math.exp(-dt * K.tau); K.ciecie = false; K.p.lerp(K.oko, k); K.l.lerp(K.cel, Math.min(1, k * 1.5)); kam.position.copy(K.p); kam.up.set(0, 1, 0); kam.lookAt(K.l); if (Math.abs(kam.fov - K.fov) > .04) { kam.fov += (K.fov - kam.fov) * (K.ciecie ? 1 : 1 - Math.exp(-dt * 3)); kam.updateProjectionMatrix(); } kam.updateMatrixWorld(); gra.obcaKamera = true; }});
+   
+  const gwK = stworzGwiazdki(gra.scena, 2, {przezLiscie: true}); let gk = null; S.dodaj({przygotuj: (r, kam) => gwK.rozgrzej(r, kam, gra.scena), zwolnij() { gwK.zniszcz(); }, tik(dt) { const a = gra.J.a; gwK.krok(dt, a.x - OX, OY - a.y) && gwK.mig(dt); const K = gra.krasnale, o = K && !S.ma('krasnal') && !K.scenka ? K.dev.P() : null; if (!o && !gk?.jest) return; gk ||= gwK.dodaj(0, -500, 0, {ile: 2}); if (o && o.od > .5) { const q = S.w3(o.x, o.y, o.z + .95); gk.przesun([q.x, q.y, q.z]); } else if (gk.jest) gk.przesun(null); }});
    
   S.zaladowane = (async () => { for (const n of ['butelka', 'zaglowiec', 'crossowcy', 'skarb', 'ognisko', 'pauza']) { try { const m = await import(`./${n}.js`); await m.wepnij?.(gra, S, {lekko, dz}); } catch (e) { if (!/Failed to fetch|Cannot find|404|Failed to resolve/i.test(e.message)) { console.warn('siwobrody ' + n, e); gra.bledy?.push('siwobrody ' + n + ': ' + e.message); } } } await S.przygotuj(gra.r, gra.kam); return true; })();
   const stary = gra.zywy || {akcje: () => [], akcja: () => false, update() {}, siedzi: null};

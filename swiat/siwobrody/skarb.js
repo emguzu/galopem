@@ -16,20 +16,22 @@ export function wepnij(gra, S, {lekko}) {
   const otwarte = () => { R.ustaw('dol', p.x, p.y + .005, p.z, ry, SKR); R.schowaj('kopczyk'); R.ustaw('skrzynia', p.x, p.y - .02, p.z, ry, 1.25); R.K.wieko.rotation.x = -1.9; R.schowaj('list'); R.schowaj('kapelusz'); };
   let gw = null, kop = null, kapelusz = !!S.get('kapelusz');
   if (!S.get('skarb')) { R.ustaw('kopczyk', p.x, p.y, p.z, ry, SKR); gw = S.gw.dodaj(p.x, p.y + 1.3, p.z, {ile: 3}); } else otwarte();
-  const blisko = () => { const a = J.a; return J.tryb === 'pieszo' && hypot(a.x - x, a.y - y) < 2.6; };
+  const odl = () => hypot(J.a.x - x, J.a.y - y), blisko = () => J.tryb === 'pieszo' && odl() < 4;
+  let zejdz = 0;  
    
   function odstawWierzchowca() { const w = J.obok; if (!w?.ustaw) return; const cx = x + cos(kierunek) * 4, cy = y + sin(kierunek) * 4; let b = null; for (let r = 4.2; r <= 6.8; r += 1.2) for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2, X = x + cos(a) * r, Y = y + sin(a) * r; if (woda(X, Y) || (sw.odSciany?.(X, Y).d ?? 9) < 1.1 || Math.abs(sw.grunt(X, Y) - g0) > 1.3) continue; const d = hypot(X - cx, Y - cy); if (!b || d > b.d) b = {X, Y, d, a}; } if (b) { J.jakWolny = 'stoi'; J.slad = []; w.ustaw(b.X, b.Y, b.a + PI); } }
-  const start = () => { if (kop || S.get('skarb')) return; const a = J.a, dx = a.x - x, dy = a.y - y, d = hypot(dx, dy) || 1; kop = {t: 0, ux: dx / d, uy: dy / d, n: 0}; kierunek = null; S.scena = 'kop'; gra.st?.puscWszystko?.(); kadr(); odstawWierzchowca(); };
+   
+  const start = (znowu = false) => { if (kop || S.get('skarb') && !znowu) return; const a = J.a, dx = a.x - x, dy = a.y - y, d = hypot(dx, dy) || 1; kop = {t: 0, ux: dx / d, uy: dy / d, n: 0}; kierunek = null; if (znowu) { kop.t = 4.4; kop.n = E.length; S.ustaw('ognisko', 0); R.K.wieko.rotation.x = 0; } S.scena = 'kop'; gra.st?.puscWszystko?.(); kadr(); odstawWierzchowca(); };
   let kierunek = null;  
   function wybierzKierunek(ux, uy, R2) { let b = null; for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2, cx = x + cos(a) * R2, cy = y + sin(a) * R2, os = sw.odSciany?.(cx, cy).d ?? 9, wo = woda(cx, cy), h = sw.grunt(cx, cy); let zas = 0; for (let j = 1; j < 10; j++) if ((sw.odSciany?.(x + cos(a) * R2 * j / 10, y + sin(a) * R2 * j / 10).d ?? 9) < .45) zas++; const sc = -zas * 3 + (os > 1 ? 1 : -2) + (wo ? -3 : 0) - Math.abs(h - g0) * .6 - Math.abs(cos(a - atan2(uy, ux)) - .25) * .8 + (os > 2.5 ? .4 : 0); if (!b || sc > b.sc) b = {a, sc}; } return b.a; }
   function kadr() { const k = kop, pion = innerHeight > innerWidth, R2 = pion ? 4.6 : 3.9; kierunek ??= wybierzKierunek(k.ux, k.uy, R2); S.kadr(S.w3(x + cos(kierunek) * R2, y + sin(kierunek) * R2, Math.max(g0, sw.grunt(x + cos(kierunek) * R2, y + sin(kierunek) * R2)) + 3.2), S.w3(x, y, g0 + .3), {fov: pion ? 60 : 46, tau: 4}); }  
   const w3 = (dx = 0, dz = 0, dy = 0) => [p.x + dx, p.y + dy, p.z + dz];
   S.dodaj({
     id: 'skarb', przygotuj: async (r, kam) => { const v = cz.pts.visible; try { cz.pts.visible = true; if (r.compileAsync) await r.compileAsync(gra.scena, kam); } finally { cz.pts.visible = v; } }, dev: {poz: () => ({x, y, z: g0}), kop: () => kop, start, otwarte},
-    akcje() { return !kop && !S.get('skarb') && blisko() ? [['sb_kop', AKCJE.kop, 'Enter', true]] : null; },
-    akcja(id) { if (id !== 'sb_kop') return false; start(); return true; },
+    akcje() { if (kop || zejdz > 0) return null; const s = S.get('skarb'); if (s) return blisko() ? [['sb_otworz', AKCJE.otworz, 'Enter', true]] : null; return blisko() ? [['sb_kop', AKCJE.kop, 'Enter', true]] : J.tryb !== 'pieszo' && !J.a.wPow && odl() < 6 ? [['sb_zkop', AKCJE.zsiadzKop, 'Enter', true]] : null; },
+    akcja(id) { if (id === 'sb_otworz') { start(true); return true; } if (id === 'sb_zkop') { J.a.v = 0; if (J.zsiadz()) zejdz = 4; return true; } if (id !== 'sb_kop') return false; start(); return true; },
     tik(dt) {
-      cz.krok(dt); if (!kop) return; const k = kop; k.t += dt; const t = k.t; kadr();
+      cz.krok(dt); if (zejdz > 0) { zejdz -= dt; if (J.tryb === 'pieszo' && !J.przej) { zejdz = 0; if (odl() < 10) start(); } } if (!kop) return; const k = kop; k.t += dt; const t = k.t; kadr();
       while (k.n < E.length && t >= E[k.n]) { const i = k.n++; S.d('uderzenie', {sila: .55}); cz.burst(...w3(0, 0, .25), 14, {v: 2.4, zycie: 1}); const s = 1 - (i + 1) * .16; R.K.kopczyk.scale.set(SKR * (1 + (i + 1) * .03), SKR * max(.05, s), SKR * (1 + (i + 1) * .03)); R.ustaw('dol', p.x, p.y + .004, p.z, ry, SKR * (.4 + (i + 1) * .12)); }
       if (t > 4.5 && !k.c) { k.c = 1; R.schowaj('kopczyk'); gw?.wyl(); gw = null; R.ustaw('dol', p.x, p.y + .004, p.z, ry, SKR); R.ustaw('skrzynia', p.x, p.y - .5, p.z, ry, 1.25); S.d('stuk'); cz.burst(...w3(0, 0, .2), 22, {v: 3, zycie: 1.1}); }
       if (t > 4.5 && t < 5.7) { const u = gl((t - 4.5) / 1.1); R.ustaw('skrzynia', p.x, p.y - .5 + u * .5, p.z, ry, 1.25); }
