@@ -1,24 +1,24 @@
-
-
-
+ 
+ 
+ 
 import * as T from '../lib/three.module.js';
 import {M} from './mapa.js';
 import * as S from './styl.js';
 
-
+ 
 export const POLE = {x: -372, y: -76, sz: 768, wy: 512};
 export const RW = 1024, RH = 683; const SK = RW / POLE.sz, ZAS = 4;
 
-
+ 
 const BRUDNO = new Float32Array(RW * RH);
 class Pola {
   constructor(od = -ZAS) { this.d = new Float32Array(RW * RH).fill(od); }
-
+   
   pas(P, w, petla = false) {
     const {d} = this, r = w / 2 + ZAS, n = petla ? P.length : P.length - 1;
     for (let k = 0; k < n; k++) odcinek(P[k], P[(k + 1) % P.length], r, (i, q) => { const v = w / 2 - q; if (v > d[i]) d[i] = v; }); return this;
   }
-
+   
   bez(P, w) { const {d} = this; for (let k = 0; k < P.length - 1; k++) odcinek(P[k], P[k + 1], w / 2 + ZAS, (i, q) => { const v = q - w / 2; if (v < d[i]) d[i] = v; }); return this; }
   wielokat(P, wytnij = false) {
     const {d} = this, n = P.length, X0 = P.map(p => p[0]), Y0 = P.map(p => p[1]), i0 = Math.max(0, Math.floor((Math.min(...X0) - ZAS - POLE.x) * SK)), i1 = Math.min(RW - 1, Math.ceil((Math.max(...X0) + ZAS - POLE.x) * SK)), j0 = Math.max(0, Math.floor((Math.min(...Y0) - ZAS - POLE.y) * SK)), j1 = Math.min(RH - 1, Math.ceil((Math.max(...Y0) + ZAS - POLE.y) * SK)), o = BRUDNO;
@@ -35,36 +35,32 @@ function odcinek([ax, ay], [bx, by], r, f) {
   for (let j = j0; j <= j1; j++) { const y = POLE.y + (j + .5) / SK - ay; for (let i = i0; i <= i1; i++) { const x = POLE.x + (i + .5) / SK - ax, t = Math.max(0, Math.min(1, (x * ux + y * uy) / l2)), a = x - ux * t, b = y - uy * t, q = a * a + b * b; if (q < r2) f(j * RW + i, Math.sqrt(q)); } }
 }
 export const tekstura = (a, w, h, f = T.RGBAFormat, typ = T.UnsignedByteType, mip = true) => { const t = new T.DataTexture(a, w, h, f, typ); t.magFilter = T.LinearFilter; t.minFilter = mip ? T.LinearMipmapLinearFilter : T.LinearFilter; t.generateMipmaps = mip; t.unpackAlignment = 1; t.needsUpdate = true; return t; };
-
+ 
 const OSIE = [[[148, 187], [158, 197.5], [167, 206], [176, 213]], [[247, 231], [238, 237], [230, 247], [224, 257], [211, 258]], [[190, 136], [203, 143], [217, 156], [230, 172], [237, 186], [239, 197]], [[205, 121], [214, 131], [224, 146], [238, 160], [247, 166]]];
-
-
-
-
 
 
 export async function nawierzchnie(odBrzegu, oddech = async () => {}) {
   const K = {}, k = n => K[n] ||= new Pola(), RODZAJ = {zwir: 'zwir', bruk: 'bruk', rabata: 'mech', piasek_parkur: 'piasek', piasek_plaza: 'piasek', trawnik: 'trawnik', mech: 'mech', zwir_grabiony: 'piasek', ubita_ziemia: 'ziemia', beton: 'beton', piasek: 'piasek', asfalt: 'asfalt'}, DROGA = {asfalt: 'asfalt', beton: 'beton', grunt: 'ziemia', sciezka: 'ziemia', kamien: 'kamien'};
   const duzy = P => Math.abs(P.reduce((s, [x, y], i) => { const [a, b] = P[(i + 1) % P.length]; return s + x * b - a * y; }, 0)) / 2 > 800;
   for (const p of M.powierzchnie) { if (p.rodzaj === 'rabata') k('ziemia').wielokat(p.obrys); const r = p.rodzaj === 'majdan' || p.rodzaj === 'ubita_ziemia' && duzy(p.obrys) ? 'majdan' : RODZAJ[p.rodzaj]; if (r) k(r).wielokat(p.obrys); await oddech(); }
-  for (const p of M.powierzchnie) if (p.wytnij) k(p.wytnij).wielokat(p.obrys, true);
+  for (const p of M.powierzchnie) if (p.wytnij) k(p.wytnij).wielokat(p.obrys, true);  
   for (const o of M.rzezba) if (o.id === 'krag_ogniska') k('zwir').wielokat(o.obrys);
   for (const d of M.drogi) k(DROGA[d.typ] || 'ziemia').pas(d.splajn.p, d.szer); await oddech();
   for (const t of M.trasy) if (t.id === 'motocross') {
-    k('ziemia').pas(t.splajn.p, t.szer + .6, true);
+    k('ziemia').pas(t.splajn.p, t.szer + .6, true);  
     const w = t.szer / 2 - .3, prog = (s, sz) => { const q = t.splajn.w(s), a = -Math.sin(q.kat) * w, b = Math.cos(q.kat) * w; k('piasek').pas([[q.x - a, q.y - b], [q.x + a, q.y + b]], sz); };
     for (const p of t.hopki) if (p.typ === 'mulda') for (let i = 0; i < p.ile; i++) prog(p.s + ((i + .5) / p.ile - .5) * p.dl, 1.1); else if (p.typ === 'stolik') { prog(p.s - p.dl * .24, 1.7); prog(p.s + p.dl * .24, 1.5); } else prog(p.s, 1.7);
-  } else if (t.id === 'owce') k('ziemia').pas(t.splajn.p, .9);
+  } else if (t.id === 'owce') k('ziemia').pas(t.splajn.p, .9);  
   await oddech();
-
+   
   for (const n of ['ziemia', 'kamien']) if (K[n]) {
     for (const c of M.cieki) if (!c.suchy) K[n].bez(c.splajn.p, c.szer + (c.m === 'wawoz' ? .7 : 2.4)); for (const w of M.wody) K[n].wielokat(w.obrys, true);
     for (const o of M.pomosty) if (o.typ === 'mostek') { const L = o.splajn, P = L.p.filter((_, i) => i * L.krok >= 1.2 && i * L.krok <= L.dl - 1.2); if (P.length > 1) K[n].bez(P, o.szer + 1.4); }
   }
   for (const c of M.cieki) if (c.suchy) k('piasek').pas(c.splajn.p, c.szer + .6); else k('woda').pas(c.splajn.p, c.szer); for (const w of M.wody) k('woda').wielokat(w.obrys); await oddech();
-
+   
   { const s = new Pola(9).d, z = k('zwir').d; for (const b of M.budynki) for (let i = 0; i < b.obrys.length; i++) odcinek(b.obrys[i], b.obrys[(i + 1) % b.obrys.length], 3.4, (q, v) => { if (v < s[q]) s[q] = v; }); for (let j = 0, q = 0; j < RH; j++) for (let i = 0; i < RW; i++, q++) if (s[q] < 3.4 && z[q] > -ZAS) z[q] = Math.min(z[q], s[q] * 1.7 - 1.7 - 1.5 * Math.sin(i * .37 + Math.sin(j * .21) * 2) * Math.sin(j * .31 + 1)); }
-
+   
   const A = new Uint8Array(RW * RH).fill(90), ust = (P, r, v, petla) => { for (let i = 0; i < P.length - (petla ? 0 : 1); i++) odcinek(P[i], P[(i + 1) % P.length], r, q => { A[q] = v; }); };
   for (const o of M.rzezba) if (o.m === 'osada' && o.punkty) ust(o.punkty, o.szer / 2 + (o.skarpa || 0) + 2, 0, o.petla); else if (o.id === 'jar') ust(o.punkty, o.szer / 2 + 5, 200); for (const t of M.trasy) if (t.id === 'motocross') ust(t.splajn.p, t.szer / 2 + 5, 255, true);
   { const o = new Pola(9).d, pk = M.trasy.find(t => t.id === 'parkur'); for (const P of [...OSIE, ...(pk ? [pk.splajn.p] : [])]) for (let i = 0; i < P.length - 1; i++) odcinek(P[i], P[i + 1], ZAS, (q, v) => { if (v < o[q]) o[q] = v; }); for (let i = 0; i < A.length; i++) if (o[i] < ZAS) A[i] = Math.max(1, 255 * (1 - o[i] / ZAS)); }
@@ -74,17 +70,17 @@ export async function nawierzchnie(odBrzegu, oddech = async () => {}) {
   const me = K.mech?.d, mech = (x, y) => { if (!me) return -ZAS; const i = Math.round((x - POLE.x) * SK - .5), j = Math.round((y - POLE.y) * SK - .5); return i < 0 || j < 0 || i >= RW || j >= RH ? -ZAS : me[j * RW + i]; };
   return {plany: [...['asfalt', 'beton', 'bruk', 'zwir', 'ziemia', 'trawnik', 'piasek', 'kamien', 'woda'].map(pl), G, pl('majdan'), A], mech};
 }
-
+ 
 export const zPlanow = (P, w = RW, h = RH) => { const n = w * h, a = new Uint8Array(n * 4), [r, g, b, c] = P; for (let i = 0; i < n; i++) { a[i * 4] = r[i]; a[i * 4 + 1] = g[i]; a[i * 4 + 2] = b[i]; a[i * 4 + 3] = c[i]; } return tekstura(a, w, h); };
 
-
+ 
 export async function rysunekGruntu(N = 512, oddech = async () => {}) {
   let z = 77; const los = () => (z = Math.imul(z, 48271) % 2147483647, (z & 0x7fffffff) / 2147483647), out = new Uint8Array(N * N * 4);
   const warstwa = (k, tlo, rys) => { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', {willReadFrequently: true}); g.fillStyle = tlo; g.fillRect(0, 0, N, N); rys(g, (x, y, r, f) => { for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) if (x + dx > -r && x + dx < N + r && y + dy > -r && y + dy < N + r) { g.save(); g.translate(x + dx, y + dy); f(g); g.restore(); } }); const d = g.getImageData(0, 0, N, N).data; for (let i = 0; i < N * N; i++) out[i * 4 + k] = d[i * 4]; return oddech(); };
   const sz = v => { v = Math.max(0, Math.min(255, v | 0)); return `rgb(${v},${v},${v})`; };
   await warstwa(1, '#808080', (g, w) => { for (let i = 0; i < 2300; i++) { const r = 1.3 + los() ** 3 * 7, x = los() * N, y = los() * N, a = los() * 6, t = 70 + los() * 130, e = .6 + los() * .4; w(x, y, 10, g => { g.rotate(a); g.fillStyle = sz(t - 45); g.beginPath(); g.ellipse(.8, 1.1, r, r * e, 0, 0, 7); g.fill(); g.fillStyle = sz(t + 20); g.beginPath(); g.ellipse(0, 0, r * .9, r * e * .85, 0, 0, 7); g.fill(); }); } });
   await warstwa(2, '#787878', (g, w) => { for (let i = 0; i < 2600; i++) { const x = los() * N, y = los() * N, a = -1.57 + (los() - .5) * 1.5, L = 12 + los() * 26, b = 1.2 + los() * 2.2, t = 60 + los() * 150, k = (los() - .5) * 12; w(x, y, 40, g => { g.rotate(a); g.fillStyle = sz(t); g.beginPath(); g.moveTo(0, -b); g.quadraticCurveTo(L * .6, -b + k * .4, L, k); g.quadraticCurveTo(L * .5, b + k * .4, 0, b); g.fill(); }); } });
-
+   
   const komorki = async (k, n, roz, sp, wyp, okr) => {
     const P = Array.from({length: n * n}, (_, i) => [.5 + (Math.floor(i / n) % 2) * .35 + (los() - .5) * roz, .5 + (los() - .5) * roz, los(), .86 + los() * .28]), K = new Float32Array(80), gr = q => Math.ceil(q * N / n);
     for (let cv = 0; cv < n; cv++) { await oddech(); for (let cu = 0; cu < n; cu++) {
@@ -96,12 +92,12 @@ export async function rysunekGruntu(N = 512, oddech = async () => {}) {
   const t = tekstura(out, N, N); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; return t;
 }
 
-
+ 
 const c = h => { const q = new T.Color(h); return `vec3(${[q.r, q.g, q.b].map(v => v.toFixed(5)).join()})`; };
-
-export const G_DAL = `vec3 blizej(vec3 P, float od_, float k){ vec3 v=P-cameraPosition; float d=length(v); return cameraPosition+v*(d>od_?(od_+(d-od_)*k)/d:1.); }`;
+ 
+export const G_DAL =  `vec3 blizej(vec3 P, float od_, float k){ vec3 v=P-cameraPosition; float d=length(v); return cameraPosition+v*(d>od_?(od_+(d-od_)*k)/d:1.); }`;
 export const G_PLAN = `vec2 naMape(vec3 P){ return vec2((P.x+${(205 - POLE.x).toFixed(1)})/${POLE.sz.toFixed(1)},(${(195 - POLE.y).toFixed(1)}-P.z)/${POLE.wy.toFixed(1)}); }`;
-const G_GRUNT = `
+const G_GRUNT =  `
 uniform sampler2D tNaw1,tNaw2,tNaw3,tNorm,tRys;
 ${G_PLAN}
 ${G_DAL}
@@ -144,13 +140,13 @@ vec3 grunt(vec3 P, vec3 N, vec4 b, float od, inout float szer){
   { float sk=clamp((m3.a-.0)*1.05,0.,1.)*(1.-smoothstep(-.5,.5,m1.a)), st=smoothstep(mix(.8,.93,sk),mix(.64,.84,sk),N.y+n1*mix(.09,.05,sk))*(1.-tw)*smoothstep(.1,.5,wys); k=mix(k,mix(${c('#6d5236')},${c('#a07d50')},smoothstep(-.25,.35,b.g+b.b))*(1.+d.g*.6),st*mix(.45,.72,sk)); zi*=1.-st*.6;
     float su=(1.-step(.004,m3.a))*smoothstep(.96,.86,N.y)*(1.-tw); k=mix(k,mix(${c('#8d8a50')},${c('#a89c62')},smoothstep(-.2,.3,b.b+w.g))*(1.+d.b*.8+e.b*.6),su*.55); }
   { float wj=smoothstep(12.,5.,jez+n1*2.), ba=smoothstep(.55,.05,wys+n1*.25)*(1.-wj)*step(woda,-1.5); k=mix(k,mix(${c('#4d4631')},${c('#66683a')},smoothstep(-.1,.35,b.b+w.g))*(1.+d.b*.7+d.g*.4),ba*.9); zi*=1.-ba;
-    float br=smoothstep(.62,.18,wys+n1*.32+w.b*.45)*wj; k=mix(k,mix(${c('#a6967a')},${c('#d9ccab')},smoothstep(-.3,.3,b.b+w.g))*(1.+d.g*.4+b.g*.15),br*.85); zi*=1.-br; k*=mix(1.,.58,smoothstep(.2,.04,wys+b.g*.07)); k=mix(k,${c('#77734c')}*(1.+b.b*.4),smoothstep(-.05,-.7,wys)); }
+    float br=smoothstep(.62,.18,wys+n1*.32+w.b*.45)*wj; k=mix(k,mix(${c('#a6967a')},${c('#d9ccab')},smoothstep(-.3,.3,b.b+w.g))*(1.+d.g*.4+b.g*.15),br*.85); zi*=1.-br; float jd=smoothstep(.2,1.6,m2.b);  k*=mix(1.,mix(.58,.9,jd),smoothstep(.2,.04,wys+b.g*.07)); k=mix(k,${c('#77734c')}*(1.+b.b*.4),smoothstep(-.05,-.7,wys)*(1.-.72*jd)); }
 
   k=mix(k,mix(uLisA,uLisB,smoothstep(-.3,.4,b.g))*(1.+d.b*.5),smoothstep(.29-.05*las,.35-.05*las,b.r+b.a*.35)*uOpad*(zi*.75+.12)*bs*step(.1,wys));
   k*=1.-las*.12; szer*=mix(.42,.14,tw); return max(k,vec3(0.));
 }`;
 let mat;
-
+ 
 export function materialGruntu({t1, t2, t3, tNorm, tRys}) {
   if (mat) return mat; const uni = {tNaw1: {value: t1}, tNaw2: {value: t2}, tNaw3: {value: t3}, tNorm: {value: tNorm}, tRys: {value: tRys}};
   mat = S.malowany({name: 'grunt', color: '#ffffff', rim: 0}); mat.defines.TEREN = 1; const zrob = mat.onBeforeCompile;

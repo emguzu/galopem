@@ -1,10 +1,10 @@
-
+ 
 import * as T from '../../../lib/three.module.js';
 import {konczyna} from '../../../postacie/rdzen.js';
 import {doSwiata} from './plan.js';
 const {min, max, abs, atan, tan, hypot, PI} = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), NB = 7;
 
-
+ 
 export function zabrudz(kon, ziarno = 1) {
   const m = kon.model.siatka.material; if (m.userData.brud) return m.userData.brud; const H = kon.wymiary.sk, y0 = kon.wymiary.klab / H - .36; let s = ziarno * 7919 % 2147483647 || 7; const l = () => (s = s * 48271 % 2147483647) / 2147483647;
   const U = {uBrud: {value: []}, uKurz: {value: 0}, uLsni: {value: 0}}, plamy = [[-.72, .1], [-.5, -.06], [-.3, .16], [-.1, -.1], [.08, .1], [.28, -.04], [-.56, .2]].map(([x, y]) => ({d: (x + (l() - .5) * .08) * H, h: (y0 + y + (l() - .5) * .06) * H, r: (.13 + l() * .05) * H, w: 1})); U.uBrud.value = plamy.map(() => new T.Vector4());
@@ -15,7 +15,7 @@ export function zabrudz(kon, ziarno = 1) {
 }
 
 const mI = new T.Matrix4(), c1 = V(), c2 = V(), qa = new T.Quaternion(), qb = new T.Quaternion(), kosci = new WeakMap();
-
+ 
 export function reka(J, cel, waga = 1, sciska = .8) {
   if (!J?.model || waga <= 0) return; const {K, R} = J.model; let k = kosci.get(J); if (!k) { const v = (a, b) => V(...R.get(b)).sub(c1.set(...R.get(a))); k = {r1: v('raP', 'prP'), r2: v('prP', 'dlP'), p: V(-1, 0, 0)}; k.L1 = k.r1.length(); k.L2 = k.r2.length(); kosci.set(J, k); }
   K.piers.updateWorldMatrix(true, false); mI.copy(K.piers.matrixWorld).invert(); c1.copy(cel).applyMatrix4(mI); c2.set(-.5, -.75, .5); qa.copy(K.raP.quaternion); qb.copy(K.prP.quaternion); konczyna(K.raP, K.prP, k, c1, c2); const a = K.raP.quaternion.clone(), b = K.prP.quaternion.clone(); K.raP.quaternion.copy(qa).slerp(a, waga); K.prP.quaternion.copy(qb).slerp(b, waga);
@@ -23,7 +23,7 @@ export function reka(J, cel, waga = 1, sciska = .8) {
 }
 
 const os = V(), pr = V(), go = V(), q0 = V(), GORA = V(0, 1, 0);
-
+ 
 export function obejmij(p, punkty, asp, {od = 34, doo = 78, dol = 0, zapas = 1.07} = {}) {
   const P = doSwiata(...p), Q = punkty.map(q => doSwiata(...q)), cel = V(); for (const q of Q) cel.add(q); cel.divideScalar(Q.length); let tx = 0, ty = 0;
   for (let n = 0; n < 5; n++) { os.copy(cel).sub(P).normalize(); pr.crossVectors(os, GORA).normalize(); go.crossVectors(pr, os); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const q of Q) { q0.copy(q).sub(P); const z = max(.25, q0.dot(os)), x = q0.dot(pr) / z, y = q0.dot(go) / z; x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y); } y0 -= (y1 - y0) * dol; tx = (x1 - x0) / 2; ty = (y1 - y0) / 2; const d = cel.distanceTo(P); cel.addScaledVector(pr, (x0 + x1) / 2 * d).addScaledVector(go, (y0 + y1) / 2 * d); }

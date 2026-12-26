@@ -1,11 +1,11 @@
-
+ 
 import {M as MAPA, rzutNaLinie, wWielokacie, odlegloscWielokata} from '../mapa.js';
 import {losy} from './atlas.js';
 import {GAT} from './gatunki.js';
 const {PI, sin, cos, max, min, abs, hypot, floor, round} = Math;
 export const hasz = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 99991; return h; };
 
-
+ 
 export class Uklad {
   constructor(r) {
     const c = r.obrys.reduce((s, p) => [s[0] + p[0] / r.obrys.length, s[1] + p[1] / r.obrys.length], [0, 0]), [dx, dy] = r.przesun || [0, 0], a = (r.obrot || 0) * PI / 180, C = cos(a), S = sin(a);
@@ -14,7 +14,7 @@ export class Uklad {
     this.F = F; this.s = [0]; for (let i = 1; i < F.length; i++) this.s.push(this.s[i - 1] + hypot(F[i][0] - F[i - 1][0], F[i][1] - F[i - 1][1])); this.L = this.s.at(-1);
     this.zn = 1; const [p, q] = [F[0], F[1]], l = hypot(q[0] - p[0], q[1] - p[1]) || 1, m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], N = [-(q[1] - p[1]) / l, (q[0] - p[0]) / l]; if (!wWielokacie(m[0] + N[0] * .08, m[1] + N[1] * .08, this.O)) this.zn = -1;
   }
-  
+   
   przod(t) {
     t = max(0, min(this.L, t)); let i = 0; while (i < this.s.length - 2 && this.s[i + 1] < t) i++; const [a, b] = [this.F[i], this.F[i + 1]], l = this.s[i + 1] - this.s[i] || 1, u = (t - this.s[i]) / l, p = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
     if (this.kolo) { const n = [this.c[0] - p[0], this.c[1] - p[1]], w = hypot(...n) || 1; return {p, n: [n[0] / w, n[1] / w], w}; }
@@ -24,7 +24,7 @@ export class Uklad {
   }
 }
 
-
+ 
 export function rozwin(dane, mapa = MAPA) {
   if (!dane.rabaty.some(r => r.brzeg)) return dane;
   return {...dane, rabaty: dane.rabaty.map(r => {
@@ -35,17 +35,17 @@ export function rozwin(dane, mapa = MAPA) {
   })};
 }
 
-
+ 
 const WNETRZA = new Set(['b45', 'b1', 'b2', 'b3', 'b6', 'dom', 'dwor', 'b10', 'silosy', 'suszarnia']);
-function zajete(M, x, y, r, sc = .1) {
+function zajete(M, x, y, r, sc = .1) {  
   for (const b of M.budynki) if (WNETRZA.has(b.id) && x > b.ramka[0] - 1 && x < b.ramka[2] + 1 && y > b.ramka[1] - 1 && y < b.ramka[3] + 1 && odlegloscWielokata(x, y, b.obrys) < sc) return 'sciana ' + b.id;
   for (const [L, z] of [[M.drogi, .1], [M.trasy, .3], [M.pomosty, .2], [M.cieki || [], .25]]) for (const o of L) { const q = o.szer / 2 + r * .6 + z, k = o.splajn.ramka; if (x > k[0] - q && x < k[2] + q && y > k[1] - q && y < k[3] + q && rzutNaLinie(x, y, o.splajn.p).d < q) return (L === M.trasy ? 'trasa ' : L === M.cieki ? 'strumien ' : 'droga ') + o.id; }
   for (const w of M.wody) if (x > w.ramka[0] && x < w.ramka[2] && y > w.ramka[1] && y < w.ramka[3] && wWielokacie(x, y, w.obrys)) return 'woda ' + w.id; return null;
 }
 
-
+ 
 const rozbierz = s => { const [a, w] = s.split('*'), [g, odm] = a.split(':'); if (!GAT[g]) throw new Error('rabaty.json: nie ma gatunku ' + g); return {g, odm, w: +(w || 1)}; };
-
+ 
 export function rozsadz({mapa = MAPA, dane, pomin = []} = {}) {
   const E = [], ODRZ = {}, UK = new Map(), WAR = [];
   for (const r of dane.rabaty) {
@@ -58,7 +58,7 @@ export function rozsadz({mapa = MAPA, dane, pomin = []} = {}) {
     for (const p of r.punkty || []) { const {g, odm} = rozbierz(p.g), [x, y] = u.rusz([p.x, p.y]); postaw(g, odm, x, y, p.s || 1, p.a != null ? p.a * PI / 180 : los() * 6.28, p.luz ?? .8, p.sy || p.s || 1, 1); }
     (r.warstwy || []).forEach((w, nr) => {
       const przed = E.length, L = w.g.map(rozbierz), suma = L.reduce((a, q) => a + q.w, 0), [d0, d1] = w.d || [0, 1], [ta, tb] = w.t || [0, 0], t0 = ta < 0 ? max(0, u.L + ta) : ta, t1 = tb <= 0 ? u.L + tb : min(tb, u.L), [s0, s1] = w.s || [.88, 1.12], sr = u.przod(u.L / 2), Wm = u.kolo ? sr.w : max(sr.w, u.przod(u.L * .25).w, u.przod(u.L * .75).w), od = w.odst, rz = max(1, round((d1 - d0) * Wm / (od * .87)));
-
+       
       const G = []; { let t = t0 - los() * (w.plama || 0), i = floor(los() * L.length); while (t < t1 + 9) { const dl = (w.plama || 1e4) * (.7 + los() * .6) * L[i].w * L.length / suma; G.push([t, t + dl, L[i], los() * 6]); t += dl; i = (i + 1) % L.length; } }
       for (let j = 0; j < rz; j++) { const d = rz === 1 ? (d0 + d1) / 2 : d0 + (d1 - d0) * j / (rz - 1), krok = u.kolo ? od / max(.12, 1 - d) : od;
         for (let t = t0 + krok * (.5 + (j % 2) * .5); t < t1 - krok * .25 && (!u.kolo || t < u.L); t += krok) {
@@ -69,7 +69,7 @@ export function rozsadz({mapa = MAPA, dane, pomin = []} = {}) {
         } }
       WAR.push({id: r.id, nr, g: w.g.join(', '), n: E.length - przed});
     });
-
+     
     for (const o of r.obrzeze || []) { if (!['otoczaki', 'gazony'].includes(o.typ)) continue; const f = new Uklad({...r, przod: o.gdzie === 'cale' ? undefined : r.przod}), kr = o.typ === 'gazony' ? .44 : o.odst || .27, n = round(f.L / kr);
       for (let rz = 0; rz < (o.rzedy || 1); rz++) for (let i = 0; i < n; i++) { const q = f.przod((i + .5 + rz * .5) / n * f.L), a = Math.atan2(-q.n[0], q.n[1]), od = o.typ === 'gazony' ? 0 : (los() - .5) * .1 + (o.od ?? .02) + rz * (o.krok || .3); if (o.typ === 'gazony') postaw('gazon', (i * 7) % 5 < 2 ? 'czerwony' : 'szary', q.p[0], q.p[1], 1, a, 0, 1, 1); else { const s = (o.s || 1) * (.7 + los() * .75) * (o.rowne || los() > .12 ? 1 : 1.6); postaw('otoczak', null, q.p[0] - q.n[0] * od, q.p[1] - q.n[1] * od, s, los() * 6.28, 0, s * (.8 + los() * .5), 1); } } }
   }

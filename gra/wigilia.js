@@ -1,4 +1,4 @@
-
+ 
 import {OX, OY} from '../swiat/kit.js';
 import {Vector3} from '../lib/three.module.js';
 const {hypot} = Math;
@@ -14,7 +14,7 @@ export class Wigilia {
     for (const [i, s] of (g.wolneStada || []).entries()) for (const o of s.o) { const d = hypot(o.x - x, o.y - y); if (d < 4.5) L.push({id: 'owca' + i, rod: 'owca', x: o.x, y: o.y, d, h: 1.45}); }
     for (const k of g.stajnia?.konie || []) { const w = k.kon.grupa.getWorldPosition(this.w), p = {x: w.x + OX, y: OY - w.z}; L.push({id: 'st' + k.i, rod: 'kon', ...p, d: hypot(p.x - x, p.y - y), h: 2.4}); }
     const P = !g.kurnik || hypot(x - 173, y - 132) > 30 ? null : g.kurnik.stanPtakow?.()?.ptaki; for (const [i, p] of (P || []).entries()) { const rod = /pawica/.test(p.rod) ? 'pawica' : /paw/.test(p.rod) ? 'paw' : /ges/.test(p.rod) ? 'ges' : 'kura'; L.push({id: 'pt' + i, rod, x: p.x, y: p.y, z: p.z, d: hypot(p.x - x, p.y - y), h: rod === 'paw' ? 1.3 : .8}); }
-    return L.filter(q => q.d < 4.5 && !(this.byly.get(q.id) > this.t)).sort((a, b) => (a.d + (a.id === 'kon' ? 0 : -3)) - (b.d + (b.id === 'kon' ? 0 : -3)))[0];
+    return L.filter(q => q.d < 4.5 && !(this.byly.get(q.id) > this.t)).sort((a, b) => (a.d + (a.id === 'kon' ? 0 : -3)) - (b.d + (b.id === 'kon' ? 0 : -3)))[0];  
   }
   klatka(dt, wPop) {
     const g = this.gra, a = g.J.a; this.t += dt; if (this.m) { const m = this.m; m.t -= dt; const q = m.id === 'kon' && g.J.tryb === 'kon' ? a : m, p = wPop(q.x, q.y, (m.z ?? g.sw.grunt(m.x, m.y)) + m.h); if (m.t < 0 || g.op?.F?.dymki.gora.childElementCount || !g.hud.podp.classList.contains('nie') || g.zajeta || g.Z || g.dom.wl || !p) { this.m = null; this.e.classList.remove('jest'); this.cisza = 3.5; } else { const w = this.e.offsetWidth / 2 + 8, x = Math.max(w, Math.min(innerWidth - w, p[0])), y = Math.max(this.e.offsetHeight + 74, Math.min(innerHeight * .5, p[1])); this.e.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-100%)`; } return; }

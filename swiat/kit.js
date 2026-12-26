@@ -1,8 +1,8 @@
-
+ 
 import * as T from '../lib/three.module.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 export const OX = 205, OY = 195, swiat = (x, y, z = 0) => new T.Vector3(x - OX, z, -(y - OY));
-
+ 
 const los = (() => { let s = 7; return () => (s = Math.imul(s, 48271) % 2147483647, (s & 0x7fffffff) / 2147483647); })();
 const odc = (c, d) => { const q = new T.Color(c); const k = 1 + d; return `rgb(${[q.r, q.g, q.b].map(v => Math.round(Math.max(0, Math.min(1, T.ColorManagement.enabled ? Math.pow(v, 1 / 2.2) * k : v * k)) * 255)).join()})`; };
 const RYS = {
@@ -23,23 +23,23 @@ export function mat(rodzaj, kolor = '#cccccc', o = {}) {
   else m = new T.MeshLambertMaterial({color: kolor, side: T.DoubleSide, ...o});
   m.name = rodzaj + kolor; MAT.set(key, m); return m;
 }
-
+ 
 export class Budynek {
-
+   
   constructor({nazwa, x = 0, y = 0, kat = 0, z = 0, L = 10, S = 8}) { Object.assign(this, {nazwa, L, S}); this.w = new Map(); const a = kat * Math.PI / 180; this.M = new T.Matrix4().set(Math.cos(a), -Math.sin(a), 0, x - OX, 0, 0, 1, z, -Math.sin(a), -Math.cos(a), 0, y - OY, 0, 0, 0, 1); this.M.elements[14] = -(y - OY); }
   dodaj(g, m) { g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); if (!g.attributes.normal) g.computeVertexNormals(); if (!this.w.has(m)) this.w.set(m, []); this.w.get(m).push(g); return this; }
   siatka() { const gr = new T.Group(); gr.name = this.nazwa; for (const [m, L] of this.w) { const g = mergeGeometries(L); g.applyMatrix4(this.M); const q = new T.Mesh(g, m); q.castShadow = q.receiveShadow = true; gr.add(q); } return gr; }
-
+   
   klocek(cx, cy, z, dx, dy, dz, m, obrot = 0) { const g = new T.BoxGeometry(dx, dy, dz); uvBox(g, dx, dy, dz); g.rotateZ(obrot * Math.PI / 180); g.translate(cx, cy, z + dz / 2); return this.dodaj(g, m); }
   walec(cx, cy, z, r, h, m, n = 16, r2 = r) { const g = new T.CylinderGeometry(r2, r, h, n); g.rotateX(Math.PI / 2); g.translate(cx, cy, z + h / 2); return this.dodaj(g, m); }
   belka(a, b, gr, m, gr2 = gr) { const p = new T.Vector3(...a), q = new T.Vector3(...b), d = q.clone().sub(p), g = new T.BoxGeometry(gr, gr2, d.length()); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), d.clone().normalize())); g.translate(...p.add(q).multiplyScalar(.5).toArray()); return this.dodaj(g, m); }
-  wielokat(P, m, uv) {
+  wielokat(P, m, uv) {  
     const g = new T.BufferGeometry(), v = [], t = []; for (let i = 1; i < P.length - 1; i++) for (const p of [P[0], P[i], P[i + 1]]) { v.push(...p); t.push(...(uv ? uv(p) : [p[0], p[1]])); } g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(t, 2)); return this.dodaj(g, m); }
-
+   
   rama(st, od = 0, cof = 0) { const {L, S} = this; return {A: s => [s + od, cof, 0], B: s => [L - s - od, S - cof, 0], P: s => [L - cof, s + od, 0], K: s => [cof, S - s - od, 0]}[st]; }
   norm(st) { return {A: [0, -1], B: [0, 1], P: [1, 0], K: [-1, 0]}[st]; }
-  /* sciana(st, {dl, od, gora: h | [[s,z],...] obrys gorny od lewej do prawej, dol, mat, cof, otwory:[...]})
-     otwor: {s: srodek od lewej, sz, d: dol, g: gora, typ:'luk'|'pelny'|'prost'|'okr', co:'okno'|'drzwi'|'brama'|'nisza'|'przelot'|'luksfery', rama:'#kolor', szkl:'#', szpros:[pion,poziom], gl: glebokosc, skrzydlo:'#kolor drzwi', nadproze: material, parapet: material} */
+  
+
   sciana(st, o) {
     const dl = o.dl ?? (st === 'A' || st === 'B' ? this.L : this.S), f = this.rama(st, o.od || 0, o.cof || 0), [nx, ny] = this.norm(st), dol = o.dol || 0, gora = Array.isArray(o.gora) ? o.gora : [[0, o.gora], [dl, o.gora]];
     const sh = new T.Shape(); sh.moveTo(0, dol); sh.lineTo(dl, dol); for (const [s, z] of [...gora].reverse()) sh.lineTo(s, z); sh.closePath(); const na = (s, z, w = 0) => { const p = f(s); return [p[0] + nx * w, p[1] + ny * w, z]; };
@@ -59,9 +59,9 @@ export class Budynek {
     if (q.parapet !== 0) { const p = na(q.s, q.d - .06, .03), A = nyA(na); this.klocek(p[0], p[1], q.d - .08, A ? q.sz + .12 : .16, A ? .16 : q.sz + .12, .07, q.parapet || m); }
     if (q.nadproze) { const N = Math.max(3, Math.round(q.sz / .09)); for (let i = 0; i < N; i++) { const t = (i + .5) / N, s = x0 + q.sz * t, z = q.g + (q.typ === 'luk' ? -(q.strz ?? q.sz * .12) * (2 * t - 1) ** 2 : 0); lis(s - q.sz / N * .42, z + .02, s + q.sz / N * .42, z + .27, .025, q.nadproze); } }
   }
-
+   
   pas(st, z, h, wys, m, {od = 0, dl} = {}) { const d = dl ?? (st === 'A' || st === 'B' ? this.L : this.S), f = this.rama(st, od), a = f(0), b = f(d), [nx, ny] = this.norm(st), A = ny !== 0; return this.klocek((a[0] + b[0]) / 2 + nx * wys / 2, (a[1] + b[1]) / 2 + ny * wys / 2, z, A ? d + wys * 2 : wys, A ? wys : d + wys * 2, h, m); }
-
+   
   dach2({zA, zB = zA, zk, vk = this.S / 2, ok = .4, szczyt = .3, gr = .16, m, podb = mat('deski', '#6b4a34'), u0 = 0, u1 = this.L}) {
     const a = u0 - szczyt, b = u1 + szczyt, S = this.S, sA = (zk - zA) / vk, sB = (zk - zB) / (S - vk), kA = [-ok, zA - sA * ok], kB = [S + ok, zB - sB * ok];
     for (const [k, sp] of [[kA, sA], [kB, sB]]) { const l = Math.hypot(k[0] - vk, zk - k[1]), U = z0 => p => [p[0], Math.hypot(p[1] - k[0], p[2] - z0)]; this.wielokat([[a, k[0], k[1] + gr], [b, k[0], k[1] + gr], [b, vk, zk + gr], [a, vk, zk + gr]], m, U(k[1] + gr)); this.wielokat([[a, k[0], k[1]], [b, k[0], k[1]], [b, vk, zk], [a, vk, zk]], podb, p => [p[1], p[0]]); this.wielokat([[a, k[0], k[1]], [b, k[0], k[1]], [b, k[0], k[1] + gr], [a, k[0], k[1] + gr]], podb); for (const u of [a, b]) this.wielokat([[u, k[0], k[1]], [u, vk, zk], [u, vk, zk + gr], [u, k[0], k[1] + gr]], podb); }

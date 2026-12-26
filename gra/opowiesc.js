@@ -1,37 +1,39 @@
-
-
-
-
+ 
+ 
+ 
+ 
+import {dolozPlansze, planszaRozdzialu, wczytajPlansze} from './plansze.js';
 import * as T from '../lib/three.module.js';
 import {OX, OY} from '../swiat/kit.js';
 import * as S from '../swiat/styl.js';
 import {M, odlegloscWielokata, rzutNaLinie} from '../swiat/mapa.js';
 import {createMouse, createRider, createSheep} from '../postacie/index.js';
-import {imiona, portrety} from './wyglad.js';
+import {imiona, portrety, zastepca, opcjeZastepcy} from './wyglad.js';
+import {PORTRETY} from '../fabula/rysunki2.js';
 import {Nagrody} from './nagrody.js';
 import {Droga} from './droga.js';
 import {rzecz, Zapach} from './rekwizyty.js';
 import {Opowiesc3} from './opowiesc3.js';
 import {gdzie} from '../fabula/mapa_pomoc.js';
-/** ktora opowiesc: "Galopem po ogien"; poprzednia, "Chleb z cypla", tylko przez ?opowiesc=2 */
+ 
 export const ustawNrOpowiesci = n => { NR_OPOWIESCI = n; };
 export let NR_OPOWIESCI = typeof window !== 'undefined' && window.nrOpowiesci || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('opowiesc') === '2' ? 2 : 3);
 const {min, max, sin, cos, PI, hypot, exp, atan2, random, abs} = Math, kl = (v, a, b) => v < a ? a : v > b ? b : v, W3 = (x, y, z) => new T.Vector3(x - OX, z, OY - y);
-
+ 
 const PORA = {
   wiosna: {liscie: {a: '#9cc455', b: '#c0d468', c: '#7fb257', moc: .7}, trawa: {kolor: '#9cc453', moc: .4}},
   jesien: {liscie: {a: '#d9922e', b: '#c8562c', c: '#b89b3a', moc: .75}, trawa: {kolor: '#b5a64a', moc: .45}},
   mroz: {liscie: {a: '#a08762', b: '#8f6f58', c: '#8d9182', moc: .8}, trawa: {kolor: '#c3cbc6', moc: .62}, opad: {moc: .02}}}, PAL = new Map();
-const JASNIEJ = {osada_swit: b => ({slonce: {...b.slonce, moc: 1.15, kolor: '#ffe6bd'}, polcien: {...b.polcien, kolor: '#8fb6ae', moc: .9}, cien: {...b.cien, gora: '#4f8a8c', dol: '#3a686e'}, trawa: {...b.trawa, kolor: '#5c7d58'}, liscie: {...b.liscie, a: '#4b7360', b: '#6c8a66', c: '#355a50'}, ton: {...b.ton, ciemny: '#23403e', jasnosc: 1.02, kontrast: 1.16, winieta: [.62, .58, .2, 1.05]}})};
+const JASNIEJ = {osada_swit: b => ({slonce: {...b.slonce, moc: 1.15, kolor: '#ffe6bd'}, polcien: {...b.polcien, kolor: '#8fb6ae', moc: .9}, cien: {...b.cien, gora: '#4f8a8c', dol: '#3a686e'}, trawa: {...b.trawa, kolor: '#5c7d58'}, liscie: {...b.liscie, a: '#4b7360', b: '#6c8a66', c: '#355a50'}, ton: {...b.ton, ciemny: '#23403e', jasnosc: 1.02, kontrast: 1.16, winieta: [.62, .58, .2, 1.05]}})};  
 export function paletaPory(n, pora) { const z = PORA[pora] || {}, j = pora && JASNIEJ[n]; if (!PORA[pora] && !j || !S.PALETY[n]) return n; const k = n + '|' + pora; if (!PAL.has(k)) { const b = S.PALETY[n], noc = /noc/.test(n), o = {...b, liscie: noc ? b.liscie : {...b.liscie, ...z.liscie}, trawa: noc ? b.trawa : {...b.trawa, ...z.trawa}, opad: {...b.opad, ...z.opad}, ...j?.(b)}; Object.defineProperty(o, 'toString', {value: () => n}); PAL.set(k, o); } return PAL.get(k); }
-
+ 
 const OS = M.miejsca.filter(m => m.id === 'osada' || m.id === 'podgrodzie'), PAM = new Map();
 export function wOsadzie(x, y, zapas = 5) { const k = Math.round(x * 2) * 100003 + Math.round(y * 2) + zapas * 7; let w = PAM.get(k); if (w === undefined) PAM.set(k, w = OS.some(m => odlegloscWielokata(x, y, m.obrys) < zapas)); return w; }
-
+ 
 const mostek = (x, y, gora) => M.pomosty.some(p => { const r = p.splajn.ramka; return x > r[0] - 3 && x < r[2] + 3 && y > r[1] - 3 && y < r[3] + 3 && gora < p.h + (p.luk || 0) + 1.9 && rzutNaLinie(x, y, p.splajn.p).d < p.szer / 2 + 1.2; });
 const TRWALE = /drzewo|pien|glaz|brzeg|woda/;
 
-
+ 
 const mat = (k, o) => S.malowany({color: k, rim: .4, ...o});
 function garnek(hex) { const g = new T.Group(), p = [[0, 0], [.13, .005], [.2, .1], [.225, .2], [.19, .3], [.12, .36], [.115, .4], [.15, .43]].map(q => new T.Vector2(...q)); const a = new T.Mesh(new T.LatheGeometry(p, 16), mat('#b9794e', {side: T.DoubleSide})), b = new T.Mesh(new T.CylinderGeometry(.228, .222, .075, 16, 1, true), mat(hex, {emissive: hex, emissiveIntensity: .35})), k = new T.Mesh(new T.CylinderGeometry(.1, .085, .1, 10), mat('#d9b98a')); b.position.y = .19; k.position.y = .44; for (const m of [a, b, k]) { m.castShadow = true; g.add(m); } g.userData.pas = b; return g; }
 function gogle() { const g = new T.Group(); for (const s of [-1, 1]) { const m = new T.Mesh(new T.TorusGeometry(.075, .024, 7, 14), mat('#7a4a2a')), z = new T.Mesh(new T.CircleGeometry(.07, 14), mat('#e2743a', {side: T.DoubleSide})); m.position.set(0, .1, s * .09); z.position.copy(m.position); m.rotation.y = z.rotation.y = PI / 2; g.add(m, z); } g.rotation.z = -1.1; return g; }
@@ -40,28 +42,34 @@ function wedka() { const g = new T.Group(), k = new T.Mesh(new T.CylinderGeometr
 function znacznik() { const g = new T.Group(), P = new T.Shape([[0, 0], [.46, .62], [.17, .56], [.17, 1.1], [-.17, 1.1], [-.17, .56], [-.46, .62]].map(q => new T.Vector2(...q))), geo = new T.ExtrudeGeometry(P, {depth: .16, bevelEnabled: false}), b = new T.MeshBasicMaterial({color: '#ffd23e'}), t = new T.MeshBasicMaterial({color: '#2b2036', side: T.BackSide}), a = new T.Mesh(geo, b), c = new T.Mesh(geo, t); geo.translate(0, -.5, -.08); c.scale.set(1.2, 1.13, 1.7); g.add(a, c); g.traverse(q => { q.userData.styl = false; }); g.name = 'znacznik_celu'; g.visible = false; return g; }
 function opad(n, m, linie) { const v = new Float32Array(n * (linie ? 6 : 3)); for (let i = 0; i < n; i++) { const x = random() * 30, y = random() * 14, z = random() * 30; linie ? v.set([x, y, z, x + .05, y + .62, z + .03], i * 6) : v.set([x, y, z], i * 3); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(v, 3)); const q = linie ? new T.LineSegments(g, m) : new T.Points(g, m); q.frustumCulled = false; q.visible = false; q.userData.styl = false; q.renderOrder = 16; return q; }
 
-
+ 
 const MEBLE_OGNISKA = [[43.6, 187, 1.15, 3], [46.35, 187.7, .95, 1.6], [45.4, 189.4, .5, 1.6], [46, 184.9, .5, 1.6], [44, 184.6, .5, 1], [42.3, 183.2, .8, 1.6], [45.2, 180.6, 1.2, 1.6]];
 export class Opowiesc {
   constructor(gra, {hud, st, graj, cz, W}) { Object.assign(this, {gra, hud, st, graj, cz, W, wl: false, F: null, nas: 1, nasCel: 1, mgla: 0, mglaCel: 0, akt: new Map(), wyniki: [], t: 0, pora: null, zKam: new T.Vector3(1e9, 0, 0), kopia: {k: new T.Color(), p: new T.Vector4()}, mowi: null}); this.karta = document.createElement('div'); this.karta.className = 'rozdzial'; document.body.append(this.karta); }
-  SWOBODA = {tytul: 'Swobodna jazda', podtytul: 'wszystkie pory roku naraz'};
+  SWOBODA = {id: 'swobodnie', tytul: 'Swobodna jazda', podtytul: 'wszystkie pory roku naraz'};
   get zajeta() { return !!(this.wl && (this.F?.zajeta || this.czekaPora)); }
   get trwaPora() { return !!this.czekaPora; }
-
+   
   async wlacz() {
     if (this.wl || this.trwa) return; this.trwa = true; const g = this.gra; if (window.nrOpowiesci) NR_OPOWIESCI = window.nrOpowiesci; try {
       const {stworzOpowiesc: stworzFabule} = await import('../fabula/opowiesci.js'); if (!this.rek) this.zbuduj();
-      const F = this.F = await stworzFabule({opowiesc: NR_OPOWIESCI, opcje: {konkurencje: ['hubertus']}, mapa: M, kamera: g.kam, wysokosc: g.sw.wysokosc, teren: undefined, imiona: imiona(this.W), portrety: portrety(this.W)}); await this.zbudujSwiat(F); this.wl = true; this.hud.opowiesc = true; document.body.classList.add('zOpowiescia'); this.sluchaj(F); this.hud.miejsce('');
+      const F = this.F = await stworzFabule({opowiesc: NR_OPOWIESCI, opcje: {konkurencje: ['hubertus']}, mapa: M, kamera: g.kam, wysokosc: g.sw.wysokosc, teren: undefined, imiona: imiona(this.W), portrety: portrety(this.W)}); await this.zbudujSwiat(F); this.wl = true; this.obsada(); this.hud.opowiesc = true; document.body.classList.add('zOpowiescia'); this.sluchaj(F); this.hud.miejsce('');
       const p = g.zap.poz, od = F.poczatek; if (od) g.przenies(od.x, od.y, od.kat, 'kon'); else if (F.stan.etap && !(F.stan.etap === 'szary_poranek' && F.stan.krok < 3) && p && g.sw.odSciany(p[0], p[1]).d > .6 && g.sw.woda(p[0], p[1]) < g.sw.grunt(p[0], p[1])) g.przenies(p[0], p[1], p[2], p[3]); else g.naStart();
       this.droga ||= new Droga(g.sw, M); this.zapach ||= new Zapach(g.scena); F.nawigator = (z, a) => this.nawiguj(z, a); F.start(); g.zap.opowiesc = true; g.zap.zapisz();
     } catch (e) { g.bledy.push('opowiesc: ' + e.message); console.error('opowiesc', e); this.wylacz(); this.hud.podpowiedz('Opowieść się nie wczytała. Możesz jeździć swobodnie.', 5); } finally { this.trwa = false; }
+  }
+   
+  niemy(k) { return !!(this.F && zastepca(this.W, k)); }
+  obsada() {
+    const F = this.F; if (!F) return; F.stan.imiona = {...F.stan.imiona, ...imiona(this.W)}; F.dymki.portrety = {...PORTRETY, ...portrety(this.W)};
+    for (const [k, a] of [...this.akt]) if (['gutek', 'witek'].includes(k) && this.model({kto: k}).klucz !== a.klucz) this.aktor({kto: k, poza: a.poza, ...(a.x != null ? {x: a.x, y: a.y, z: a.z, kat: a.kat} : {})});
   }
   wylacz() {
     const g = this.gra; if (this.F) { try { this.F.zniszcz(); } catch (e) { console.warn(e); } } this.F = null; this.wl = false; this.nag?.sprzataj(); g.kuznia?.ustawKowala('kuje'); this.sopo?.pusto(); this.hud.opowiesc = false; document.body.classList.remove('zOpowiescia', 'wZawodach'); this.czekaPora = null; this.karta.classList.remove('jest'); for (const k of [...this.akt.keys()]) this.schowaj(k); this.osada(true); this.ognie(null); if (this.rek) for (const q of ['deszcz', 'snieg', 'znak']) this.rek[q].visible = false; this.sprzatajRekwizyty(); g.motorStoi = null;
     Object.assign(this, {nas: 1, nasCel: 1, mgla: 0, mglaCel: 0, deszcz: 0, snieg: 0, wyniki: [], film: false}); g.zajeta = false; g.obcaKamera = false; g.nastrojZewn = null; g.dzwiek?.scenka(false); g.dzwiek?.temat(null); g.zap.opowiesc = false; g.zap.zapisz(); if (this.pora) { this.pora = null; g.odswiezPalete(); this.zmienPore('strefy', this.SWOBODA); }
   }
   zbuduj() { const s = this.gra.scena, r = this.rek = {gogle: gogle(), znak: znacznik(), deszcz: opad(700, new T.LineBasicMaterial({color: '#e4eef4', transparent: true, opacity: .5, depthWrite: false}), true), snieg: opad(600, new T.PointsMaterial({color: '#fffdf6', size: .085, transparent: true, opacity: .95, depthWrite: false}))}; r.gogle.visible = false; s.add(r.gogle, r.znak, r.deszcz, r.snieg); }
-
+   
   sluchaj(F) {
     const g = this.gra; F.na('stan', d => { for (const k of [...this.akt.keys()]) this.schowaj(k); this.nas = this.nasCel = this.barwa(d.udzial); this.swiat(d.swiat, 0); this.ustawPore(d.pora); }); F.na('swiat', q => this.swiat(q, q.czas || 3)); F.na('scenka_koniec', d => { this.film = false; this.swiat(d.swiat, 2); this.graj('klik'); });
     F.na('scenka', () => { this.film = true; g.kamera.film = null; }); F.na('zajeta', d => { g.dzwiek?.scenka(d.zajeta); if (d.zajeta) this.st.puscWszystko(); });
@@ -77,37 +85,39 @@ export class Opowiesc {
       F.na('scenka', d => { if (d?.id === 'final') this.finalWlaczony = true; });
     F.na('zlyWierzchowiec', d => { this.hud.podpowiedz(d.czym === 'motor' ? 'Tu trzeba motoru. Dotknij: Na motor.' : 'Tu trzeba konia. Dotknij: Na konia.', 5); this.graj('klik'); }); F.na('skokZaliczony', d => { const a = g.J.a; if (d.cichy) { this.cz.iskry(a.x, a.y, a.z + 1, 10, ['#ffd23e', '#fff6e2'], 1); return; } this.cz.iskry(a.x, a.y, a.z + 1.2, 22, ['#ffd23e', '#fff6e2'], 1.5); this.graj('czysto', {seria: d.nr * 3, sila: 1}); g.hud.msc.classList.remove('jest'); g.hud.pop(`${d.nr + 1} z ${d.ile}!`, '', 'id'); }); F.na('etap', d => { if (d.id === 'dwa_mosty') this.zRuiny(); });
       for (const n of ['stan', 'cel', 'etap', 'kolor', 'nagroda', 'scenka', 'scenka_koniec', 'zajeta']) F.na(n, () => { this.rekBrudne = true; });
-    } F.na('etap', () => this.zapiszPoz()); F.na('ekran', d => this.graj(d.ktory ? 'karta' : 'wstecz')); F.na('celGotowy', () => this.graj('sukces', {sila: .5}));
+    } F.na('etap', () => this.zapiszPoz()); F.przedEtapem = e => this.kartaRozdzialu(e); F.na('cel', () => { const E = F.dane.historia.etapy, i = E.findIndex(e => e.id === F.stan.etap); if (F.opowiesc > 2 && E[i + 1] && !E[i].kroki.slice(F.stan.krok + 1).some(k => k.cel)) wczytajPlansze(planszaRozdzialu(E[i + 1].id));   }); F.na('ekran', d => this.graj(d.ktory ? 'karta' : 'wstecz')); F.na('celGotowy', () => this.graj('sukces', {sila: .5}));
   }
   barwa(u) { return u ? .25 + .75 * u : .03; }
   swiat(q, czas) { const g = this.gra; this.osada(q.osada); this.O = [...q.ogien]; this.ognie(this.O); this.snieg = q.snieg; this.deszcz = q.deszcz; this.mglaCel = q.mgla; if (!czas) this.mgla = q.mgla; const b = g.nastrojZewn; g.nastrojZewn = q.paleta || null; if (q.paleta) { const p = paletaPory(q.paleta, this.pora); czas ? S.przejdzDo(p, czas) : S.ustawPalete(p); } else if (b || !czas) g.odswiezPalete(!czas); }
-
-  ustawPore(p) { if (this.pora === p) return; const pierwsza = this.pora === null; this.pora = p; this.gra.odswiezPalete(true); const H = this.F.dane.historia, R = H.rozdzialy.find(r => r.id === (p === 'mroz' && this.F.opowiesc < 3 ? 'ognisko' : p)) || H.rozdzialy.find(r => r.id === H.etapy.find(e => e.id === this.F.stan.etap)?.rozdzial); this.zmienPore(p === 'mroz' ? 'jesien' : p, this.gra.cicheKarty ? null : R, pierwsza); }
+   
+  ustawPore(p) { if (this.pora === p) return; const pierwsza = this.pora === null; this.pora = p; this.gra.odswiezPalete(true); const H = this.F.dane.historia, R = H.rozdzialy.find(r => r.id === (p === 'mroz' && this.F.opowiesc < 3 ? 'ognisko' : p)) || H.rozdzialy.find(r => r.id === H.etapy.find(e => e.id === this.F.stan.etap)?.rozdzial); this.ostR = H.etapy.find(e => e.id === this.F.stan.etap)?.rozdzial; this.zmienPore(p === 'mroz' ? 'jesien' : p, this.gra.cicheKarty ? null : R, pierwsza); }
+   
+  kartaRozdzialu(e) { const F = this.F, R = F?.dane.historia.rozdzialy.find(r => r.id === e.rozdzial), kon = e.id === 'wolna_droga'; if (!R || F.opowiesc < 3 || !kon && e.rozdzial === this.ostR) return null; this.ostR = e.rozdzial; if (this.zadanie || this.gra.cicheKarty) return null; return this.zmienPore(null, kon ? {id: e.id, tytul: e.tytul, podtytul: 'czyli jedź, dokąd chcesz'} : R); }
   async zmienPore(p, R) {
-    const g = this.gra, z = this.zadanie = {}; if (R) { this.karta.innerHTML = ''; const a = document.createElement('b'), b = document.createElement('span'); a.textContent = R.tytul; b.textContent = R.podtytul; this.karta.append(a, b); this.karta.classList.add('jest'); this.czekaPora = z; } else if (this.wl) this.czekaPora = z; const t0 = performance.now(); await new Promise(f => setTimeout(f, 420));
-    if (this.zadanie !== z) return; try { await g.posadz(p); } catch (e) { g.bledy.push('pora: ' + e.message); console.warn('pora', e); } if (this.zadanie !== z) return; const zost = (R ? 2100 : 0) - (performance.now() - t0); if (zost > 0) await new Promise(f => setTimeout(f, zost)); if (this.zadanie !== z) return; this.czekaPora = null; this.karta.classList.remove('jest'); this.zadanie = null;
+    const g = this.gra, z = this.zadanie = {}; let pl = null; if (R) { this.karta.innerHTML = ''; const a = document.createElement('b'), b = document.createElement('span'); a.textContent = R.tytul; b.textContent = R.podtytul; this.karta.className = 'rozdzial'; this.karta.append(a, b); pl = dolozPlansze(this.karta, planszaRozdzialu(R.id)); this.karta.classList.add('jest'); this.czekaPora = z; } else if (this.wl) this.czekaPora = z; const t0 = performance.now(); await new Promise(f => setTimeout(f, 420));
+    if (this.zadanie !== z) return; try { if (p) await g.posadz(p); } catch (e) { g.bledy.push('pora: ' + e.message); console.warn('pora', e); } if (this.zadanie !== z) return; const zost = Math.max((R ? 2100 : 0) - (performance.now() - t0), pl?.t ? 1500 - (performance.now() - pl.t) : 0); if (zost > 0) await new Promise(f => setTimeout(f, zost)); if (this.zadanie !== z) return; this.czekaPora = null; this.karta.classList.remove('jest'); this.zadanie = null;
   }
-
+   
   osada(jest) {
-    if (this.jestOsada === jest && this.osM === this.gra.miejsca) return; this.jestOsada = jest; if (this.droga) { this.droga.K.fill(0); this.droga.P = this.droga.zad = null; } const m = this.gra.miejsca, V = m?.widok; this.osM = m; if (V) { this.kaw ||= V.kaw.filter(q => { const b = q.box, x = (b.min.x + b.max.x) / 2 + OX, y = OY - (b.min.z + b.max.z) / 2; return wOsadzie(x, y, 9) && !mostek(x, y, b.max.y); }).map(q => [q, q.zasieg]); for (const [q, z] of this.kaw) q.zasieg = z;  V.nowe = true; m.grupa.traverse(q => { if (q.name === 'naczynia_barwy') q.visible = jest; }); }
+    if (this.jestOsada === jest && this.osM === this.gra.miejsca) return; this.jestOsada = jest; if (this.droga) { this.droga.K.fill(0); this.droga.P = this.droga.zad = null; } const m = this.gra.miejsca, V = m?.widok; this.osM = m; if (V) { this.kaw ||= V.kaw.filter(q => { const b = q.box, x = (b.min.x + b.max.x) / 2 + OX, y = OY - (b.min.z + b.max.z) / 2; return wOsadzie(x, y, 9) && !mostek(x, y, b.max.y); }).map(q => [q, q.zasieg]); for (const [q, z] of this.kaw) q.zasieg = z;   V.nowe = true; m.grupa.traverse(q => { if (q.name === 'naczynia_barwy') q.visible = jest; }); }
     this.gra.sw.schowaj(true ? null : (x, y, id) => !TRWALE.test(id) && id !== 'porecz' && wOsadzie(x, y, 5)); this.ognie(this.O ?? null);
   }
-  
+   
   stale(x, y) { const k = this.o3?.mokro ? null : this.gra.kuznia?.OGIEN, p = this.gra.ruina?.PIEC?.paszcza; return !!(k && hypot(x - k[0], y - k[1]) < 6 || p && hypot(x - p[0], y - p[1]) < 5); }
-  
+   
   ognie(L) {
     const m = this.gra.miejsca; if (!m) return; for (const q of [m.plomienie, m.dym]) if (q) { const g = q.geometry.attributes.gdzie, w = q.geometry.attributes.wym, z = q.userData.wym0 ||= w.array.slice(); for (let i = 0; i < g.count; i++) { const x = g.getX(i) + OX, y = OY - g.getZ(i); let k = 1; if (L && !this.stale(x, y)) { const o = L.find(o => hypot(o.x - x, o.y - y) < 3.5); k = o ? kl(o.moc, 0, 1.4) : wOsadzie(x, y, 9) ? (this.jestOsada ? 1 : 0) : 0; } const e = q === m.dym ? 2 : 1; for (let j = 0; j < e; j++) w.array[i * 3 + j] = z[i * 3 + j] * k; if (q === m.plomienie) w.array[i * 3 + 1] = z[i * 3 + 1] * k; } w.needsUpdate = true; }
     for (const l of m.lampy) { if (!l.ogien) continue; l.moc0 ??= l.moc; const x = l.p.x + OX, y = OY - l.p.z, o = L?.find(o => hypot(o.x - x, o.y - y) < 3.5); l.moc = l.moc0 * (!L || this.stale(x, y) ? 1 : o ? o.moc : wOsadzie(x, y, 9) && this.jestOsada ? 1 : 0); }
     const dz = this.gra.dzwiek; if (dz) { let i = 0; for (const o of M.obiekty) { if (o.typ === 'palenisko') { const jest = !L || L.some(q => hypot(q.x - o.x, q.y - o.y) < 3.5); dz.zrodlo('m' + i, jest ? {co: 'ogien', x: o.x, y: o.y, zasieg: 7, g: 1.1} : null); } if (o.typ === 'palenisko' || o.typ === 'kaskada') i++; } }
   }
-
+   
   model(d) {
     const M3 = this.o3?.model(d); if (M3) return M3; const k = d.kto; if (k === 'mysz') { const o = this.F.opcjeMyszy(); return {klucz: 'mysz' + +!!o.gogle + +!!o.srebrna + +!!o.mokra, zrob: () => { const m = createMouse({gogle: o.gogle, srebrna: o.srebrna, naczynie: false, ...(o.mokra ? {futro: '#565d6e', brzuch: '#a9a396'} : {})}); return {m, ruch: (dt, s) => m.update(dt, s)}; }}; }
     if (k === 'garncarka') return {klucz: k, zrob: () => { const m = createRider({stroj: 'garncarka'}), L = p => new T.LatheGeometry(p.map(q => new T.Vector2(...q)).reverse(), 18), sp = new T.Mesh(L([[.3, .2], [.29, .24], [.215, .58], [.158, .74], [.15, .8], [.158, .86]]), mat('#efe3c8', {side: T.DoubleSide})), pas = new T.Mesh(L([[.176, .71], [.17, .74], [.165, .77]]), mat('#b8432f', {side: T.DoubleSide})), sz = new T.Mesh(L([[.17, .2], [.185, .23]]), mat('#b8432f')), chu = new T.Mesh(new T.SphereGeometry(.222, 18, 10, 0, PI * 2, 0, PI * .52), mat('#f6eedb', {side: T.DoubleSide})), wez = new T.Mesh(new T.SphereGeometry(.055, 8, 6), mat('#f6eedb')); sz.visible = false; sp.castShadow = true; const gl = m.kotwice.oczy?.parent || m.grupa, y0 = m.model?.R?.get?.('glowa')?.[1] ?? 1.05; if (m.kotwice.oczy) { chu.position.set(-.03, 1.18 - y0, 0); wez.position.set(-.24, 1.08 - y0, 0); chu.rotation.z = .42; gl.add(chu, wez); } m.grupa.add(sp, pas); m.grupa.scale.setScalar(1.28); return {m, ruch: (dt, s) => m.update(dt, {...s, speed: 0, mode: s.mode === 'macha' ? 'wave' : undefined})}; }};
     if (k === 'owca') return {klucz: k, zrob: () => { const m = createSheep({ziarno: 7}); return {m, ruch: (dt, s) => m.update(dt, {speed: 0, look: s.talk ? sin(this.t * 7) * .15 : undefined})}; }};
     if (k === 'naczynie') return {klucz: 'garnek' + d.kolor, zrob: () => ({m: {grupa: garnek(this.F.dane.historia.kolory.find(q => q.id === d.kolor)?.hex || '#ffffff'), zniszcz() { this.grupa.traverse(q => q.geometry?.dispose()); }}, ruch: () => 0})};
-    if (k === 'kowal') return {klucz: k, zrob: () => ({m: {grupa: new T.Group(), zniszcz() {}}, ruch: () => 0})};
-    if (['gutek', 'witek', 'nieznajomy'].includes(k)) return {klucz: k, zrob: () => { const pan = k === 'nieznajomy', m = createRider(pan ? {stroj: 'mania', budowa: {sk: 1.24, nog: -.12, glowa: .92, dlon: 1.35, but: 1.35, tl: .98, bk: .98, rc: .82, ng: .74, szyja: .02, gw: .84, nos: 2.1, oko: 48, roz: 104, tecz: .8, wu: 70, brg: 1.5}, kroj: 'frak', but: 'klamry', nakrycie: 'brak', fryzura: 'krotkie', wlosy: '#8d867e', brwi: '#8d867e', skora: '#e3b48f', oczy: '#4d5a3f', bluza: '#3d4a3c', wstawka: '#efe6d2', spodnie: '#3a3632', buty: '#5a3a28', szalik: '#8f2f3a', rekawice: null, piegi: false, rzesy: false} : {stroj: k}); if (pan) { const kap = rzecz('kapelusz'), was = rzecz('wasy'), kop = rzecz('kopyto'), KT = m.kotwice; kap.position.set(-.02, -.13, 0); kap.rotation.z = .07; KT.glowa.add(kap); was.position.set(.055, -.115, 0); KT.oczy.add(was); kop.position.set(.03, -.06, 0); kop.scale.set(1.62, 1.05, 1.36); KT.stopaP.add(kop); m.kopyto = kop; } return {m, ruch: (dt, s) => m.update(dt, {speed: 0, mood: s.mood, talk: s.talk, mode: s.mode === 'macha' ? 'wave' : s.mode === 'pokazuje' ? 'point' : s.mode === 'siedzi' ? 'sit' : undefined, seat: .47})}; }};
+    if (k === 'kowal') return {klucz: k, zrob: () => ({m: {grupa: new T.Group(), zniszcz() {}}, ruch: () => 0})};  
+    const zast = zastepca(this.W, k)  ; if (['gutek', 'witek', 'nieznajomy'].includes(k)) return {klucz: k + (zast || ''), zrob: () => { const pan = k === 'nieznajomy', m = createRider(pan ? {stroj: 'mania', budowa: {sk: 1.24, nog: -.12, glowa: .92, dlon: 1.35, but: 1.35, tl: .98, bk: .98, rc: .82, ng: .74, szyja: .02, gw: .84, nos: 2.1, oko: 48, roz: 104, tecz: .8, wu: 70, brg: 1.5}, kroj: 'frak', but: 'klamry', nakrycie: 'brak', fryzura: 'krotkie', wlosy: '#8d867e', brwi: '#8d867e', skora: '#e3b48f', oczy: '#4d5a3f', bluza: '#3d4a3c', wstawka: '#efe6d2', spodnie: '#3a3632', buty: '#5a3a28', szalik: '#8f2f3a', rekawice: null, piegi: false, rzesy: false} : zast ? opcjeZastepcy(zast) : {stroj: k}); if (pan) { const kap = rzecz('kapelusz'), was = rzecz('wasy'), kop = rzecz('kopyto'), KT = m.kotwice; kap.position.set(-.02, -.13, 0); kap.rotation.z = .07; KT.glowa.add(kap); was.position.set(.055, -.115, 0); KT.oczy.add(was); kop.position.set(.03, -.06, 0); kop.scale.set(1.62, 1.05, 1.36); KT.stopaP.add(kop); m.kopyto = kop; } return {m, ruch: (dt, s) => m.update(dt, {speed: 0, mood: s.mood, talk: s.talk, mode: s.mode === 'macha' ? 'wave' : s.mode === 'pokazuje' ? 'point' : s.mode === 'siedzi' ? 'sit' : undefined, seat: .47})}; }};
     if (k === 'gogle') return {klucz: k, zrob: () => ({m: {grupa: this.rek.gogle, stale: true}, ruch: () => 0})}; return null;
   }
   aktor(d) {
@@ -116,7 +126,7 @@ export class Opowiesc {
     if (!a) { this.akt.set(d.kto, a = {klucz: mo.klucz, ...mo.zrob(), rek: {}}); g.scena.add(a.m.grupa); a.m.grupa.visible = true; a.m.grupa.traverse(q => { if (q.isSkinnedMesh && q.material.emissive && !q.userData.kontur) { q.material.emissive.set('#5a3a34'); q.material.emissiveIntensity = g.STR.obraz.bohaterMin * ({garncarka: 2.6, nieznajomy: 2.2}[d.kto] || 1.3); if (d.kto === 'garncarka' || d.kto === 'nieznajomy') q.material.emissive.set('#7a4a34'); } }); } Object.assign(a, {kto: d.kto, poza: d.poza || 'stoi'}); if (d.x != null) { const z = d.z ?? g.sw.grunt(d.x, d.y, 99); Object.assign(a, {x: d.x, y: d.y, z, kat: d.kat || 0, kat0: d.kat || 0}); a.m.grupa.position.copy(W3(d.x, d.y, z)); a.m.grupa.rotation.set(0, a.kat, d.kto === 'gogle' ? -1.1 : 0); }
     const R = a.rek; for (const n in R) R[n].visible = false; const daj = (n, f) => { if (!R[n]) { R[n] = f(); a.m.grupa.add(R[n]); } R[n].visible = true; return R[n]; }; if (d.kto === 'mysz' || d.kto === 'garncarka') { const gar = d.kto === 'garncarka'; if (a.poza === 'naczynie') { const q = daj('garnek', () => garnek(gar ? '#8f97a8' : this.F.kolory.length ? '#cfd3da' : '#f2c230')); q.scale.setScalar(gar ? .5 : .55); q.position.set(gar ? .24 : .22, gar ? .72 : .14, 0); } if (a.poza === 'bulka') { const q = daj('bulka', () => rzecz('bulka')); q.position.set(.25, .22, 0); q.scale.setScalar(.95); } if (a.poza === 'parasol') { const q = daj('lisc', lisc); q.position.set(.08, .38, .16); q.scale.setScalar(1.15); } if (a.poza === 'lowi') daj('wedka', wedka).position.set(.1, .15, 0); } if (d.kto === 'gutek' && a.poza === 'lowi') { const q = daj('wedka', wedka); q.position.set(.25, .75, .12); q.scale.setScalar(1.7); }
   }
-  schowaj(k) { const a = this.akt.get(k); if (!a) return; this.akt.delete(k); if (k === 'kowal' && !this.rytmem && !this.gra.zero?.zajeta) this.gra.kuznia?.ustawKowala('kuje'); a.m.grupa.removeFromParent(); if (a.m.stale) a.m.grupa.visible = false; else try { a.m.zniszcz?.(); } catch {  } }
+  schowaj(k) { const a = this.akt.get(k); if (!a) return; this.akt.delete(k); if (k === 'kowal' && !this.rytmem && !this.gra.zero?.zajeta) this.gra.kuznia?.ustawKowala('kuje'); a.m.grupa.removeFromParent(); if (a.m.stale) a.m.grupa.visible = false; else try { a.m.zniszcz?.(); } catch {   } }
   ruchAktorow(dt) {
     const g = this.gra, gr = g.gracz, k = g.kam.position, mw = this.mowi; if (mw && (mw.t -= dt) < 0) this.mowi = null;
     for (const a of this.akt.values()) {
@@ -126,7 +136,7 @@ export class Opowiesc {
       const mode = {pokazuje: 'pokazuje', macha: 'macha', wita: 'macha', siedzi: 'siedzi', lowi: 'siedzi', przymierza: 'cieszy', drapie_sie: 'zlosci', ogon: 'skrada', bulka: 'siedzi'}[a.poza] || 'zwykly'; a.ruch(dt, {mode, mood: mowi ? this.mowi.mina : a.poza === 'macha' || a.poza === 'wita' ? 'radosc' : 'spokoj', talk: mowi ? 1 : 0}); if (a.poza === 'chowa_ogon') G.visible = false;
     }
   }
-
+   
   zapiszPoz() { const g = this.gra, a = g.J.a; if (g.dom.wl || g.Z || a.wPow || g.stan !== 'jazda') return; g.zap.poz = [+a.x.toFixed(1), +a.y.toFixed(1), +a.kat.toFixed(2), g.J.tryb === 'motor' ? 'motor' : 'kon']; g.zap.zapisz(); }
   ukryj(b) { if (this.ukr !== b && this.F) { this.ukr = b; this.F.dymki.r.style.display = b ? 'none' : ''; if (b) { this.F.dymki.wyczysc(); this.hud.podpowiedz(null); } } }
   klatka(dt, ruch) {
@@ -138,19 +148,19 @@ export class Opowiesc {
     const c = F.slad || F.celTeraz, zn = r.znak, p = !Z && !this.film && !g.zajeta && c?.p; if (p && hypot(p.x - gr.x, p.y - gr.y) < 160) { zn.visible = true; const q = hypot(p.x - gr.x, p.y - gr.y); zn.position.copy(W3(p.x, p.y, g.sw.grunt(p.x, p.y, 99) + 3.1 + sin(this.t * 3.2) * .22 + min(6, q * .035))); zn.rotation.y = atan2(k.x - zn.position.x, k.z - zn.position.z); zn.scale.setScalar(1 + q * .013); } else zn.visible = false;
     return kam;
   }
-  
+   
   kadrRozmowy(dt) {
     const g = this.gra, gr = g.gracz, sw = g.sw; if (this.na) { if (this.akt.has(this.na)) this.rozmowca = this.na; else if (this.kadrNa(dt)) return true; } let k = this.kadr; if (k?.na) k = this.kadr = null; if (g.kuznia && this.akt.has('kowal') && !['gutek', 'witek'].includes(this.rozmowca) && hypot(g.kuznia.KOWAL.p[0] - gr.x, g.kuznia.KOWAL.p[1] - gr.y) < 13) { if (!k || k.a !== 'kowal') { this.kadr = {a: 'kowal'}; g.zero.ustawKonia(); } g.zero.kadr = 'kowal'; g.zero.kamera(); g.zero.kadr = null; return true; } if (k?.a === 'kowal') k = this.kadr = null; const a = [...this.akt.values()].filter(a => ['mysz', 'garncarka', 'owca', 'gutek', 'witek', 'kowal', 'nieznajomy', 'straznik'].includes(a.kto) && a.x != null && a.poza !== 'ogon' && hypot(a.x - gr.x, a.y - gr.y) < 16).sort((p, q) => (q.kto === this.rozmowca) - (p.kto === this.rozmowca) || (q === this.kadr?.a) - (p === this.kadr?.a) || (p.kto === 'owca') - (q.kto === 'owca'))[0]; if (!a) { this.kadr = null; return false; }
-    if (!k || k.a !== a) { const w = {garncarka: 1.95, kowal: 1.75, straznik: 1.7, nieznajomy: 1.55, gutek: 1.15, witek: .95, owca: .75}[a.kto] || .5, kr = a.kto === 'garncarka' ? -.87 : a.kto === 'kowal' ? a.kat0 : a.poza === 'siedzi' || a.poza === 'lowi' ? a.kat0 : atan2(gr.y - a.y, gr.x - a.x), pion = innerHeight > innerWidth, d = w * (pion ? 1.55 : 1.9) + .95 + (a.kto === 'mysz' ? .1 : 0), wDrodze = (px, py, r, x, y) => { const dx = a.x - x, dy = a.y - y, u = kl(((px - x) * dx + (py - y) * dy) / (dx * dx + dy * dy || 1), 0, .85); return hypot(x + dx * u - px, y + dy * u - py) < r; };  const mur = (x, y) => { const n = Math.ceil(hypot(x - a.x, y - a.y) / .3); let z = 0; for (let i = 2; i <= n; i++) { const u = i / n, q = sw.odSciany(a.x + (x - a.x) * u, a.y + (y - a.y) * u); if (q.d < .22 && !/klomb|sprzet|naczynia/.test(q.co)) z++; } return z ? 1.4 + z * .4 : 0; }; const M3 = hypot(a.x - 43.6, a.y - 187) < 9 && this.F.opowiesc > 2 ? MEBLE_OGNISKA.filter(m => hypot(m[0] - a.x, m[1] - a.y) > .6) : [], tuz = (x, y) => [...this.akt.values()].some(b => b !== a && b.x != null && (hypot(b.x - x, b.y - y) < 1.2 || hypot(b.x - x, b.y - y) < 2.5 && ((b.x - x) * (a.x - x) + (b.y - y) * (a.y - y)) / (hypot(b.x - x, b.y - y) * hypot(a.x - x, a.y - y)) > (innerHeight > innerWidth ? .92 : .72)));  let naj = null; for (const o of M3.length ? [0, .3, -.3, .6, -.6, .9, -.9, 1.3, -1.3, 1.8, -1.8, 2.4, -2.4] : a.kto === 'garncarka' ? [0, .2, -.2, .42] : [.42, -.42, .1, .8, -.8, 1.3, -1.3, 2.2, -2.2, 3.1]) { const x = a.x + cos(kr + o) * d, y = a.y + sin(kr + o) * d, m = sw.odSciany(x, y).d, z = sw.grunt(x, y, a.z + 1), ok = (m > .5 ? 2 : m) - mur(x, y) - abs(o) * .25 - max(0, abs(z - a.z) - .5) - (hypot(x - gr.x, y - gr.y) < 1.7 ? 1.2 : 0) - (wDrodze(gr.x, gr.y, 1.15, x, y) ? 1.6 : 0) - ([...this.akt.values()].some(b => b !== a && b.x != null && wDrodze(b.x, b.y, .75, x, y)) ? 1.6 : 0) - (tuz(x, y) ? 2 : 0) - M3.reduce((s, m) => s + (wDrodze(m[0], m[1], m[2], x, y) || hypot(m[0] - x, m[1] - y) < m[2] + .3 ? m[3] : 0), 0); if (!naj || ok > naj.ok) naj = {ok, x, y, z}; } this.kadr = k = {a, w, d, t: 0, x: naj.x, y: naj.y, z: max(a.z + w * .95, naj.z + .4, sw.woda(naj.x, naj.y) + .4)}; k.zasl = new Set([...this.akt.values()].filter(b => b !== a && b.x != null && wDrodze(b.x, b.y, .85, naj.x, naj.y)).map(b => b.kto)); k.bezKonia = wDrodze(gr.x, gr.y, 1.5, naj.x, naj.y) || hypot(gr.x - naj.x, gr.y - naj.y) < 1.6; }
+    if (!k || k.a !== a) { const w = {garncarka: 1.95, kowal: 1.75, straznik: 1.7, nieznajomy: 1.55, gutek: 1.15, witek: .95, owca: .75}[a.kto] || .5, kr = a.kto === 'garncarka' ? -.87 : a.kto === 'kowal' ? a.kat0 : a.poza === 'siedzi' || a.poza === 'lowi' ? a.kat0 : atan2(gr.y - a.y, gr.x - a.x), pion = innerHeight > innerWidth, d = w * (pion ? 1.55 : 1.9) + .95 + (a.kto === 'mysz' ? .1 : 0), wDrodze = (px, py, r, x, y) => { const dx = a.x - x, dy = a.y - y, u = kl(((px - x) * dx + (py - y) * dy) / (dx * dx + dy * dy || 1), 0, .85); return hypot(x + dx * u - px, y + dy * u - py) < r; };   const mur = (x, y) => { const n = Math.ceil(hypot(x - a.x, y - a.y) / .3); let z = 0; for (let i = 2; i <= n; i++) { const u = i / n, q = sw.odSciany(a.x + (x - a.x) * u, a.y + (y - a.y) * u); if (q.d < .22 && !/klomb|sprzet|naczynia/.test(q.co)) z++; } return z ? 1.4 + z * .4 : 0; }; const M3 = hypot(a.x - 43.6, a.y - 187) < 9 && this.F.opowiesc > 2 ? MEBLE_OGNISKA.filter(m => hypot(m[0] - a.x, m[1] - a.y) > .6) : [], tuz = (x, y) => [...this.akt.values()].some(b => b !== a && b.x != null && (hypot(b.x - x, b.y - y) < 1.2 || hypot(b.x - x, b.y - y) < 2.5 && ((b.x - x) * (a.x - x) + (b.y - y) * (a.y - y)) / (hypot(b.x - x, b.y - y) * hypot(a.x - x, a.y - y)) > (innerHeight > innerWidth ? .92 : .72)));   let naj = null; for (const o of M3.length ? [0, .3, -.3, .6, -.6, .9, -.9, 1.3, -1.3, 1.8, -1.8, 2.4, -2.4] : a.kto === 'garncarka' ? [0, .2, -.2, .42] : [.42, -.42, .1, .8, -.8, 1.3, -1.3, 2.2, -2.2, 3.1]) { const x = a.x + cos(kr + o) * d, y = a.y + sin(kr + o) * d, m = sw.odSciany(x, y).d, z = sw.grunt(x, y, a.z + 1), ok = (m > .5 ? 2 : m) - mur(x, y) - abs(o) * .25 - max(0, abs(z - a.z) - .5) - (hypot(x - gr.x, y - gr.y) < 1.7 ? 1.2 : 0) - (wDrodze(gr.x, gr.y, 1.15, x, y) ? 1.6 : 0) - ([...this.akt.values()].some(b => b !== a && b.x != null && wDrodze(b.x, b.y, .75, x, y)) ? 1.6 : 0) - (tuz(x, y) ? 2 : 0) - M3.reduce((s, m) => s + (wDrodze(m[0], m[1], m[2], x, y) || hypot(m[0] - x, m[1] - y) < m[2] + .3 ? m[3] : 0), 0); if (!naj || ok > naj.ok) naj = {ok, x, y, z}; } this.kadr = k = {a, w, d, t: 0, x: naj.x, y: naj.y, z: max(a.z + w * .95, naj.z + .4, sw.woda(naj.x, naj.y) + .4)}; k.zasl = new Set([...this.akt.values()].filter(b => b !== a && b.x != null && wDrodze(b.x, b.y, .85, naj.x, naj.y)).map(b => b.kto)); k.bezKonia = wDrodze(gr.x, gr.y, 1.5, naj.x, naj.y) || hypot(gr.x - naj.x, gr.y - naj.y) < 1.6; }
     k.t += dt; const u = 1 - exp(-k.t * .7), c = g.kam, x = k.x + (a.x - k.x) * .1 * u, y = k.y + (a.y - k.y) * .1 * u; c.position.copy(W3(x, y, k.z)); c.up.set(0, 1, 0); c.lookAt(W3(a.x, a.y, a.z + k.w * (k.w > 1.4 ? .55 : .42))); const f = innerHeight > innerWidth ? 52 : 40; if (abs(c.fov - f) > .01) { c.fov = f; c.updateProjectionMatrix(); } a.patrz = [x, y]; return true;
   }
-
-  
+   
+   
   nawiguj(z, a) { const D = this.droga, k = Math.round(z.p.x) + ',' + Math.round(z.p.y); if (this.nawK !== k || !D.cel) { this.nawK = k; D.ustaw({p: {x: z.p.x, y: z.p.y}, r: z.r || (z.typ === 'konkurencja' ? 3 : 7)}, z.punkty || []); D.krok(a, 6); } return this.celNaw = D.wskaz(a); }
-  
+   
   postaw(n, x, y, kat = 0, h = 0) { const R = this.rz ||= new Map(); let m = R.get(n); if (!m) { R.set(n, m = rzecz(n)); this.gra.scena.add(m); } m.position.copy(W3(x, y, this.gra.sw.grunt(x, y) + h)); m.rotation.set(0, kat, 0); m.userData.jest = true; return m; }
   sprzatajRekwizyty() { this.o3?.sprzataj(); this.o3 = null; for (const m of this.rz?.values() || []) { m.removeFromParent(); m.geometry.dispose(); } this.rz = null; if (this.zapach) this.zapach.m.visible = false; this.lec = []; }
-
+   
   async zbudujSwiat(F) {
     const g = this.gra; if (F.opowiesc < 2 || new URLSearchParams(location.search).get('swiat2') === '0') return; if (!this.sopo) try {
       const {createOpowiescSwiat, Zapach: Z2} = await import('../swiat/opowiesc/index.js'), {dolozKolizje} = await import('./poprawki.js'), O = createOpowiescSwiat({mapa: M, wysokosc: g.sw.wysokosc, scena: g.scena, odBrzegu: g.sw.odBrzegu, piec: () => g.ruina?.PIEC});
@@ -166,17 +176,17 @@ export class Opowiesc {
   rekwizyty(dt) {
     const g = this.gra, F = this.F; if (this.o3) { this.droga.krok(g.J.a, g.poz > 2 ? 3 : 2, dt); try { this.o3.klatka(dt); } catch (e) { g.bledy.push('opowiesc3: ' + e.message); console.warn('opowiesc3', e); this.o3.klatka = () => {}; } return; } if (F.opowiesc !== 2) return; const S = F.stan, E = F.dane.historia.etapy, nr = this._nrE?.id === S.etap ? this._nrE.n : (this._nrE = {id: S.etap, n: E.findIndex(e => e.id === S.etap)}).n, od = id => nr >= E.findIndex(e => e.id === id), a = g.J.a; this.droga.krok(a, g.poz > 2 ? 3 : 2, dt);
     if (this.rekBrudne) { this.rekBrudne = false; for (const m of this.rz?.values() || []) m.userData.jest = false; const D = this.DZIEZA, B = this.bobry; this.postaw('dzieza', D.x, D.y);
-      if (this.sopo) {  } else if (od('gorki') && !S.kolory.includes('drewno')) { this.postaw('klody', B.x, B.y, B.kat + PI / 2); const q = this.postaw('bobr', B.x - cos(B.kat) * 1.5 - sin(B.kat) * .5, B.y - sin(B.kat) * 1.5 + cos(B.kat) * .5, B.kat + PI + .9), o = this.postaw('ogon_bobra', 0, 0); q.scale.setScalar(1.5); o.scale.setScalar(1.5); o.position.copy(q.position); o.rotation.copy(q.rotation); } else if (od('drewno')) this.postaw('jedna_kloda', B.x, B.y, B.kat + PI / 2);
+      if (this.sopo) {   } else if (od('gorki') && !S.kolory.includes('drewno')) { this.postaw('klody', B.x, B.y, B.kat + PI / 2); const q = this.postaw('bobr', B.x - cos(B.kat) * 1.5 - sin(B.kat) * .5, B.y - sin(B.kat) * 1.5 + cos(B.kat) * .5, B.kat + PI + .9), o = this.postaw('ogon_bobra', 0, 0); q.scale.setScalar(1.5); o.scale.setScalar(1.5); o.position.copy(q.position); o.rotation.copy(q.rotation); } else if (od('drewno')) this.postaw('jedna_kloda', B.x, B.y, B.kat + PI / 2);
       if (od('pan') && g.ruina) { const [x, y] = g.ruina.naPlan(4.55, -2.72); this.postaw('stolik', x, y, 3).position.y = g.ruina.GDZIE.z + .02; } if (S.kolory.includes('chleb') && g.ruina?.PIEC) { const [x, y, z] = g.ruina.PIEC.paszcza, m = this.postaw('bochenek', x - .32, y - .13, .2); m.position.y = z - .385; m.scale.setScalar(.82); }
       if (S.etap === 'ziarno' && S.krok >= 4 && this.akt.get('mysz')?.x != null) { const m = this.akt.get('mysz'), k = a.kat + .9; this.postaw('worek_ziarna', m.x + cos(k) * .85, m.y + sin(k) * .85, a.kat - 1.2); }
     }
     const k = g.kam.position; for (const m of this.rz?.values() || []) m.visible = m.userData.jest && !(this.film && m.name === 'rzecz_dzieza') && hypot(m.position.x - k.x, m.position.z - k.z) < 65;
-
+     
     const og = this.rz?.get('ogon_bobra'); if (og?.visible) { this.klepT = max(0, (this.klepT || 0) - dt); if (!this.klepT && random() < dt * .25) this.klepT = .55; const f = this.klepT ? abs(sin(this.klepT * PI / .27)) : 0; og.position.copy(this.rz.get('bobr').position); og.position.add(this._w.set(-.45, .15, 0).applyAxisAngle(this._gora, og.rotation.y)); og.rotation.z = -.1 - f * .75; if (f > .2) this._byl = true; else if (this._byl) { this._byl = false; this.graj('uderzenie', {sila: .35, x: og.position.x + OX, y: OY - og.position.z}); this.cz.pyl(og.position.x + OX, OY - og.position.z, og.position.y, 3, .4, '#cdb58c'); } }
     if (this.ciastoT > 0) { this.ciastoT -= dt; const c = this.rz?.get('ciasto') || (this.postaw('ciasto', a.x, a.y), this.rz.get('ciasto')), Kt = g.G.kon.kotwice; c.userData.jest = c.visible = this.ciastoT > 0 && g.J.tryb === 'kon'; if (c.visible) { Kt.pyskL.getWorldPosition(c.position); Kt.pyskP.getWorldPosition(this._w); c.position.add(this._w).multiplyScalar(.5); c.position.y += .1; c.position.x += cos(a.kat) * .1; c.position.z -= sin(a.kat) * .1; c.rotation.y = a.kat; } }
     for (const q of this.lec ||= []) { q.t += dt / .42; const u = min(1, q.t); q.m.position.lerpVectors(q.a, q.b, u); q.m.position.y += sin(u * PI) * .55; q.m.rotation.set(q.t * 5, q.kat, q.t * 3); if (u >= 1) { q.m.visible = false; const p = g.ruina.PIEC.paszcza; this.cz.iskry(p[0], p[1], p[2] - .1, 16, ['#ffb04a', '#ff7a2c'], 1); g.ruina.ustawPiec({lampka: 1, ogien: min(1, .22 * (q.nr + 1))}); } } this.lec = this.lec.filter(q => q.t < 1 || (q.m.removeFromParent(), q.m.geometry.dispose(), false));
     if (g.ruina?.PIEC && (this.film && F.scenka.gra?.id === 'final' || S.kolory.includes('chleb')) && (this.dymT = (this.dymT || 0) - dt) < 0) { this.dymT = .38; const [x, y] = g.ruina.naPlan(1.43, 4.7); if (hypot(x - OX - k.x, OY - y - k.z) < 45) this.cz.pyl(x, y, g.ruina.GDZIE.z + 2.98, 1, .55, '#f0e6da'); }
-
+     
     const G = this.gestT; if (G) { G.t += dt; if (G.co === 'skreca') { const r = atan2(sin(G.kat - a.kat), cos(G.kat - a.kat)); if (a.v < .3) a.kat += kl(r, -1, 1) * min(1, dt * 1.6); if (G.t > 4) this.gestT = null; } else if (G.co === 'kicha') { if (G.t < 1.5) g.pije = .3; else if (!G.byl) { G.byl = true; g.pije = 0; this.ciastoT = 9; this.graj('parsk', {sila: 1}); const D = this.DZIEZA; for (let i = 0; i < 2; i++) this.cz.pyl(D.x, D.y, g.sw.grunt(D.x, D.y) + .55, 10, 1.1, '#fff2d6'); } if (G.t > 3) this.gestT = null; } else if (G.co === 'nos') g.pije = .3; else if (G.co === 'kapie' && (G.n = (G.n || 0) - dt) < 0) { G.n = .7; const m = this.akt.get('mysz'); if (m?.x != null) this.cz.bryzg(m.x, m.y, m.z + .35, .1); } }
     const c = F.celTeraz, zap = c?.prowadzenie === 'zapach' && !g.zajeta && !g.Z && !g.dom.wl; this.zapach.klatka(dt, this.droga, a, g.sw, zap);
   }
@@ -187,12 +197,12 @@ export class Opowiesc {
     if (co === 'kicha' && g.J.tryb === 'kon') { const D = this.DZIEZA, k = this.katDziezy ??= (() => { let naj = 0, n = -9; for (let i = 0; i < 16; i++) { const q = i * PI / 8, d = min(g.sw.odSciany(D.x - cos(q) * 1.6, D.y - sin(q) * 1.6).d, g.sw.odSciany(D.x - cos(q) * 3, D.y - sin(q) * 3).d, 2) - abs(g.sw.grunt(D.x - cos(q) * 1.6, D.y - sin(q) * 1.6) - g.sw.grunt(D.x, D.y)) * 2; if (d > n) { n = d; naj = q; } } return naj; })(); g.przenies(D.x - cos(k) * 1.62, D.y - sin(k) * 1.62, k, 'kon'); }
     if (co === 'nos' || co === 'klepie') this.rekBrudne = true;
   }
-  
+   
   postawMotor() { if (this.o3) return this.o3.motor(); const g = this.gra, K = g.kuznia; if (!K || g.J.tryb === 'motor') return; for (const [s, v] of [[45.4, -6.2], [46.4, -7.2], [44.6, -8.4], [47.5, -8.5]]) { const [x, y] = K.naPlan(s, v); if (g.sw.odSciany(x, y).d > .9) { g.motorStoi = {x, y, kat: K.KOWAL.kat - .9}; return; } } }
-  
+   
   zRuiny() { const g = this.gra, a = g.J.a, q = gdzie(M, {droga: 'sciezka_duzy_staw', u: .34}); if (q && g.ruina && hypot(a.x - g.ruina.GDZIE.x, a.y - g.ruina.GDZIE.y) < 13 && g.sw.odSciany(q.x, q.y).d > .8) g.przenies(q.x, q.y, q.kat, g.J.tryb === 'motor' ? 'motor' : 'kon'); }
   ustawKam(o, na, f, bezKonia = false) { const g = this.gra, c = g.kam, pion = innerHeight > innerWidth; if (this.kadr?.na !== this.na) { this.kadr = {na: this.na || 'piec', a: null, bezKonia, t: 0, zasl: new Set()}; g.nowyCien?.(); } this.kadr.bezKonia = bezKonia; c.position.copy(o); c.up.set(0, 1, 0); c.lookAt(na); f *= pion ? 1.32 : 1; if (abs(c.fov - f) > .01) { c.fov = f; c.updateProjectionMatrix(); } return true; }
-  /** kwestia z polem {"na": ...} albo krok z polem "kadr": na co patrzy kamera */
+   
   kadrNa(dt) {
     if (this.o3 && (this.na === 'kura' || this.na === 'klucz')) return this.o3.kadrNa(this.na, 1 - exp(-(this.naT = (this.naT || 0) + dt) * .8)); const g = this.gra, sw = g.sw, a = g.J.a, na = this.na, P = (x, y, h) => W3(x, y, sw.grunt(x, y) + h), t = this.naT = (this.naT || 0) + dt, u = 1 - exp(-t * .8); { const q = (na === 'bobry' || na === 'bobr') && this.sopo?.kadr(na, u); if (q) return this.ustawKam(P(...q.o), P(...q.na), q.f, hypot(a.x - (q.o[0] + q.na[0]) / 2, a.y - (q.o[1] + q.na[1]) / 2) < 3.6); }
     if (na === 'bobry' || na === 'bobr') { const B = this.bobry, bo = na === 'bobr', k = B.kat + PI + (bo ? -.1 : -.25), d = bo ? 3.2 - u * .3 : 5.6 - u * .6, w = bo ? -1.3 : -.3, x = B.x + cos(B.kat) * w - sin(B.kat) * .3, y = B.y + sin(B.kat) * w + cos(B.kat) * .3; return this.ustawKam(P(x + cos(k) * d, y + sin(k) * d, bo ? .95 : 1.7), P(x, y, bo ? .2 : -.1), 44, hypot(a.x - x - cos(k) * d * .6, a.y - y - sin(k) * d * .6) < 3.4); }
@@ -200,18 +210,18 @@ export class Opowiesc {
     if (na === 'dzieza' && g.J.tryb === 'kon') { const D = this.DZIEZA, k = a.kat + (sw.odSciany(D.x + cos(a.kat + 1.35) * 2.6, D.y + sin(a.kat + 1.35) * 2.6).d > .5 ? 1.35 : -1.35), d = 2.9 - u * .3, x = D.x - cos(a.kat) * .35, y = D.y - sin(a.kat) * .35; return this.ustawKam(P(x + cos(k) * d, y + sin(k) * d, 1.2), P(x, y, .5), 44); }
     if (na === 'silosy') { const B = M.budynki.find(b => b.id === 'silosy') || {}, W = B.obrys; if (!W) return false; let n = 1e9, sx = 0, sy = 0; for (let i = 0; i < W.length; i++) for (let u = 0; u < 1; u += .1) { const x = W[i][0] + (W[(i + 1) % W.length][0] - W[i][0]) * u, y = W[i][1] + (W[(i + 1) % W.length][1] - W[i][1]) * u, d = hypot(x - a.x, y - a.y); if (d < n) { n = d; sx = x; sy = y; } } const k = atan2(sy - a.y, sx - a.x) + .55; return this.ustawKam(P(a.x - cos(k) * 5.6, a.y - sin(k) * 5.6, 1.5), P(a.x + cos(k) * 3, a.y + sin(k) * 3, 2.6 + u * .6), 52); }
     if (na === 'worek' && this.akt.get('mysz')?.x != null) { const m = this.akt.get('mysz'), k = a.kat - 1.15, x = m.x - cos(a.kat) * .3, y = m.y - sin(a.kat) * .3, d = 2.9 - u * .3; m.kat = atan2(sin(a.kat + PI), cos(a.kat + PI)); return this.ustawKam(P(x + cos(k) * d, y + sin(k) * d, .95), P(x, y, .42), 44); }
-    const R = g.ruina; if (R?.naPlan && ['pan', 'karty', 'kopyto'].includes(na) && this.akt.has('nieznajomy')) { const L = (x, y, h) => { const [q, w] = R.naPlan(x, y); return W3(q, w, R.GDZIE.z + h); }; if (na === 'pan') return this.ustawKam(L(2.75 + u * .15, -1.35, 1.12), L(4.85, -2.85, .66), 44, true); if (na === 'karty') return this.ustawKam(L(3.75, -1.75, 1.5), L(4.68, -2.8, .42), 42, true); const n = this.akt.get('nieznajomy').m.kopyto, q = n ? n.getWorldPosition(this._w) : L(4.8, -2.8, .1), k = 2.8 - u * .06, zz = q.z + .12; return this.ustawKam(new T.Vector3(q.x + cos(k) * 1.15, q.y + .36, zz + sin(k) * 1.15), new T.Vector3(q.x, q.y + .06, zz), innerHeight > innerWidth ? 58 : 44, true);  }
+    const R = g.ruina; if (R?.naPlan && ['pan', 'karty', 'kopyto'].includes(na) && this.akt.has('nieznajomy')) { const L = (x, y, h) => { const [q, w] = R.naPlan(x, y); return W3(q, w, R.GDZIE.z + h); }; if (na === 'pan') return this.ustawKam(L(2.75 + u * .15, -1.35, 1.12), L(4.85, -2.85, .66), 44, true); if (na === 'karty') return this.ustawKam(L(3.75, -1.75, 1.5), L(4.68, -2.8, .42), 42, true); const n = this.akt.get('nieznajomy').m.kopyto, q = n ? n.getWorldPosition(this._w) : L(4.8, -2.8, .1), k = 2.8 - u * .06, zz = q.z + .12; return this.ustawKam(new T.Vector3(q.x + cos(k) * 1.15, q.y + .36, zz + sin(k) * 1.15), new T.Vector3(q.x, q.y + .06, zz), innerHeight > innerWidth ? 58 : 44, true);   }
     return false;
   }
-  
+   
   kadrPieca() { const R = this.gra.ruina, [x, y, z] = R.PIEC.paszcza, k = R.PIEC.kat * PI / 180 + PI, s = k + .42, pion = innerHeight > innerWidth, d = pion ? 3.5 : 3.1; this.na = null; if (this.kadr?.na !== 'piec') this.kadr = null; this.ustawKam(W3(x + cos(s) * d, y + sin(s) * d, z + .55), W3(x, y, z + (pion ? .1 : .32)), 46, true); this.kadr.na = 'piec'; }
   kadrWiader(dt) { this.wiT = (this.wiT || 0) + dt; const q = this.sopo?.kadr('wiadra', 1 - exp(-this.wiT * .5)); if (!q) return false; this.na = null; if (this.kadr?.na !== 'wiadra') this.kadr = null; this.ustawKam(W3(q.o[0], q.o[1], q.z), W3(q.na[0], q.na[1], q.nz), q.f, true); this.kadr.na = 'wiadra'; return true; }
   polano(nr) { const g = this.gra, m = rzecz('polano'), c = g.kam, a = new T.Vector3(.75, -.7, -1.5).applyMatrix4(c.matrixWorld), [x, y, z] = g.ruina.PIEC.paszcza; m.position.copy(a); g.scena.add(m); (this.lec ||= []).push({m, a, b: W3(x, y + .35, z - .12), t: 0, kat: random() * 3, nr}); }
-
+   
   naWynik(w) { if (this.wl) this.wyniki.push([w.id, {ukonczone: true, czas: w.razem, zrzutki: w.bledy}]); }
   przerwane(Z) { if (this.wl && Z?.stan === 'jazda' && Z.t > 4) this.wyniki.push([Z.id, {ukonczone: false}]); }
   poZawodach() { if (!this.wl || !this.F) return; const L = this.wyniki, c = this.F.celTeraz; this.wyniki = []; const dobry = L.find(q => q[1].ukonczone && c?.trasa === q[0]); if (dobry) { const a = this.gra.J.a; this.F.gracz = {x: a.x, y: a.y, kat: a.kat, predkosc: 0, tryb: this.gra.J.tryb}; this.F.wynik(...dobry); return; } for (const q of L) { const w = this.F.wynik(...q); if (w.zaliczone) return; } }
-
+   
   przed() { if (!this.wl) return; const U = S.U, k = this.kopia; k.n = U.uNasyc.value; k.k.copy(U.uMgla.value); k.p.copy(U.uMglaP.value); const n = this.nas; U.uNasyc.value *= n; if (n < .98) { const c = U.uMgla.value, l = c.r * .21 + c.g * .72 + c.b * .07; c.setRGB(l + (c.r - l) * n, l + (c.g - l) * n, l + (c.b - l) * n); } const m = this.mgla; if (m > .01) { U.uMglaP.value.x *= 1 - .75 * m; U.uMglaP.value.y += .016 * m; } k.jest = true; }
   po() { const k = this.kopia; if (!k.jest) return; k.jest = false; S.U.uNasyc.value = k.n; S.U.uMgla.value.copy(k.k); S.U.uMglaP.value.copy(k.p); }
 }

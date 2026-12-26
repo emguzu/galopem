@@ -1,4 +1,4 @@
-
+ 
 import {M, rzutNaLinie} from '../mapa.js';
 import {Kreska as Zbior} from './bajka.js';
 import {RAD, PI, TAU, sin, cos, max, min, abs, hypot, round, mix, okrag} from './baza.js';
@@ -9,7 +9,7 @@ export default function (H) {
     z.w(o.x, o.y, 0, o.kat, () => { const h0 = (x, y) => { const q = z.plan(x, y); return H(q[0], q[1]); }, a = o.dl / 2, b = o.szer / 2;
       if (o.typ === 'zagroda') {
         const V = [[-a, -b], [a, -b], [a, b], [-a, b]]; for (let i = 0; i < 4; i++) { const p = V[i], q = V[(i + 1) % 4], L = hypot(q[0] - p[0], q[1] - p[1]), n = round(L / 1.85), u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], gm = i === 0 ? n >> 1 : -1; for (let k = 0; k < n; k++) { const f = s => { const x = p[0] + u[0] * L * s / n, y = p[1] + u[1] * L * s / n; return [x, y, h0(x, y)]; }, A = f(k), B = f(k + 1); bal(z, [A[0], A[1], A[2] - .3], [A[0] + z.los(-.04, .04), A[1] + z.los(-.04, .04), A[2] + 1.3], k === gm || k === gm + 1 ? .1 : .075, {c: D}); if (k === gm) { z.w(B[0], B[1], B[2], (atan(u)) + 118, () => { for (const h of [.3, .62, .95]) bal(z, [0, 0, h], [L / n * .96, 0, h], .04, {c: D2}); bal(z, [L / n * .9, 0, .2], [L / n * .9, 0, 1.08], .045, {c: D2}); bal(z, [.08, 0, .2], [L / n * .9, 0, 1.0], .035, {c: D2}); }); continue; } for (const h of [.38, .74, 1.1]) bal(z, [A[0] - u[0] * .15, A[1] - u[1] * .15, A[2] + h + z.los(-.04, .04)], [B[0] + u[0] * .15, B[1] + u[1] * .15, B[2] + h + z.los(-.04, .04)], .05, {c: z.z(D, D2)}, .042); } }
-
+         
         z.w(-a * .42, b * .35, h0(-a * .42, b * .35), 6, () => { for (const x of [-1, 1]) { bal(z, [x, -.5, 0], [x, .5, 1.45], .05); bal(z, [x, .5, 0], [x, -.5, 1.45], .05); } for (const s of [-1, 1]) for (let i = 0; i < 9; i++) z.blisko(() => bal(z, [-.96 + i * .24, s * .06, .62], [-.96 + i * .24, s * .46, 1.4], .02, {c: D2})); z.box(0, 0, .5, 2.1, .3, .08, {t: 'deski', c: D, spod: 1}); for (let i = 0; i < 5; i++) z.glaz(-.75 + i * .37, z.los(-.05, .05), 1.2, .36, .42, .34, {c: z.z('#d6b75c', '#c9a94e', '#b9a552'), t: 'slama', d: 0}); });
         z.w(a * .45, b * .45, h0(a * .45, b * .45), 0, () => { z.box(0, 0, .08, 1.9, .52, .36, {t: 'belka', c: D, zw: [1, 1.12], pom: 'g'}); z.quad([-.93, -.27, .4], [.93, -.27, .4], [.93, .27, .4], [-.93, .27, .4], {c: '#5f8f97'}); for (const s of [-1, 1]) { z.box(s * .7, 0, 0, .12, .62, .1, {c: '#6b4a30'}); z.belka([-.95, s * .28, .45], [.95, s * .28, .45], .05, {c: D2}); } });
       } else {
@@ -19,7 +19,7 @@ export default function (H) {
   return W;
 }
 const atan = u => Math.atan2(u[1], u[0]) / RAD;
-
+ 
 function wozek(z) {
   z.plama(0, 0, 1.5, .95).kol(0, 0, 1.5); const C = '#5f8f7c', J = '#f3ead2', L = 2.7, w = 1.55, zp = .82, hs = 1.55; for (const x of [-.85, .85]) for (const s of [-1, 1]) { const r = .42; z.os(x, s * .78 - .04, r, [[r * .82, 0], [r, 0], [r, .08], [r * .82, .08], [r * .82, 0]], 16, {c: '#7a4a30', t: 'belka'}); z.os(x, s * .78 - .07, r, [[0, 0], [.08, 0], [.08, .14], [0, .14]], 8, {c: '#3a3436'}); okrag(8, a => z.belka([x, s * .78, r], [x + cos(a) * r * .86, s * .78, r + sin(a) * r * .86], .035, {c: '#c9563a', bezk: 1})); }
   z.box(0, 0, .58, L, .9, .16, {c: '#6b4a30', t: 'belka', spod: 1}); z.box(0, 0, zp - .08, L + .1, w + .06, .1, {t: 'deski', c: '#8a6442', spod: 1}); for (const s of [-1, 1]) z.quad(...(s < 0 ? [[-L / 2, -w / 2, zp], [L / 2, -w / 2, zp], [L / 2, -w / 2, zp + hs], [-L / 2, -w / 2, zp + hs]] : [[L / 2, w / 2, zp], [-L / 2, w / 2, zp], [-L / 2, w / 2, zp + hs], [L / 2, w / 2, zp + hs]]), {t: 'deski', c: C, obr: true});

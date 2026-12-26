@@ -1,15 +1,15 @@
-
-
+ 
+ 
 import {Bud, V} from './kepy.js'; import {UV} from './atlas.js';
 const {PI, sin, cos, sqrt, max, min, abs, round} = Math, Y = V(0, 1, 0), pora3 = (wiosna, lato, jesien) => ({wiosna, lato, jesien});
 const Z = ['#4c7f3a', '#5f9443', '#77a84f'], Z2 = ['#4c7f3a', '#5f9443'], ZJ = ['#8f9a3c', '#b3a33e', '#c9a243'], ZW = ['#6ca347', '#86b955'];
 const prosty = (nn, a = V(), b = V()) => { a.crossVectors(Y, nn).normalize(); b.crossVectors(nn, a); return [a, b]; };
 
 export const GAT = {
-
-
+   
+   
   annabelle: {R: .6, zas: 11, cien: 1, sr: '#a9c45a', lisc: pora3(['#79ad4c', '#8cbb58'], ['#4f8a3c', '#64a049', '#74ac50'], ['#436d36', '#527d3c', '#6f8c46']), kwiat: pora3(['#c2dc83'], ['#f4f6ea', '#fdfdf6'], ['#ddd8b2', '#e8e2c4', '#d2d2a4']), b(B, p, l) {
-
+     
     const w = p === 'wiosna', H = w ? .82 : 1, PL = q => { q.z *= q.z < 0 ? .72 : .84; return q; }; B.rdzen(.44, H * .8, {t: .3, k: l ? 1 : 2, m: l ? 5 : 6});
     B.kopula(l ? 26 : 66, .6, H, (q, od, h) => { PL(q); const L = B.los, nn = od.clone().add(V((L() - .5) * .85, (L() - .4) * .85, (L() - .5) * .85)).normalize(), [a, b] = prosty(nn), f = (L() - .5) * 1.2, s = (l ? .26 : .18) * (.8 + L() * .4), t = (.5 + .5 * min(1, h * 1.5 + .1)) * (.86 + L() * .26), J = p === 'jesien' && L() < .12 ? [1.7, 1.25, .7] : [.97, 1, .95];
       B.karta('galaz_h', q, a.clone().multiplyScalar(cos(f) * s).addScaledVector(b, sin(f) * s), b.clone().multiplyScalar(cos(f) * s).addScaledVector(a, -sin(f) * s), {t: J.map(e => e * t), n: od.clone().multiplyScalar(1.1).add(nn.multiplyScalar(.5)).normalize(), w: .1 * (.3 + h), dol: .8}); }, {plat: .16});
@@ -24,7 +24,7 @@ export const GAT = {
   }},
   hortensja_rozowa: {R: .48, zas: 9, cien: 1, sr: '#ffd9e8', lisc: pora3(ZW, ['#3f7436', '#4f863d'], ['#8a7a3a', '#7a4a3a']), kwiat: pora3(['#b7cc7a'], ['#e0528d', '#ee77a6'], ['#b86a86', '#a88a6a']), b(B, p, l) { B.rdzen(.38, .6); B.listowie('galaz_h', l ? 18 : 40, .48, .78, l ? .24 : .17); if (p !== 'wiosna') B.kopula(l ? 9 : 16, .5, .88, (q, od) => { const r = .085 + B.los() * .03; B.bil('kula', q.addScaledVector(od, .03), r, r * .8); }, {od: .2}); }},
 
-
+   
   rozanecznik: {R: .7, zas: 11, cien: 1, sr: '#c9b23c', lisc: pora3(['#3f6d3a', '#56823f'], ['#37652f', '#457a38', '#5b8f45'], ['#37602f', '#4d7439']), kwiat: ['#f6dbe6', '#fbeef2', '#efc3d6'], odm: {jasny: {}, lila: {kwiat: ['#d9c3e6', '#e8dcf0']}, amarant: {kwiat: ['#d02764', '#e23f78', '#b81c56']}}, b(B, p, l) {
     const H = 1.18; B.rdzen(.6, H * .82, {t: .26, k: l ? 1 : 2}); B.listowie('galaz_r', l ? 32 : 84, .7, H, l ? .24 : .165, {roz: .5, plat: .1});
     if (p === 'wiosna') B.kopula(l ? 20 : 36, .73, H * 1.03, (q, od) => { const r = (.1 + B.los() * .035) * (l ? 1.12 : 1); B.bil('baldach', q.addScaledVector(od, .025), r, r * .95, {k: .9 + B.los() * .14, w: .08}); }, {plat: .1});
@@ -34,15 +34,15 @@ export const GAT = {
     const H = .92; B.rdzen(.27, H * .62, {k: 1, m: 5, t: .28}); B.listowie('galaz_ro', l ? 20 : 46, .38, H * .92, l ? .2 : .14, {roz: 1.1, plat: .26, w: .16}); for (let i = 0; i < (l ? 2 : 6); i++) { const a = i * 2.4; B.lodyga(V(cos(a) * .05, 0, sin(a) * .05), V(cos(a) * .24, H * .8, sin(a) * .24), .009, .5); }
     B.kopula(pora3(l ? 4 : 7, l ? 14 : 27, l ? 6 : 11)[p], .42, H * 1.04, (q, od, h, i) => { const r = (.052 + B.los() * .024) * (l ? 1.25 : 1); q.addScaledVector(od, .04 * B.los()); B.bil('roza', q, r, r, {k: .86 + B.los() * .2, w: .24}); if (!l && i % 3 === 0) B.bil('roza', q.clone().add(V(r * 1.3, -r * .7, 0)), r * .7, r * .7, {k: .8, w: .24}); }, {od: .16, plat: .28});
   }},
-
+   
   roza_pnaca: {R: .95, zas: 14, cien: 1, sr: '#e8c24a', lisc: pora3(['#7ba04a', '#8a9a4a'], ['#33602f', '#437637', '#578d43'], ['#6a7a3c', '#8a803a']), kwiat: ['#b01028', '#cc1c34', '#8f0c22'], b(B, p, l) {
-    const SZ = y => y < .9 ? .42 + y * .42 : .8 + .17 * sin((y - .9) * 1.55), los = B.los;
+    const SZ = y => y < .9 ? .42 + y * .42 : .8 + .17 * sin((y - .9) * 1.55), los = B.los;  
     for (let i = 0; i < (l ? 3 : 6); i++) { let q = V((i - 2.5) * .07, 0, .06); for (let j = 1; j <= 4; j++) { const r = V((i - 2.5) * .24 * j / 2.2 + sin(j * 2 + i) * .08, j * .64, .1 + .05 * (j % 2)); B.lodyga(q, r, .013, .24); q = r; } }
     const poz = (i, m, y0 = .12) => { const u = (i + .5) / m, y = y0 + (2.75 - y0) * u ** .8, x = (los() * 2 - 1), gl = .1 + .4 * los() * sqrt(max(.1, 1 - x * x)) * min(1, (2.95 - y) * 1.4); return V(x * SZ(y) * (y > 2.3 ? 1 - (y - 2.3) * .9 : 1), y + (los() - .5) * .22, gl); };
     const lis = (q, s, t) => { const nn = V(q.x * .6 + (los() - .5) * .9, .3 + (los() - .5) * .7, 1).normalize(), [a, b] = prosty(nn); B.karta('galaz_ro', q, a.multiplyScalar(s), b.multiplyScalar(los() < .4 ? -s : s), {t, n: nn, w: .07}); };
-    for (let i = 0, n = l ? 26 : 60; i < n; i++) { const q = poz(i, n); q.z = .05; lis(q, l ? .3 : .22, .26 + los() * .12); }
+    for (let i = 0, n = l ? 26 : 60; i < n; i++) { const q = poz(i, n); q.z = .05; lis(q, l ? .3 : .22, .26 + los() * .12); }  
     for (let i = 0, n = l ? 64 : 210; i < n; i++) { const q = poz(i, n); lis(q, (l ? .23 : .135) * (.8 + los() * .4), .36 + q.z * 1.25 + los() * .3); }
-    const GR = []; for (let i = 0; i < (l ? 3 : 8); i++) { const s = i % 2 ? 1 : -1, y = 1.35 + i * .17, P = V(s * SZ(y) * .75, y, .28), K = V(s * (SZ(y) + .28 + los() * .16), y + .12 - los() * .3, .42); B.lodyga(P, K, .008, .4); for (let j = 1; j < 5; j++) lis(P.clone().lerp(K, j / 4.5), .1, .8); GR.push(K); }
+    const GR = []; for (let i = 0; i < (l ? 3 : 8); i++) { const s = i % 2 ? 1 : -1, y = 1.35 + i * .17, P = V(s * SZ(y) * .75, y, .28), K = V(s * (SZ(y) + .28 + los() * .16), y + .12 - los() * .3, .42); B.lodyga(P, K, .008, .4); for (let j = 1; j < 5; j++) lis(P.clone().lerp(K, j / 4.5), .1, .8); GR.push(K); }  
     for (let i = 0, k = pora3(4, l ? 15 : 24, l ? 4 : 7)[p]; i < k; i++) { const q = poz(i, k, .95); q.z += .13; GR.push(q); }
     for (const q of p === 'wiosna' ? GR.slice(-4) : p === 'jesien' ? GR.filter((_, i) => i % 2) : GR) for (let j = 0, n = l ? 2 : 3 + los() * 3.4 | 0; j < n; j++) { const a = j * 2.4 + q.x * 9, d = j ? .085 : 0, r = (.05 + los() * .022) * (l ? 1.4 : 1); B.bil('roza', V(q.x + cos(a) * d, q.y + sin(a) * d * .8 - j * .012, q.z + .02 * (j % 2)), r, r * .92, {k: .74 + los() * .36, w: .1, kat: (los() - .5) * .9}); }
   }},
@@ -59,20 +59,20 @@ export const GAT = {
     for (const [y, r, m] of [[.72, .62, .4], [1.02, .58, .35], [1.3, .36, .25]]) B.kopula(round((l ? 26 : 56) * m), r, .22, (q, od) => { q.y += y; const nn = od.clone().add(V((B.los() - .5) * .7, 1, (B.los() - .5) * .7)).normalize(), a = V().crossVectors(V(B.los() - .5, .1, B.los() - .5), nn).normalize(), b = V().crossVectors(nn, a), s = l ? .27 : .19; B.karta('klon', q, a.multiplyScalar(s), b.multiplyScalar(s), {t: .75 + .3 * (y - .6), n: nn, w: .14}); }, {plat: .3});
   }},
   jalowiec: {R: .6, zas: 7, cien: 0, lisc: ['#5c8a86', '#6f9c94', '#4f7a72'], kwiat: ['#fff'], b(B, p, l) { B.spirala(l ? 14 : 34, .3, (x, z, a, f, q) => B.luk('paproc', {az: a, x, z, dl: .5 + q * .15, sz: .1, e0: 38 - f * 25, e1: -8, seg: 2, t: .7 + q * .4, w: .05})); }},
-
+   
   winobluszcz: {R: .75, zas: 12, cien: 1, lisc: pora3(['#9a6a40', '#86a04a'], ['#4a8038', '#5f9644', '#3f7034'], ['#8c1f34', '#b32a38', '#6f1a34', '#c94436']), kwiat: ['#fff'], b(B, p, l) {
     B.karta('kora', V(0, 1, 0), V(.62, 0, 0), V(0, 1, 0), {t: .22, lis: 2, n: V(0, .3, 1), w: 0});
     for (let i = 0, n = l ? 40 : 110; i < n; i++) { const s = B.los() < .5 ? 1 : -1, q = V((B.los() * 2 - 1) * .72, .05 + 2.1 * (i + .5) / n + (B.los() - .5) * .16, s * (.06 + B.los() * .16)), nn = V((B.los() - .5) * .8, .3 + (B.los() - .5) * .5, s).normalize(), [a, b] = prosty(nn), r = l ? .24 : .16; B.karta('klon', q, a.multiplyScalar(r), b.multiplyScalar(-r), {t: .6 + abs(q.z) * 2 + B.los() * .16, n: nn, w: .05}); }
   }},
-  slup_pnacza: {R: .4, zas: 11, cien: 1, sr: '#f4d050', lisc: pora3(['#8fae48'], ['#4a8038', '#5f9644'], ['#8c1f34', '#b34a38', '#c97a36']), kwiat: ['#f0913a', '#f6b060'], odm: {bluszcz: {lisc: ['#2f5f34', '#3f7440', '#54884a']}}, b(B, p, l) {
+  slup_pnacza: {R: .4, zas: 11, cien: 1, sr: '#f4d050', lisc: pora3(['#8fae48'], ['#4a8038', '#5f9644'], ['#8c1f34', '#b34a38', '#c97a36']), kwiat: ['#f0913a', '#f6b060'], odm: {bluszcz: {lisc: ['#2f5f34', '#3f7440', '#54884a']}}, b(B, p, l) {  
     for (let i = 0, n = l ? 26 : 74; i < n; i++) { const u = (i + .5) / n, a = i * 2.4, r = (.2 + .12 * sin(u * 9)) * (1.25 - u * .5), nn = V(cos(a), .3 + (B.los() - .5) * .5, sin(a)).normalize(), [x, y] = prosty(nn), s = l ? .22 : .15; B.karta('klon', V(cos(a) * r, .05 + u * 2.9, sin(a) * r), x.multiplyScalar(s), y.multiplyScalar(-s), {t: .7 + B.los() * .35, n: nn, w: .04}); } }},
   wierzba_kulista: {R: 1.7, zas: 16, cien: 1, lisc: pora3(['#a9c456', '#bcd062'], ['#7fa04c', '#92b254', '#a5bf5e'], ['#c9b848', '#d9c454']), kwiat: ['#fff'], b(B, p, l) {
     for (let i = 0; i < 5; i++) { const a = i * 1.257; B.lodyga(V(cos(a) * .06, 0, sin(a) * .06), V(cos(a) * .8, 2.5, sin(a) * .8), .05, .45); } B.rdzen(1.05, 2.5, {t: .34, m: 7, k: 3});
     B.listowie('galaz_d', l ? 70 : 230, 1.48, 3.3, l ? .56 : .32, {t: .95, dol: .14, plat: .16, roz: 1}); B.kopula(l ? 14 : 60, 1.48, 3.35, (q, od, h) => { const a = V(-od.z + (B.los() - .5), 0, od.x + (B.los() - .5)).normalize(), s = l ? .4 : .27; B.karta('zdzbla', q.addScaledVector(od, .02), a.multiplyScalar(s), V(od.x * .3, s * (h > .7 ? .8 : -.9), od.z * .3), {t: .6 + h * .5 + B.los() * .2, n: od, w: .16 * h + .05}); }, {dol: .2, plat: .12});
   }},
 
-
-
+   
+   
   marcinek: {R: .32, zas: 9, cien: 0, sr: '#f2cf5a', lisc: pora3(['#6fa04a', '#7dae52'], ['#4c7c3a', '#5a8c42'], ['#3f6a34', '#4c763a']), kwiat: ['#6a58e4', '#7b6aee', '#5a4ad2'], odm: {jasny: {kwiat: ['#9a8cf2', '#8a7eec']}}, b(B, p, l) {
     const H = p === 'wiosna' ? .26 : .42; B.rdzen(.27, H * .8, {t: .34, k: l ? 1 : 2}); if (p !== 'jesien') { B.listowie('galaz_d', l ? 16 : 46, .32, H, l ? .14 : .09, {plat: .2, roz: 1, dol: .2}); return B.spirala(l ? 0 : 9, .26, (x, z, a, f, q) => B.karta('galaz_z', V(x, H * (1.02 - f * .3), z), V(cos(a + q) * .06, 0, sin(a + q) * .06), V(x * .3, .09, z * .3), {t: .95 + q * .2, lis: 2, w: .1})); }
     B.listowie('galaz_d', l ? 8 : 24, .3, H * .86, l ? .12 : .08, {plat: .2, roz: 1, t: .85, dol: .22});
@@ -119,7 +119,7 @@ export const GAT = {
   }},
   malwa: {R: .3, zas: 12, cien: 1, sr: '#f4e08a', lisc: pora3(ZW, ['#5f9443', '#74a64e'], ['#77853f', '#94934a']), kwiat: pora3(['#efb6cb'], ['#efb6cb', '#e592b2'], ['#9a7a52', '#84683f']), odm: {rozowa: {}, biala: {kwiat: pora3(['#fff'], ['#fbf6ee', '#ffffff'], ['#9a7a52', '#84683f'])}, bordo: {kwiat: pora3(['#7d1a3a'], ['#7d1a3a', '#952648'], ['#9a7a52', '#84683f'])}}, b(B, p, l) {
     B.spirala(l ? 8 : 17, .24, (x, z, a, f, q) => B.tarcza('tarcza', x * 1.15, .12 + (1 - f) * .28 + q * .08, z * 1.15, a, .12 + q * .05, {od: -1, t: .7 + q * .35, w: .08})); if (p === 'wiosna') return;
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 2; i++) {  
       const a = i * 2.6 + .4, x = cos(a) * .1, z = sin(a) * .1, h = i ? 1.28 : 1.68, w = q => .24 * (q.y / 2) ** 2, W = V(x * 1.5, h / 2 + .06, z * 1.5), G = V(x * .5, h / 2, z * .5);
       if (p === 'jesien') { B.lodyga(V(x, 0, z), V(x * 2, h, z * 2), .011, .7); for (const f of l ? [0] : [0, PI / 2]) B.karta('kita', V(x * 1.7, h * .62, z * 1.7), V(cos(f + a) * .1, 0, sin(f + a) * .1), V(x * .3, h * .4, z * .3), {k: .8 + B.los() * .3, w, n: V(cos(f + a + 1.57) * .5, .7, .4).normalize(), lis: 2}); for (let j = 0; j < (l ? 3 : 5); j++) B.tarcza('tarcza', x + (j % 2 - .5) * .16, .3 + j * .17, z, j * 2.4, .06, {od: -1, t: .8, w: .1}); continue; }
       for (const f of l ? [0] : [0, PI / 2]) B.karta('malwa', W, V(cos(f + a) * .17, 0, sin(f + a) * .17), G, {k: .92 + B.los() * .14, w, n: V(cos(f + a + 1.57) * .5, .6, sin(f + a + 1.57) * .5).normalize(), lis: l ? 2 : 1, dol: .75}); }
@@ -129,7 +129,7 @@ export const GAT = {
   irys: {R: .25, zas: 8, cien: 0, sr: '#f4d44a', lisc: pora3(['#5f9a52', '#74aa5a'], ['#5a9048', '#6b9e50'], ['#b8a040', '#a89048']), kwiat: ['#5a5ac8', '#7474dc', '#4a48b4'], odm: {syberyjski: {}, zolty: {kwiat: ['#f7cf1e', '#fbdc48']}, bialy: {kwiat: ['#f8f6f0']}}, b(B, p, l) {
     B.wstegi(l ? 10 : 20, .7, l ? .021 : .014, {e0: 90, e1: 52, seg: 2, R: .13, ep: 2}); if (p === 'wiosna') for (let i = 0; i < (l ? 4 : 7); i++) { const a = i * 2.4, r = .06 + .025 * i, q = V(cos(a) * r, .64 + B.los() * .14, sin(a) * r); if (!l) B.lodyga(V(cos(a) * .03, 0, sin(a) * .03), q, .006); B.bil('irys', q, .066, .072, {k: .9 + B.los() * .16, w: .22}); }
   }},
-
+   
   hosta: {R: .36, zas: 9, cien: 0, sr: '#c9b8e6', lisc: pora3(['#6fa84a'], ['#4d8a40', '#5f9a48'], ['#d9b83c', '#c9b048', '#a9b048']), kwiat: ['#f0e8b4', '#e8dc94'], odm: {brzeg: {lisc: pora3(['#6fa84a'], ['#4d8a40', '#5f9a48'], ['#4f7f3c', '#5f8d42', '#7c9848']), kwiat: pora3(['#f0e8b4'], ['#f0e8b4', '#e8dc94'], ['#eee0a0', '#e8d070'])}, sina: {lisc: pora3(['#6f9f94'], ['#5a8a86', '#6b9a92'], ['#c9b860', '#8fa078']), kwiat: pora3(['#6f9f94'], ['#6b9a92'], ['#b0ac70'])}, zielona: {lisc: pora3(['#6fa84a'], ['#4d8a40', '#5f9a48'], ['#5f8d42', '#a9a548']), kwiat: pora3(['#7fb452'], ['#6ba550'], ['#b0a848'])}}, b(B, p, l) {
     const s = p === 'wiosna' ? .8 : 1; B.spirala(l ? 13 : 27, .06, (x, z, a, f, q) => B.luk('hosta', {az: a, x, z, dl: (.34 + f * .16) * (.86 + q * .28) * s, sz: (.1 + f * .045) * s, e0: 84 - f * 36, e1: -8 - f * 42, seg: l ? 2 : 3, t: p === 'jesien' && q < .3 ? [2.1, 1.35, .8] : .8 + q * .24 + (1 - f) * .1, k: .9 + q * .16, dol: .42, w: .14, ep: 1.5}));
   }},
@@ -142,7 +142,7 @@ export const GAT = {
   }},
   parzydlo: {R: .48, zas: 9, cien: 1, lisc: pora3(ZW, Z2, ZJ), kwiat: pora3(['#f4efd8'], ['#f7f2dc', '#fffbea'], ['#a88a5a']), b(B, p, l) { B.rdzen(.3, .5, {k: 1}); B.listowie('galaz_z', l ? 12 : 26, .46, .8, l ? .22 : .16, {roz: 1}); if (p !== 'wiosna') B.spirala(l ? 6 : 11, .32, (x, z, a, f, q) => B.karta('wiecha', V(x * 1.15, .74 + (1 - f) * .24 + q * .16, z * 1.15), V(cos(q * 6) * .11, 0, sin(q * 6) * .11), V(x * .22, .27, z * .22), {k: .9 + q * .12, w: .26, n: V(x, .8, z).normalize(), lis: 2})); }},
   jezyczka: {R: .4, zas: 9, cien: 0, sr: '#a86a14', lisc: pora3(ZW, Z2, ZJ), kwiat: ['#f4b61e', '#fbc83c'], b(B, p, l) { B.spirala(l ? 7 : 13, .26, (x, z, a, f, q) => B.tarcza('tarcza', x * 1.2, .34 - f * .12 + q * .05, z * 1.2, a, .17, {od: -1, poch: .6, t: .72 + q * .3, w: .1})); if (p === 'lato') for (let i = 0; i < (l ? 3 : 5); i++) { const a = i * 2.4; for (const f of l ? [0] : [0, 1.57]) B.karta('wiecha', V(cos(a) * .13, .92 + .1 * (i % 2), sin(a) * .13), V(cos(f + a) * .06, 0, sin(f + a) * .06), V(cos(a) * .03, .33, sin(a) * .03), {k: .9 + B.los() * .14, w: .28, n: V(0, .8, .4), lis: 2}); } }},
-
+   
   zawilec: {R: .32, zas: 8, cien: 0, sr: '#e8b92c', lisc: pora3(ZW, Z2, ['#5a803c', '#7a8a42']), kwiat: ['#fdfbf4', '#f7eef0'], b(B, p, l) {
     B.listowie('galaz_z', l ? 9 : 20, .32, .36, l ? .17 : .13, {roz: .8}); if (p === 'wiosna') return;
     for (let i = 0, n = p === 'lato' ? 5 : l ? 9 : 15; i < n; i++) { const a = i * 2.4, r = .27 * sqrt(i / n), q = V(cos(a) * r * 1.2, .62 + B.los() * .28, sin(a) * r * 1.2); if (!l) B.lodyga(V(cos(a) * r * .5, .15, sin(a) * r * .5), q, .004, .7); B.kwiat('rudbekia', q, l ? .058 : .048, V(cos(a) * .7, .6, sin(a) * .7), {k: .95 + B.los() * .07, w: .3}); }
@@ -152,7 +152,7 @@ export const GAT = {
   barwinek: {R: .3, zas: 6, cien: 0, sr: '#ffffff', lisc: ['#3f7038', '#4d8240'], kwiat: ['#7c86dc', '#929bea'], b(B, p, l) { B.spirala(l ? 8 : 18, .32, (x, z, a, f, q) => B.karta('galaz_d', V(x, .06 + q * .05, z), V(cos(a) * .12, .03, sin(a) * .12), V(-sin(a) * .12, .03, cos(a) * .12), {t: .7 + q * .4, n: Y, lis: 2, w: .02})); if (p === 'wiosna') B.spirala(8, .3, (x, z) => B.kwiat('nagietek', V(x, .14, z), .024, Y)); }},
   cyklamen: {R: .16, zas: 6, cien: 0, sr: '#a02a5a', lisc: ['#5a8250', '#6f9560'], kwiat: ['#e07ab0', '#ee9cc6'], b(B, p, l) { B.spirala(l ? 5 : 9, .13, (x, z, a, f, q) => B.tarcza('zurawka', x, .05, z, a, .045, {od: -1, poch: .3, t: .8 + q * .3})); if (p === 'jesien') B.spirala(l ? 4 : 8, .1, (x, z, a, f, q) => B.bil('krokus', V(x, .12 + q * .03, z), .022, .034)); }},
 
-
+   
   kostrzewa: {R: .2, zas: 8, cien: 0, lisc: pora3(['#7f9ea6', '#8fadb2'], ['#64899e', '#789db0', '#557a92'], ['#6f8f9c', '#7f9aa2']), kwiat: ['#d8c892', '#c9b67e'], b(B, p, l) {
     B.rdzen(.11, .13, {k: 1, m: 5, t: .5}); B.spirala(l ? 5 : 13, .05, (x, z, a, f, q) => { const u = V(cos(a) * f * 1.15, 1.02 - f * .55, sin(a) * f * 1.15).normalize(), h = (.125 + q * .03) * (l ? 1.1 : 1), s = V(-sin(a), 0, cos(a)).multiplyScalar(h * 1.12); B.karta('igly', V(x, -.01, z).addScaledVector(u, h), s, u.multiplyScalar(h), {t: [.84 + q * .3, .9 + q * .28, .8 + q * .3], n: V(cos(a) * f, .9, sin(a) * f).normalize(), lis: 2, dol: .55, w: .1}); });
     if (!l) B.wstegi(16, .25, .0035, {e0: 86, e1: 12, seg: 2, R: .06, t: 1.05});
@@ -163,19 +163,19 @@ export const GAT = {
   rozplenica: {R: .4, zas: 9, cien: 0, lisc: pora3(ZW, ['#6f9a48', '#82aa50'], ['#d0a44a', '#c08f42', '#dcb85a']), kwiat: pora3(['#d9c0a0'], ['#d6b79a', '#c9a48c'], ['#cfa27a', '#b98a68']), b(B, p, l) { B.spirala(l ? 12 : 24, .08, (x, z, a, f, q) => B.luk('zdzbla', {az: a, x, z, dl: .54 + q * .12, sz: .14, e0: 86 - f * 34, e1: 20 - f * 70, seg: l ? 2 : 3, t: .78 + q * .3, w: .22, dol: .55})); if (p !== 'wiosna') B.spirala(l ? 7 : 15, .1, (x, z, a, f, q) => B.luk('kita', {az: a, x, z, dl: .7 + q * .1, sz: .055, e0: 84 - f * 24, e1: 38 - f * 36, seg: 2, k: .85 + q * .3, w: .32, dol: .8})); }},
   miskant: {R: .52, zas: 12, cien: 1, lisc: pora3(ZW, ['#6b9a4c', '#7dab56'], ['#d0a04a', '#c98a40', '#b8743a']), kwiat: pora3(['#e6d6c0'], ['#c98a80', '#d9a494'], ['#efe0cc', '#f7ecdc']), b(B, p, l) { const H = p === 'wiosna' ? .9 : 1.45; B.spirala(l ? 14 : 28, .16, (x, z, a, f, q) => B.luk('zdzbla', {az: a, x, z, dl: H * (.85 + q * .25), sz: .24, e0: 88 - f * 14, e1: 40 - f * 70, seg: l ? 2 : 3, t: .75 + q * .32, w: .26, ep: 1.8})); if (p !== 'wiosna') B.spirala(l ? 6 : 12, .24, (x, z, a, f, q) => { const h = 1.3 + q * .22; B.lodyga(V(x * .8, .5, z * .8), V(x * 1.5, h, z * 1.5), .012, .9); for (const g of l ? [0] : [0, 1.57]) B.karta('pioropusz', V(x * 1.6, h + .12, z * 1.6), V(cos(a + g) * .15, 0, sin(a + g) * .15), V(x * .4, .24, z * .4), {k: .9 + q * .16, w: .34, n: V(x, .8, z).normalize()}); }); }},
 
-
+   
   glaz: {R: .5, zas: 14, cien: 1, lisc: ['#9a938a', '#a89f94', '#8d8a88'], kwiat: ['#fff'], b(B, p, l) { B.kamien(.5, .5, l ? 6 : 9, l ? 2 : 3, .2); }},
   otoczak: {R: .1, zas: 6, cien: 0, lisc: ['#a59d93', '#b5a99c', '#93908d', '#b39a8c', '#8a8580', '#bdb6aa'], kwiat: ['#fff'], b(B, p, l) { B.otoczak(.15, .13, l ? 5 : 8, l ? 2 : 3, .09); }},
-
+   
   lawka_deska: {R: .1, zas: 14, cien: 0, lisc: ['#b3a48e', '#a89a86'], kwiat: ['#fff'], b(B, p, l) { const [u0, v0, u1, v1] = UV.kamien, X = [0, 0, 0, 0]; for (const [n, a, b, t] of [[V(0, 1, 0), V(.85, 0, 0), V(0, 0, -.15), 1.06], [V(0, 0, 1), V(.85, 0, 0), V(0, .03, 0), .7], [V(0, 0, -1), V(-.85, 0, 0), V(0, .03, 0), .6], [V(1, 0, 0), V(0, 0, -.15), V(0, .03, 0), .74], [V(-1, 0, 0), V(0, 0, .15), V(0, .03, 0), .74]]) { const s = V(0, .455, 0).add(V(n.x * .85, n.y * .03, n.z * .15)), I = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => B.w(s.clone().addScaledVector(a, i).addScaledVector(b, j), n, i < 0 ? u0 : u1, j < 0 ? v0 : v0 + (v1 - v0) * .22, [t, t * .97, t * .9], 1, X)); B.I.push(I[0], I[1], I[2], I[0], I[2], I[3]); } }},
-
+   
   gazon: {R: .1, zas: 9, cien: 0, lisc: ['#a7a29a', '#b3ada3'], kwiat: ['#fff'], odm: {szary: {}, czerwony: {lisc: ['#a8715f', '#b27c68']}}, b(B, p, l) {
     const m = l ? 5 : 8, [u0, v0, u1, v1] = UV.kamien, X = [0, 0, 0, 0], G = B.w(V(0, .4, .02), Y, (u0 + u1) / 2, (v0 + v1) / 2, .62, 1, X), W = [];
     for (let j = 0; j <= m; j++) { const a = j / m * PI, x = cos(a) * .22, z = sin(a) * .19, n = V(cos(a), .15, sin(a)).normalize(), u = u0 + (u1 - u0) * j / m; W.push([B.w(V(x, -.1, z), n, u, v0, j % 2 ? .62 : .86, 1, X), B.w(V(x, .4, z), n, u, v1, j % 2 ? .8 : 1.05, 1, X), B.w(V(x, .4, z), Y, u, v1, 1.1, 1, X)]); }
     for (let j = 0; j < m; j++) { const a = W[j], b = W[j + 1]; B.I.push(a[0], a[1], b[1], a[0], b[1], b[0], a[2], G, b[2]); }
   }},
 };
-GAT.annabelle_b = {...GAT.annabelle};
+GAT.annabelle_b = {...GAT.annabelle};  
 const GEO = new Map();
 export function geometria(id, pora, lod) { const k = id + '|' + pora + lod; if (!GEO.has(k)) { let h = 5; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 9973; const B = new Bud(h, GAT[id].sr); GAT[id].b(B, pora, lod); GEO.set(k, B.geometria()); } return GEO.get(k); }
 const na = (v, p) => !v ? null : Array.isArray(v) ? v : v[p];

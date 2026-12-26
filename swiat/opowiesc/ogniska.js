@@ -1,13 +1,13 @@
-
+ 
 import {OX, OY} from '../kit.js';
 import {TYP} from './swiatla.js';
 const {min, max, hypot, exp, sin} = Math, gl = (a, b, v) => { v = max(0, min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 export class Ogniska {
   constructor({mapa, wysokosc, sw}) {
-    this.S = sw; this.J = mapa.jezioro ?? -6.8; const c = mapa.obiekty.find(o => o.typ === 'palenisko' && o.m === 'osada') || {x: -278.6, y: 154.2}, d = mapa.obiekty.find(o => o.typ === 'ogien_za_jeziorem') || {x: -262, y: 424}, H = (o, m) => max(wysokosc(o.x, o.y), this.J + m);
+    this.S = sw; this.J = mapa.jezioro ?? -6.8; const c = mapa.obiekty.find(o => o.typ === 'palenisko' && o.m === 'osada') || {x: -278.6, y: 154.2}, d = mapa.obiekty.find(o => o.typ === 'ogien_za_jeziorem') || {x: -262, y: 424}, H = (o, m) => max(wysokosc(o.x, o.y), this.J + m);  
     this.O = {cypel: {x: c.x - OX, z: OY - c.y, y: H(c, .5) + .4, m: 0, cel: 0, blisko: 1, brzeg: 24, f: 1.3}, drugi: {x: d.x - OX, z: OY - d.y, y: H(d, 1.2) + .3, m: 0, cel: 0, blisko: 0, brzeg: 7, f: 4.1}}; for (const o of Object.values(this.O)) Object.assign(o, this.brzeg(o, wysokosc)); this.t = 0;
   }
-  
+   
   brzeg(o, H) { return {B: Array.from({length: 16}, (_, i) => { const a = i / 16 * Math.PI * 2; for (let r = 2; r < 90; r += 2) if (H(o.x + OX + Math.cos(a) * r, OY - o.z - Math.sin(a) * r) < this.J - .05) return r; return 90; })}; }
   ustaw(kto, moc, odRazu) { const o = this.O[kto]; if (!o) return; o.cel = moc; if (odRazu) o.m = moc; }
   klatka(dt, k, noc) {

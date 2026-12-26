@@ -1,11 +1,11 @@
-
-
-
-
-
-
-
-
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 import * as T from '../lib/three.module.js';
 import * as S from './styl.js';
 import {OX, OY} from './kit.js';
@@ -17,20 +17,20 @@ import {dolozKolizje} from '../gra/poprawki.js';
 
 const {max, min, hypot} = Math, V3 = () => new T.Vector3();
 
-
+ 
 export const MODULY = [
   {id: 'maszyny', plik: './maszyny/index.js', srodek: [224, 157], zasieg: 150, mapa: /^pm_/, trasy: ['slalom']},
-  {id: 'ogrod', plik: './ogrod_domu/index.js', srodek: [115.5, 194.7], zasieg: 125, zDomu: g => g.y < 192 && g.x > 118 },
+  {id: 'ogrod', plik: './ogrod_domu/index.js', srodek: [115.5, 194.7], zasieg: 125, zDomu: g => g.y < 192 && g.x > 118  },
   {id: 'zycie', plik: './zycie/index.js', wszedzie: true}];
-/** ktore moduly sa wpiete; null = wszystkie. Pelne wpiecie (narzedzia/wepnij_zywy_swiat.mjs zapisz) wpisuje tu null, `zapisz tylko=ogrod` zostawia sam ogrod za domem */
+ 
 export const WLACZONE = null;
 if (WLACZONE) MODULY.splice(0, MODULY.length, ...MODULY.filter(m => WLACZONE.includes(m.id)));
-/** czesci w ukladzie 'miejsc' (default(H) -> {siatki, aktualizuj}); testy w node biora z tego kolizje */
+ 
 export const CZESCI_ZYWE = MODULY.filter(m => !m.wszedzie).map(m => '.' + m.plik.replace('.js', ''));
-
+ 
 const NARAZ = [2, 2, 2, 1, 1], LUDZIE = [1, .8, .65, .5, .4], MASZYNY = [1, .6, .5, .4, .35];
 
-
+ 
 export function bezZywych(sw) { for (const m of MODULY) sprzatnij(sw, m); return null; }
 function sprzatnij(sw, m, ids = []) { if (m.mapa) for (const o of M.obiekty) if (m.mapa.test(o.id || '')) ids.push(o.id); for (const id of new Set(ids)) sw.usunPnie(id); }
 
@@ -38,8 +38,8 @@ export function zywySwiat(gra, o) {
   const {sw, scena, kam, r, bledy} = gra, Z = {stan: {}, czasy: {}, bledy: []}, B = new Map(), gdzie = V3(), kp = V3(), fr = new T.Frustum(), pm = new T.Matrix4(), ku = new T.Sphere();
   let poz = gra.poz ?? 1, f = 1, licz = 0, pilne = false, spokoj = 0, czeka = 0, noweJak = true, miejsce = null; ustawGrunt(o.wysokosc);
 
-
-  
+   
+   
   const wolne = () => pilne || !gra.calosc || gra.stan !== 'zawody' && !gra.J.a.wPow && !gra.op?.film && (gra.stan !== 'jazda' || spokoj > .5 || czeka > 20), oddech = async () => { await new Promise(q => setTimeout(q, 30)); while (!wolne()) await new Promise(q => setTimeout(q, 150)); czeka = 0; };
   const mierz = (m, krok, g) => { const t = performance.now(), w = g(); (Z.czasy[m.id] ||= {})[krok] = Math.round(performance.now() - t); return w; };
   const doSceny = async (m, g) => { g.visible = false; S.przemaluj(g); scena.add(g); g.updateMatrixWorld(true); await oddech(); if (r.compileAsync) { g.visible = true; const c = r.compileAsync(g, kam, scena); g.visible = false; await Promise.race([c, new Promise(q => setTimeout(q, 4000))]); } };
@@ -65,24 +65,24 @@ export function zywySwiat(gra, o) {
   Z.bryly = (async () => { for (const m of MODULY) if (!m.wszedzie) await krok(m, bryly); })();
   Z.calosc = (async () => { await Z.bryly; for (const m of MODULY) await krok(m, async () => { const b = B.get(m.id); await oddech(); if (m.wszedzie) await ludzie(m, b); else { lampy(b.swiatla); await doSceny(m, b.g); await PO[m.id]?.(b); } b.gotowy = true; Z.stan[m.id] = 'gotowy'; noweJak = true; licz = 0; }); })();
 
-
+   
   const jakosc = () => { noweJak = false; const p = gra.STR?.jakosc?.poziomy?.[poz]?.miejsca ?? .5, s = .45 + .55 * f; for (const b of B.values()) { if (!b.gotowy) continue; if (b.V) { b.V.skala = p * s; b.V.nowe = true; } if (b.m.id === 'maszyny') b.X.ustawJakosc(MASZYNY[poz] * s); if (b.z) b.z.ustawJakosc(LUDZIE[poz]); } import('./nad_jeziorem/index.js').then(q => q.ustawJakosc?.(max(.4, MASZYNY[poz] * s))).catch(() => 0); };
   const wybierz = kamera => {
     kamera.getWorldPosition(kp); const x = kp.x + OX, y = OY - kp.z; fr.setFromProjectionMatrix(pm.multiplyMatrices(kamera.projectionMatrix, pm.copy(kamera.matrixWorld).invert())); let naj = null, dn = 1e9;
     for (const b of B.values()) { if (!b.gotowy || !b.V) continue; const [sx, sy] = b.m.srodek, d = hypot(x - sx, y - sy); b.d = d; if (d > b.m.zasieg + (miejsce === b.m ? 12 : 0)) continue; ku.center.set(sx - OX, kp.y, OY - sy); ku.radius = 32; const w = d * (d < 45 || fr.intersectsSphere(ku) ? 1 : 1.7) - (miejsce === b.m ? 10 : 0); if (w < dn) { dn = w; naj = b; } }
-    miejsce = naj?.m || null; for (const b of B.values()) if (b.gotowy) { const bylo = b.czynny; b.czynny = b.V ? b === naj : true; b.z?.ustawZasieg?.(NARAZ[poz] > 1 || !naj || naj.d > 60 ? 1e4 : 30);  if (b.czynny !== bylo) { b.g.visible = b.czynny; if (b.V) b.V.nowe = true; o.cien?.(); } } Z.miejsce = miejsce?.id || null;
+    miejsce = naj?.m || null; for (const b of B.values()) if (b.gotowy) { const bylo = b.czynny; b.czynny = b.V ? b === naj : true; b.z?.ustawZasieg?.(NARAZ[poz] > 1 || !naj || naj.d > 60 ? 1e4 : 30);   if (b.czynny !== bylo) { b.g.visible = b.czynny; if (b.V) b.V.nowe = true; o.cien?.(); } } Z.miejsce = miejsce?.id || null;
   };
-  
+   
   const zaDomem = (b, ciasno) => {
     if (!b.zas) { const U = new T.Box3(), L = b.luz.children.map(m => { const g = m.geometry; let p = null; if (g?.attributes?.position && !g.isInstancedBufferGeometry && !m.isInstancedMesh) { g.boundingBox || g.computeBoundingBox(); m.updateMatrixWorld(); p = g.boundingBox.clone().applyMatrix4(m.matrixWorld); if (!(p.max.x - p.min.x < 60 && p.max.x > p.min.x)) p = null; else U.union(p); } return [m, p]; });
       const siatka = p => { const P = [], n = Math.ceil((p.max.x - p.min.x) / 4), k = Math.ceil((p.max.z - p.min.z) / 4); for (let i = 0; i <= n; i++) for (let j = 0; j <= k; j++) P.push([p.min.x + (p.max.x - p.min.x) * i / (n || 1) + OX, OY - p.min.z - (p.max.z - p.min.z) * j / (k || 1), p.max.y + .3]); return P; }; b.zas = L.filter(q => q[0].isObject3D).map(([m, p]) => ({m, P: siatka(p || (U.isEmpty() ? new T.Box3(new T.Vector3(-105, 0, -20), new T.Vector3(-70, 4, 20)) : U)), org: m.visible})); }
     for (const q of b.zas) { const z = ciasno && /^(dym|plomienie|ogrod_powietrze)$/.test(q.m.name) || ZASLONY.punkty(q.P); q.m.layers[z ? 'disableAll' : 'enable'](0); }
   };
   Z.update = (dt, gracz, kamera) => {
-    spokoj = gracz.v > 1.2 ? 0 : spokoj + dt; czeka += dt; if (gra.Z && !pilne) for (const m of MODULY) if (m.trasy?.includes(gra.Z.id) && !B.get(m.id)?.gotowy && !B.get(m.id)?.zly) pilne = true; 
+    spokoj = gracz.v > 1.2 ? 0 : spokoj + dt; czeka += dt; if (gra.Z && !pilne) for (const m of MODULY) if (m.trasy?.includes(gra.Z.id) && !B.get(m.id)?.gotowy && !B.get(m.id)?.zly) pilne = true;  
     if (noweJak) jakosc(); if (licz++ % 10 === 0) wybierz(kamera); gdzie.set(gracz.x - OX, gracz.z, OY - gracz.y);
     for (const b of B.values()) if (b.gotowy && b.czynny) try {
-      if (b.V) { b.V.aktualizuj(kamera); const ciasno = f < .6 || b.d > 27 && !!b.m.zDomu?.(gracz);  if (ciasno) for (const n in b.V.S) { const s = b.V.S[n]; if (n !== 'cien') s.m.visible = s.ile > 600; } else if (b.bylCiasno) b.V.nowe = true; b.bylCiasno = ciasno;  if (b.m.zDomu) { if (licz % 6 === 0) zaDomem(b, ciasno); b.luz.visible = !(f < .8 && b.d > 20 && b.m.zDomu(gracz)) && Object.values(b.V.S).some(s => s.n !== 'cien' && s.ile); } b.aktualizuj?.(dt, kamera, gdzie); } else if (dt > 0) { b.z.cisza(!!gra.Z || !!gra.op?.film); if (licz % 10 === 0) b.z.opowiesc(gra.op); b.z.aktualizuj(dt, kamera, gracz); } b.blad = 0;
+      if (b.V) { b.V.aktualizuj(kamera); const ciasno = f < .6 || b.d > 27 && !!b.m.zDomu?.(gracz);   if (ciasno) for (const n in b.V.S) { const s = b.V.S[n]; if (n !== 'cien') s.m.visible = s.ile > 600; } else if (b.bylCiasno) b.V.nowe = true; b.bylCiasno = ciasno;   if (b.m.zDomu) { if (licz % 6 === 0) zaDomem(b, ciasno); b.luz.visible = !(f < .8 && b.d > 20 && b.m.zDomu(gracz)) && Object.values(b.V.S).some(s => s.n !== 'cien' && s.ile); } b.aktualizuj?.(dt, kamera, gdzie); } else if (dt > 0) { b.z.cisza(!!gra.Z || !!gra.op?.film); if (licz % 10 === 0) b.z.opowiesc(gra.op, gra.wyglad); b.z.aktualizuj(dt, kamera, gracz); } b.blad = 0;
     } catch (e) { if (++b.blad > 5) padl(b.m, b, e); }
     try { gra.ogrod?.klatka(dt); } catch (e) { padl(B.get('ogrod').m, B.get('ogrod'), e); }
   };
@@ -91,7 +91,7 @@ export function zywySwiat(gra, o) {
   Z.info = () => ({stan: {...Z.stan}, miejsce: Z.miejsce, czasy: Z.czasy, bledy: Z.bledy, zycie: B.get('zycie')?.z?.info()});
   Z.wszystko = async () => { pilne = true; await Z.calosc; pilne = false; for (const b of B.values()) if (b.gotowy) { b.g.visible = true; b.V?.wszystko(); } };
 
-
+   
   const doTrabienia = () => { const a = gra.J.a; return gra.stan === 'jazda' && !gra.Z && !gra.zajeta && miejsce?.id === 'maszyny' && a.v < 3.2 && !o.starty?.blisko(a.x, a.y) && gra.maszyny?.maszynyPrzy(a.x, a.y) || null; };
   Z.akcje = (tryb, zajete = 0) => { const L = gra.ogrod ? [...gra.ogrod.akcje(tryb)] : [], q = !L.length && !zajete && doTrabienia(); if (q) L.push(['trab', q.podpowiedz, 'Enter', true]); return L; };
   Z.akcja = (a, ok) => { if (gra.ogrod?.akcja(a, ok)) return true; if (a !== 'trab' && !ok) return false; const q = doTrabienia(); return !!(q && gra.maszyny.uzyj(q.id)) || a === 'trab'; };

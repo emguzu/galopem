@@ -1,16 +1,16 @@
-
-
+ 
+ 
 import {kl, los, usunBufor} from './synteza.js';
 import {PERK, nutaBufor, kluczNuty} from './instrumenty.js';
 const NN = {c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11}, zn = z => z === '#' ? 1 : z === 'b' ? -1 : 0, MD = s => { const m = /^([a-g])([#b]?)(-?\d)$/.exec(s); return NN[m[1]] + zn(m[2]) + 12 * (+m[3] + 1); };
 const mel = s => { let t = 0; const L = []; for (const q of s.replace(/\|/g, ' ').trim().split(/\s+/).filter(Boolean)) { const [n, d] = q.split(':'); if (n !== '.') L.push([t, MD(n), +d]); t += +d; } L.dl = t; return L; };
 const AK = {'': [0, 4, 7], m: [0, 3, 7], 5: [0, 7, 12], 7: [0, 4, 10], maj7: [0, 4, 11], m7: [0, 3, 10]};
 const akord = s => { const m = /^([A-G])([#b]?)([^/]*)(?:\/([A-G])([#b]?))?$/.exec(s), r = NN[m[1].toLowerCase()] + zn(m[2]), b = m[4] ? NN[m[4].toLowerCase()] + zn(m[5]) : r; return {r, b, i: AK[m[3]] || AK['']}; };
-
+ 
 const stopien = (a, k, od) => { if (k === 0) { let b = a.b + 36; while (b < 38) b += 12; return b; } const T = new Set(); for (let o = 0; o < 9; o++) for (const i of a.i) { const n = a.r + i + 12 * o; if (n >= od) T.add(n); } return [...T].sort((x, y) => x - y)[k - 1]; };
 const moc = a => { let m = a.r + 36; while (m < 40) m += 12; return m; };
-/* temat: bpm, j = osemek w takcie, forma = kolejnosc czesci, czesci {ak: akord na takt, m: melodia "nuta:osemki"}
-   warstwa: i instrument; mel | arp | akord | pow | pad | dron | per; p [od, pelna] intensywnosc; na = tylko w tej czesci; okt przesuniecie; takt co ktory takt */
+
+
 export const TEMATY = {
   podworze: {bpm: 92, j: 8, ton: 67, forma: 'O A A B A O', czesci: {
     A: {ak: 'G C G D Em C D G', m: 'g4:1 a4:1 d5:3 b4:1 a4:1 g4:1 | e4:2 g4:2 c5:3 b4:1 | g4:1 a4:1 d5:3 b4:1 a4:1 b4:1 | a4:5 .:3 | g4:1 a4:1 e5:3 d5:1 b4:1 g4:1 | c5:2 b4:2 g4:3 e4:1 | f#4:2 a4:2 d5:2 c5:2 | b4:2 a4:1 g4:5'},
@@ -28,7 +28,7 @@ export const TEMATY = {
     B: {ak: 'D E F#m C#m D A Bm E', m: 'f#5:3 e5:2 d5:1 | e5:3 b4:3 | c#5:2 d5:1 e5:3 | e5:2 c#5:1 g#4:3 | a4:2 b4:1 d5:3 | c#5:3 a4:3 | d5:2 c#5:1 b4:3 | b4:4 .:2'},
     O: {ak: 'A Dmaj7 A Dmaj7 F#m D E E', m: ''}},
   w: [{i: 'smyczki', pad: 1, od: 57, g: .12, p: [0, 0]}, {i: 'harfa', arp: '1 3 4 5 4 3', od: 57, g: .36, p: [0, 0]}, {i: 'flet', mel: 1, g: .26, p: [0, 0]}, {i: 'bas', arp: '0 . . . . 0', g: .5, p: [.15, .35]}, {i: 'gitara', arp: '2 4 5 3 5 4', od: 57, g: .3, p: [.3, .5]}, {i: 'dum', per: 'x . o x . o', g: .4, p: [.45, .65]}, {i: 'tek', per: '. x x . x x', g: .14, p: [.6, .8]}, {i: 'gitara', akord: 'x . x x . x', od: 57, g: .24, p: [.65, .8]}, {i: 'smyczki', mel: 1, g: .1, p: [.75, .95]}, {i: 'shaker', per: 'x o o x o o', g: .13, p: [.8, 1]}]},
-
+   
   ogrod: {gl: 1.8, bpm: 58, j: 8, ton: 74, swob: .035, forma: 'A O B O', czesci: {
     A: {ak: 'D5 D5 D5 A5 D5 D5 A5 D5', m: 'd5:1 e5:1 a5:6 | f#5:1 e5:1 d5:2 b4:4 | a4:2 b4:1 d5:5 | e5:2 .:6 | f#5:1 a5:1 b5:6 | a5:1 f#5:1 e5:2 d5:4 | b4:2 d5:1 e5:1 a4:4 | d5:5 .:3'},
     B: {ak: 'B5 B5 G5 F#5 B5 G5 F#5 B5', m: 'f#5:3 g5:1 f#5:4 | d5:1 c#5:1 b4:6 | g4:2 f#4:2 b4:4 | c#5:5 .:3 | d5:1 c#5:1 d5:1 f#5:5 | g5:2 f#5:2 d5:4 | c#5:1 d5:1 c#5:2 b4:4 | b4:5 .:3'},
@@ -53,14 +53,14 @@ for (const [n, T] of Object.entries(TEMATY)) { for (const [k, c] of Object.entri
 const POGLOS = {smyczki: .25, bas: 0, stopa: 0, hat: .03, hatO: .03, tlumik: .02, przester: .08, solo: .2, fujarka: .5, koto: .35}, WOLNE = {smyczki: 1, mruk: 1}, BRZMI = {koto: 1.4, harfa: 1.4, kalimba: 1};
 export class Muzyka {
   constructor(d) { this.d = d; this.G = null; this.stare = []; this.int = 0; this.wybor = null; this.wl = true; this.kand = null; this.gotowe = new Map(); this.stale = new Set(); }
-
+   
   zamowStale() { const Z = []; for (const [i, a, b] of [['kalimba', 48, 92], ['harfa', 64, 92], ['gitara', 48, 92], ['flet', 60, 84], ['smyczki', 60, 84], ['dzwonek', 72, 84]]) for (let m = a; m <= b; m += 4) Z.push(['nuta', i, m]); Z.push(['nuta', 'dum', 60]); for (const z of Z) this.stale.add(kluczNuty(z[1], z[2])); return this.d.liczydlo.policz(Z); }
   start(n, t) {
     const d = this.d, T = TEMATY[n], c = d.ctx; if (this.G) this.stop(t, 1.6); const wejdz = cel => { const z = c.createGain(); z.gain.setValueAtTime(0, t); z.gain.setTargetAtTime(1, t + .3, .5); z.connect(cel); return z; }, wyj = wejdz(d.szyny.muzyka), ech = d.echoMuz ? wejdz(d.echoMuz) : null;
     this.G = {n, T, wyj, ech, krok: 0, cz: 0, t: t + .4, s: T.w.map((w, i) => { const g = c.createGain(), p = d.panner(), srod = w.mel || ['bas', 'stopa', 'dum', 'werbel', 'przester'].includes(w.i), e = POGLOS[w.i] ?? .16; g.gain.value = 0; p.pan.value = srod ? 0 : i % 2 ? .4 : -.4; g.connect(p.we); p.wy.connect(wyj); if (ech && e) { const z = c.createGain(); z.gain.value = e * (n === 'osada' ? 1.6 : 1); p.wy.connect(z); z.connect(ech); } return {g: d.par(g.gain, .5), we: g, v: 0}; })};
   }
   stop(t = this.d.t(), sek = 1.6) { const G = this.G; if (!G) return; for (const w of [G.wyj, G.ech]) if (w) { w.gain.cancelScheduledValues(t); w.gain.setTargetAtTime(0, t, sek / 3); } this.stare.push([t + sek * 3, G]); this.G = null; }
-
+   
   przygotuj(n) {
     const T = TEMATY[n]; if (!T || this.gotowe.has(n)) return; const Z = [];
     for (const w of T.w) { const S = new Set(); if (PERK[w.i]) S.add(60); else { if (w.nuta) S.add(w.nuta); if (w.dron) w.dron.split(' ').forEach(m => S.add(+m)); for (const c of Object.values(T.czesci)) { if (w.mel) for (const [, m] of c.M) S.add(m + (w.okt || 0)); for (const a of c.A) { if (w.arp) for (const k of w.K) if (k !== '.') S.add(stopien(a, +k, w.od)); if (w.pad || w.akord) for (let k = 1; k < 5; k++) S.add(stopien(a, k, w.od)); if (w.pow) S.add(moc(a)); } } } const B = new Set([...S].map(m => Math.round(m / 4) * 4)); for (const m of B) Z.push(['nuta', w.i, m]); }
@@ -75,11 +75,11 @@ export class Muzyka {
   klatka(dt, s, t) {
     const d = this.d, v = Math.abs(s.predkosc || 0), cel = s.intensywnosc ?? kl(v / (s.tryb === 'motor' ? 11 : s.tryb === 'pieszo' ? 14 : 9.5)); this.int += (cel - this.int) * Math.min(1, dt / (cel > this.int ? 1.6 : 4.5));
     const ch = !this.wl ? 'cisza' : this.wybor || (TEMATY[d.tematMiejsca] ? d.tematMiejsca : 'podworze'); if (ch !== this.kand) { this.kand = ch; this.kandT = t; this.przygotuj(ch); }
-    const pewny = !this.G || this.wybor || !this.wl || t - this.kandT > 3;
+    const pewny = !this.G || this.wybor || !this.wl || t - this.kandT > 3;  
     if (pewny && ch !== (this.G?.n || 'cisza')) { if (!TEMATY[ch]) this.stop(t, 2.5); else if (this.gotowe.get(ch)?.ok) this.start(ch, t); }
     this.stare = this.stare.filter(([k, G]) => { if (t < k) return true; G.wyj.disconnect(); G.ech?.disconnect(); return false; });
     const G = this.G; if (!G) return; const T = G.T; T.w.forEach((w, i) => { const [a, b] = w.p, x = b > 0 ? kl((this.int - a) / Math.max(.01, b - a)) : 1, z = x * w.g * (T.gl || 1); if (G.s[i].g(z, t)) G.s[i].v = z; });
-    if (G.t < t - .3) G.t = t + .05;
+    if (G.t < t - .3) G.t = t + .05;  
     while (G.t < t + .35) { const sk = 30 / (T.bpm * (1 + .07 * this.int)); this.krok(G, T, G.t, sk); if (++G.krok >= T.czesci[T.F[G.cz % T.F.length]].dl) { G.krok = 0; G.cz++; } G.t += sk; }
   }
   krok(G, T, t0, sk) {
@@ -95,5 +95,5 @@ export class Muzyka {
       else if (w.per && z !== '.' && !(w.takt && nr % w.takt !== (w.faza || 0))) this.nuta(we, w.i, w.nuta || 60, h(), (z === 'x' ? 1 : .45) * los(.85, 1), 3);
     });
   }
-  sasiad(c, n) { let b = n + 2, d = 99; for (const [, m] of c.M) if (m > n && m - n < d) { d = m - n; b = m; } return b; }
+  sasiad(c, n) { let b = n + 2, d = 99; for (const [, m] of c.M) if (m > n && m - n < d) { d = m - n; b = m; } return b; }  
 }

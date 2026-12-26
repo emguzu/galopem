@@ -1,17 +1,17 @@
-
-
+ 
+ 
 import {Zbior, abs, min, max} from './baza.js';
 
-const G = 1.32;
-/** powtarzalna "przypadkowa" liczba -1..1 */
+const G = 1.32;  
+ 
 export const krz = i => { const s = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; };
 export class Kreska extends Zbior {
   nr = 0;
   _od() { return ['baza', 'zdala', 'blisko'].map(k => this.K[k]?.p.length || 0); }
   _po(od, f) { ['baza', 'zdala', 'blisko'].forEach((k, q) => { const b = this.K[k]; if (b) for (let i = od[q]; i < b.p.length; i += 3) f(b, i); }); }
-  
+   
   _farba(b, i) { const n = b.n[i + 1], j = n > 0 ? 1 + .2 * n : 1 + .34 * n; b.c[i] *= j; b.c[i + 1] *= j; b.c[i + 2] *= n > 0 ? 1 + .1 * n : j * 1.04; }
-  
+   
   _utnij(p, i) { const b = this.K.zdala; if (!b) return; const n = p / 3; b.p.length = p; b.n.length = p; b.c.length = p; b.u.length = n * 2; b.i.length = i; }
   _zd() { const b = this.K.zdala; return [b?.p.length || 0, b?.i.length || 0]; }
   belka(a, b, g, o = {}, g2 = g) {

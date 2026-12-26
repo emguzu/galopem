@@ -1,8 +1,8 @@
-
+ 
 import {TAU, kl, los, wybierz, klekot} from './synteza.js';
-
+ 
 const PETLE = {liscie: ['liscie', 1], trzciny: ['liscie', 1.3, 'highpass', 2300], fale: ['fale', .82, 'lowpass', 5200], strumien: ['strumien', 1], ptaki: ['ptaki', 1], swierszcze: ['swierszcze', 1], ogien: ['ogien', 1], deszcz: ['deszcz', 1], ciagnik: ['ciagnik', .92], wicher: ['liscie', .5, 'lowpass', 620]};
-
+ 
 export const MIEJSCA = {
   podworze: {temat: 'podworze', t: {liscie: .16, ptaki: .3}, g: [['wrobel', 5, .3, 'dzien'], ['jaskolka', 11, .22, 'dzien'], ['bocian', 48, .34, 'dzien'], ['kogut', 95, .16, 'rano'], ['wrona', 60, .13, 'dzien']]},
   motocross: {temat: 'motocross', t: {liscie: .12, ptaki: .12, wicher: .1}, g: [['skowronek', 16, .16, 'dzien'], ['wrona', 40, .14, 'dzien']]},
@@ -15,11 +15,11 @@ export const MIEJSCA = {
   ognisko: {temat: 'ognisko', t: {fale: .24, swierszcze: .3, trzciny: .1}, g: [['zaba', 9, .24, ''], ['sowa', 26, .28, ''], ['kaczka', 60, .12, '']]},
   wnetrze: {temat: 'podworze', wn: 1, t: {liscie: .06, ptaki: .06}, g: []},
 };
-
+ 
 export const ZNAJDZ = {podworze: 'podworze', klomb: 'podworze', parkur: 'podworze', maszyny: 'podworze', slalom: 'podworze', ogrod_dom: 'podworze', motocross: 'motocross', silosy: 'motocross', trawnik_jezioro: 'jezioro', plaza: 'jezioro', jezioro: 'jezioro', kladka_houseboat: 'jezioro', laka_owiec: 'laka', owce: 'laka', ognisko: 'ognisko', ogrod_stawy: 'ogrod', park_klonowy: 'park', kolekcja: 'park', wawoz: 'wawoz', osada: 'osada', podgrodzie: 'osada', dwor: 'wnetrze', wnetrze: 'wnetrze', menu: 'podworze'};
 const NASTROJ = {cieply_poranek: 'podworze', pyl_i_zachod: 'motocross', zlota_jesien: 'park', jezioro: 'jezioro', noc_jedno_swiatlo: 'ognisko', mgielka_zielen_czerwien: 'ogrod', swit_mgla_ogien: 'osada'};
 export const zestaw = id => MIEJSCA[id] ? id : ZNAJDZ[id] || 'podworze';
-
+ 
 const SPIEW = {
   wrobel: () => { const L = []; let t = 0; for (let i = 0, n = 2 + los(5) | 0; i < n; i++) { const f = los(3300, 4300); L.push([t, .035, f * .86, f * 1.12, .8], [t + .036, .045, f * 1.12, f * .8, 1]); t += los(.14, .34); } return L; },
   jaskolka: () => { const L = []; let t = 0; for (let i = 0; i < 9 + los(6); i++) { const f = los(3400, 6200); L.push([t, .03, f, f * los(.7, 1.3), los(.4, .9)]); t += los(.05, .09); } L.push([t, .32, 4300, 4050, .6, 46, .1]); return L; },
@@ -55,14 +55,14 @@ export class Otoczenie {
     if (typ) { const f = c.createBiquadFilter(); f.type = typ; f.frequency.value = hz; s.connect(f); f.connect(g); } else s.connect(g); g.connect(p.we); p.wy.connect(d.szyny.otoczenie);
     return this.P[n] = {s, wy: p.wy, cisza: 0, g: d.par(g.gain, .7), pan: d.par(p.pan, .15)};
   }
-
+   
   zrodlo(id, o) { if (!o) this.zrodla.delete(id); else this.zrodla.set(id, {zasieg: 12, g: 1, co_ile: 6, ...o, nast: 0}); return this.zrodla.get(id); }
   zMapy(m) {
-    for (const k of [...this.zrodla.keys()]) if (/^m\d+$/.test(k)) this.zrodla.delete(k);
-    for (const q of m.miejsca || []) ZNAJDZ[q.id] ??= NASTROJ[q.swiat]; // nowe miejsca dziedzicza dzwiek po nastroju "swiat"
+    for (const k of [...this.zrodla.keys()]) if (/^m\d+$/.test(k)) this.zrodla.delete(k);  
+    for (const q of m.miejsca || []) ZNAJDZ[q.id] ??= NASTROJ[q.swiat];  
     let i = 0; for (const o of m.obiekty || []) { if (o.typ === 'palenisko') this.zrodlo('m' + i++, {co: 'ogien', x: o.x, y: o.y, zasieg: 7, g: 1.1}); if (o.typ === 'stado_owiec') this.zrodlo(o.id, {co: 'owca', x: o.x, y: o.y, r: o.r_stada || 6, zasieg: 16, g: .55, co_ile: 5}); if (o.typ === 'kaskada') this.zrodlo('m' + i++, {co: 'strumien', x: o.x, y: o.y, zasieg: 7, g: 1}); }
     for (const c of m.cieki || []) { if (c.suchy) continue; for (let k = 1; k < c.punkty.length; k += 3) this.zrodlo('m' + i++, {co: 'strumien', x: c.punkty[k][0], y: c.punkty[k][1], zasieg: 5, g: .55}); }
-    this.woda = [...this.zrodla.values()].some(z => z.co === 'strumien');
+    this.woda = [...this.zrodla.values()].some(z => z.co === 'strumien');  
     for (const w of m.wody || []) { const P = w.obrys; if (P) this.zrodlo('m' + i++, {co: 'zaba', x: P.reduce((a, p) => a + p[0], 0) / P.length, y: P.reduce((a, p) => a + p[1], 0) / P.length, r: 6, zasieg: 14, g: .3, co_ile: 13}); }
   }
   klatka(dt, s, t) {

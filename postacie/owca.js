@@ -1,10 +1,10 @@
-
+ 
 import {T, S, Model, kap, el, para, pole, kl, mix, prz, frac, losy, ton, mieszK, dogon} from './rdzen.js';
 const {sin, cos, PI, max, min, abs, sqrt} = Math;
 const GEO = {};
-const zapakuj = M => { for (let i = 1; i < M.p.length; i += 3) M.p[i] = M.p[i] < .42 ? M.p[i] * .83 : M.p[i] - .0714;
+const zapakuj = M => { for (let i = 1; i < M.p.length; i += 3) M.p[i] = M.p[i] < .42 ? M.p[i] * .83 : M.p[i] - .0714;  
   const g = new T.BufferGeometry(), A = (n, v, k) => g.setAttribute(n, new T.Float32BufferAttribute(v, k)); A('position', M.p, 3); A('normal', M.n, 3); A('color', M.c, 3); A('aCz', M.si.filter((_, i) => i % 4 === 0), 1); g.setIndex(M.i); g.userData.tusz = M.ik; g.userData.tr = M.i.length / 3; return g; };
-
+ 
 function daleka() {
   const M = new Model(), we = '#f4ead6', we2 = '#d9c9b0', cz = '#4d3f49', cz2 = '#33272f'; ['t', 'n0', 'n1', 'n2', 'n3', 'g'].forEach(n => M.kosc(n, null, [0, 0, 0])); M.L.forEach((b, i) => { b.userData.nr = i; }); const g = (x, y, z, r, k, w, nx, ny) => M.kula([x, y, z], r, k, w, {nx, ny}), kol = (a, b) => mieszK(we, we2, prz(.1, -.8, b) * .8);
   g(-.02, .57, 0, [.4, .27, .265], kol, 't', 9, 6); for (let i = 0; i < M.p.length; i += 3) { const f = 1 + .07 * sin(i * 2.1), z = 1 + .05 * cos(i * 3.7); M.p[i] *= f; M.p[i + 2] *= z; }
@@ -12,16 +12,16 @@ function daleka() {
   M.rura([{p: [.33, .72, 0], a: .08, b: .1, k: we2, w: 'g'}, {p: [.41, .765, 0], a: .062, b: .075, k: cz, w: 'g'}, {p: [.5, .7, 0], a: .062, b: .066, k: cz, w: 'g'}, {p: [.63, .625, 0], a: .036, b: .034, k: cz2, w: 'g'}], 5, {zam: [0, 1]}); g(.42, .82, 0, [.085, .06, .085], we, 'g', 5, 3); M.rura([{p: [.415, .752, -.19], a: .02, b: .012, k: cz, w: 'g'}, {p: [.415, .775, 0], a: .034, b: .02, k: cz, w: 'g'}, {p: [.415, .752, .19], a: .02, b: .012, k: cz, w: 'g'}], 3, {bok: [1, 0, 0], zam: [0, 0]});
   return zapakuj(M);
 }
-
+ 
 function geometria(lekka) {
   if (GEO[+lekka]) return GEO[+lekka]; if (lekka === 2) return GEO[2] = daleka(); const M = new Model(), los = losy(23), we = '#f4ead6', we2 = '#d9c9b0', cz = '#4d3f49', cz2 = '#33272f', cz3 = '#6d5b66'; ['t', 'n0', 'n1', 'n2', 'n3', 'g', 'uL', 'uP', 'o'].forEach(n => M.kosc(n, null, [0, 0, 0]));
-
+   
   const st = M.p.length / 3, NK = lekka ? 15 : 30, rk = lekka ? .165 : .128, klab = (x, y, z, r) => { const p0 = M.p.length / 3; M.kula([x, y, z], [r, r * .94, r], we, 't', {nx: lekka ? 6 : 9, ny: lekka ? 4 : 6, obr: [los() * 3, los() * 3, los() * 3]}); return p0; }; M.kula([-.02, .56, 0], [.33, .2, .19], we2, 't', {nx: 8, ny: 6});
   for (let i = 0; i < NK; i++) { const h = 1 - 2 * (i + .5) / NK, f = i * 2.39996 + .4, q = sqrt(1 - h * h); klab(-.02 + cos(f) * q * .285, .565 + sin(f) * q * .15, h * .145, rk * (.88 + los() * .26)); }
   for (let i = st; i < M.p.length / 3; i++) { const x = M.p[i * 3] + .02, y = M.p[i * 3 + 1] - .56, z = M.p[i * 3 + 2], g = [x / .17, y / .07, z / .065], l = Math.hypot(...g) || 1, n = [0, 1, 2].map(j => M.n[i * 3 + j] * .75 + g[j] / l * .6), w = Math.hypot(...n), gl2 = Math.hypot(x / .42, y / .27, z / .26); n.forEach((v, j) => { M.n[i * 3 + j] = v / w; }); const k = mieszK(we, we2, prz(.1, -.7, n[1]) * .7 + prz(.98, .72, gl2) * .75); k.forEach((v, j) => { M.c[i * 3 + j] = v; }); }
   for (const [n, x, s] of [['n0', -.22, -1], ['n1', .2, -1], ['n2', -.22, 1], ['n3', .2, 1]]) M.rura((lekka ? [[.42, .055, we2], [.33, .03, cz], [.19, .028, cz], [.05, .024, cz], [0, .034, cz2]] : [[.46, .07, we2], [.36, .062, we2], [.335, .031, cz], [.235, .029, cz], [.19, .032, cz], [.15, .026, cz], [.06, .024, cz], [.045, .032, cz2], [0, .037, cz2]]).map(([y, r, k]) => ({p: [x + (y < .05 ? .012 : 0), y, s * .115], a: r, b: r * 1.12, k, w: n})), lekka ? 4 : 7, {zam: [0, 1]});
   M.kula([-.41, .57, 0], [.07, .1, .055], we, 'o', {nx: lekka ? 5 : 7, ny: lekka ? 3 : 5, obr: [0, 0, -.35]});
-
+   
   const G = pole([el([.45, .735, 0], [.095, .085, .078], 'g', {k: .05}), kap([.46, .735, 0], [.6, .64, 0], .07, .046, 'g', {k: .05, sz: .88}), el([.6, .635, 0], [.05, .042, .044], 'g', {k: .03})]); M.loft(G, {srodki: [[.385, .765, 0], [.42, .75, 0], [.46, .725, 0], [.505, .695, 0], [.55, .665, 0], [.59, .641, 0], [.618, .626, 0]].filter((_, i) => !lekka || i % 2 === 0), n: lekka ? 6 : 10, kol: (x, y, z, n) => mieszK(cz, cz3, prz(.53, .62, x) * .8), W: 'g', dalej: .3}); if (!lekka) M.rura([{p: [.26, .6, 0], a: .1, b: .11, k: we, w: 't'}, {p: [.4, .72, 0], a: .075, b: .08, k: we2, w: 'g'}], 8, {zam: [0, 0]});
   for (const [x, y, z, r] of [[.41, .825, 0, .06], [.45, .82, .045, .046], [.45, .82, -.045, .046], [.375, .79, .05, .052], [.375, .79, -.05, .052], [.485, .81, 0, .036]].slice(0, lekka ? 3 : 6)) M.kula([x, y, z], [r, r * .85, r].map(v => v * (lekka ? 1.25 : 1)), we, 'g', {nx: lekka ? 5 : 7, ny: lekka ? 3 : 5});
   for (const [n, s] of [['uL', -1], ['uP', 1]]) { M.rura([{p: [.42, .765, s * .06], a: .018, b: .022, k: cz, w: n}, {p: [.41, .77, s * .115], a: .012, b: .036, k: f => sin(f) < 0 ? '#c98f8f' : cz, w: n}, {p: [.4, .752, s * .165], a: .008, b: .028, k: cz, w: n}, {p: [.395, .735, s * .195], a: .003, b: .006, k: cz, w: n}].filter((_, i) => !lekka || i !== 2), lekka ? 4 : 6, {bok: [0, 1, 0], zam: [0, 0]});
@@ -43,8 +43,6 @@ const ozyw = (m, klucz) => { const st = m.onBeforeCompile; m.onBeforeCompile = (
 
 
 
-
-
 export const LOD = {pelne: 25, ile: 16, tusz: 15, ileTusz: 10};
 export function createFlock(ile = 60, {tusz = 1, cien = true, lekka = true, lod = lekka} = {}) {
   const wsp = (b, N) => { const g = new T.BufferGeometry(); for (const n of ['position', 'normal', 'color', 'aCz']) g.setAttribute(n, b.attributes[n]); g.setIndex(b.index); const aR = new T.InstancedBufferAttribute(new Float32Array(N * 4), 4), aL = new T.InstancedBufferAttribute(new Float32Array(N), 1); aR.setUsage(T.DynamicDrawUsage); aL.setUsage(T.DynamicDrawUsage); g.setAttribute('aRuch', aR); g.setAttribute('aLos', aL); return g; };
@@ -57,13 +55,13 @@ export function createFlock(ile = 60, {tusz = 1, cien = true, lekka = true, lod 
   const F = {grupa, trojkaty: b.userData.tr, stan: {pelne: 0, tusz: 0, dalekie: 0}, kolor(i, c) { kol.set(c).toArray(dK, i * 3); },
     ustaw(i, o) { const v = o.v || 0, ped = v < .12 ? 0 : v < 1.6 ? kl(v / 1.4, .25, .62) : kl(.9 + v * .1, .9, 1.6), bg = v > 1.6 ? 1 : 0, w = sin(o.faza * 2 * PI), skok = max(0, o.skok || 0), sq = skok > .02 ? 1.05 : 1 + w * .04 * (ped ? 1 : 0) + (ped ? 0 : sin(o.faza * 3) * .012), s = o.sk || 1; Q.setFromEuler(E.set(w * .07 * (ped ? 1 - bg * .7 : 0), o.kat || 0, bg * w * .13 + kl((o.vs || 0) * .07, -.35, .35), 'YZX')); M4.compose(P.set(o.x || 0, (o.y || 0) + skok + bg * max(0, sin(o.faza * 2 * PI + 1)) * .07, o.z || 0), Q, Sk.set(s * (2 - sq), s * sq, s * (2 - sq))); M4.toArray(dM, i * 16); dR[i * 4] = o.faza; dR[i * 4 + 1] = ped; dR[i * 4 + 2] = o.glowa || 0; dR[i * 4 + 3] = skok > .12 ? 6 : o.zwrot || 0; },
     koniec(n, kamera) { n = min(n, ile); let nP = n, nT = n; grupa.visible = n > 0; if (B) {
-        if (kamera) { oko.setFromMatrixPosition(kamera.matrixWorld); jest = true; } grupa.updateWorldMatrix(true, false); const e = grupa.matrixWorld.elements; L.length = n; for (let i = 0; i < n; i++) { const x = dM[i * 16 + 12] + e[12] - oko.x, y = dM[i * 16 + 13] + e[13] - oko.y, z = dM[i * 16 + 14] + e[14] - oko.z; od[i] = jest ? sqrt(x * x + y * y + z * z) * (byla[i] ? .93 : 1) : i; L[i] = i; }
+        if (kamera) { oko.setFromMatrixPosition(kamera.matrixWorld); jest = true; } grupa.updateWorldMatrix(true, false); const e = grupa.matrixWorld.elements; L.length = n; for (let i = 0; i < n; i++) { const x = dM[i * 16 + 12] + e[12] - oko.x, y = dM[i * 16 + 13] + e[13] - oko.y, z = dM[i * 16 + 14] + e[14] - oko.z; od[i] = jest ? sqrt(x * x + y * y + z * z) * (byla[i] ? .93 : 1) : i; L[i] = i; }  
         L.sort(wgOd); nP = 0; while (nP < min(n, NP) && od[L[nP]] < LOD.pelne) nP++; nT = 0; while (nT < min(nP, LOD.ileTusz) && od[L[nT]] < LOD.tusz) nT++; byla.fill(0); for (let j = 0; j < nP; j++) { pisz(A, j, L[j]); byla[L[j]] = 1; } nD = n - nP; for (let j = 0; j < nD; j++) pisz(B, j, L[n - 1 - j]); nC = nD; for (let j = 0; j < nP; j++) pisz(B, nC++, L[j]); B.count = nD; wyslij(B);
       } else for (let i = 0; i < n; i++) pisz(A, i, i); A.count = nP; wyslij(A); if (ko) ko.count = nT; F.stan.pelne = nP; F.stan.tusz = nT; F.stan.dalekie = n - nP; },
     zniszcz() { for (const m of [A, B, ko]) if (m) { m.geometry.dispose(); m.material.dispose(); m.customDepthMaterial?.dispose(); m.dispose?.(); } }};
   return F;
 }
-/** Pojedyncza owca z tym samym interfejsem co reszta postaci. s: speed, gait 'idle|walk|run|graze', jump 0-1, look rad */
+ 
 export function createSheep(o = {}) {
   const f = createFlock(1, {lekka: false, ...o}); if (o.kolor) f.kolor(0, o.kolor); const grupa = new T.Group(); grupa.name = 'owca'; grupa.add(f.grupa); let faza = (o.ziarno || 1) * .37, gl2 = 0, t = faza * 9; const Q = {grupa, trojkaty: f.trojkaty, zniszcz: f.zniszcz, update(dt, s = {}) { dt = min(dt, .1); t += dt; const v = s.speed ?? {walk: .8, run: 4.5}[s.gait] ?? 0; faza += dt * (v < .12 ? .5 : v < 1.6 ? 1 + v * .7 : 2 + v * .12); gl2 = dogon(gl2, s.gait === 'graze' ? 1 : 0, 3, dt); f.ustaw(0, {faza: v < .12 && gl2 > .5 ? faza : faza, v, glowa: gl2 + (gl2 > .5 ? sin(t * 6) * .03 : 0), zwrot: s.look ?? (v < .12 ? sin(t * .6) * .5 * (1 - gl2) : 0), skok: s.jump > 0 && s.jump < 1 ? sin(PI * s.jump) * .55 : 0, vs: s.jump > 0 && s.jump < 1 ? cos(PI * s.jump) * 3 : 0, sk: o.skala || 1}); f.koniec(1); return Q; }}; Q.update(0); return Q;
 }

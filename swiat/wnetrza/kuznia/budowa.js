@@ -1,14 +1,14 @@
-
+ 
 import {Bryly} from '../stajnia/bryly.js';
 import {UL, UP, VF, VT, ZA, ZP, ZS, VS, VA, dachZ, DRZWI, OKNA, BELKI, WYJP, KLAPA, SCH, KOWADLO, PAL, MIECH, BECZKA, biegDolny, biegGorny, biegP} from './plan.js';
 const {min, max, sin, cos, PI, hypot, exp} = Math, gl = (a, b, t) => { t = max(0, min(1, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const CEG = '#b8705a', WAP = '#f3e0c4', STAL = '#4b5160', STALJ = '#7d8392', DR = '#b98254', DRJ = '#dcae78', DRC = '#7a4e38', ZEL = '#5a5866', SKO = '#8d5236';
-
+ 
 function swiatlo(u, v, z) {
-  const sc = min(u - UL, UP - u, v - VF, VT - v); let s = .72 + .28 * gl(0, .8, sc); if (z < -.5) return s * (.7 + .22 * gl(ZP, ZP + 1.4, z)) * (1 + .3 * exp(-hypot(u - 4.2, v - .4) * 1.1));
+  const sc = min(u - UL, UP - u, v - VF, VT - v); let s = .72 + .28 * gl(0, .8, sc); if (z < -.5) return s * (.7 + .22 * gl(ZP, ZP + 1.4, z)) * (1 + .3 * exp(-hypot(u - 4.2, v - .4) * 1.1));  
   s *= .8 + .2 * gl(0, .9, z); if (v > VA && z < ZA) s *= .84; if (u < SCH.gp + .1 && v > 1 && v < VA && z < biegGorny(v) - .1) s *= .74; if (z > 4.3) s *= .82; return s * (1 + .28 * exp(-hypot(u - PAL[0], v - PAL[1], z - 1) * 1.2));
 }
-
+ 
 export const ksztaltPodkowy = t => { const n = 14, L = .4, kat = t * 4.35, P = []; let x = 0, y = 0; for (let i = 0; i <= n; i++) { const a = -kat / 2 + kat * i / n; P.push([x, y]); x += cos(a) * L / n; y += sin(a) * L / n; } const sr = j => P.reduce((q, p) => q + p[j], 0) / P.length, mx = sr(0), my = sr(1); return P.map(p => [p[0] - mx, p[1] - my]); };
 const siatka = (a, c, n) => Array.from({length: n + 1}, (_, i) => a + (c - a) * i / n), rosnaco = X => [...new Set(X.map(x => +x.toFixed(3)))].sort((p, q) => p - q);
 
@@ -17,89 +17,89 @@ export function zbuduj() {
   const mur = (f, X, Zy, dziury, kol) => { X = rosnaco(X); Zy = rosnaco(Zy); for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Zy.length - 1; j++) { const x = (X[i] + X[i + 1]) / 2, z = (Zy[j] + Zy[j + 1]) / 2; if (dziury.some(d => x > d[0] && x < d[1] && z > d[2] && z < d[3])) continue; for (let z0 = Zy[j]; z0 < Zy[j + 1] - 1e-4;) { const nr = Math.floor((z0 + 11.55) / 1.155 + 1e-4), z1 = min(Zy[j + 1], (nr + 1) * 1.155 - 11.55); b.q(f(X[i], z0), f(X[i + 1], z0), f(X[i + 1], z1), f(X[i], z1), 'cegla', kol(z), {ou: X[i] + 20, ov: max(0, z0 + 11.55 - 1.155 * nr)}); z0 = z1; } } };
   const barwa = z => z < -.4 ? '#c9917a' : z < 1.2 ? CEG : WAP, pasy = [ZP, -1.9, -.62, 0, 1.2, 2.3, ZA, 4.1], rura = (P, r, k = STAL, n = 6) => b.rura(P, r, n, 'gladki', k);
   const plyta = (u, v0, z0, v1, z1, h, t, k, pas = 'gladki') => { for (const x of [u - t / 2, u + t / 2]) b.q([x, v0, z0 - h], [x, v1, z1 - h], [x, v1, z1], [x, v0, z0], pas, k); for (const d of [0, h]) b.q([u - t / 2, v0, z0 - d], [u + t / 2, v0, z0 - d], [u + t / 2, v1, z1 - d], [u - t / 2, v1, z1 - d], pas, k); };
-
+   
   const luk = (u0, u1, f, z, r, kol, n = 12) => { const m = (u0 + u1) / 2, R = (u1 - u0) / 2, P = (q, w) => [m + cos(q) * (R + w), z + sin(q) * (r + w)]; for (let i = 0; i < n; i++) { const a = PI * i / n, c = PI * (i + 1) / n, [x0, y0] = P(a, 0), [x1, y1] = P(c, 0), [p0, q0] = P(a, .13), [p1, q1] = P(c, .13); b.q(f(x0, y0), f(x1, y1), f(x1, z + r), f(x0, z + r), 'cegla', kol); b.q(f(x0, y0, .03), f(x1, y1, .03), f(p1, q1, .03), f(p0, q0, .03), 'cegla', i % 2 ? '#b25a40' : '#d08a68'); } };
 
-
+   
   const F = (u, z, w = 0) => [u, VF + w, z], [d0, d1, dh, dn] = DRZWI;
   mur(F, [...siatka(UL, UP, 4), d0, d1, ...OKNA.flatMap(o => [o[0], o[1]])], [0, 1.1, 1.2, dn, 2.4, ZA, 4.1], [...OKNA, [d0, d1, 0, dn]], barwa); mur(F, [...siatka(UL, UP, 3), WYJP[0], WYJP[1]], [ZP, -1.9, ZP + WYJP[2], -.62], [[WYJP[0], WYJP[1], ZP, ZP + WYJP[2]]], barwa);
   mur((u, z) => [u, VT, z], siatka(UL, UP, 4), [...pasy, 5.0, dachZ(VT) + .1], [], barwa); for (const u of [UL, UP]) mur((v, z) => [u, v, z], [...siatka(VF, VS, 2), ...siatka(VS, VT, 3)], pasy, [], barwa);
   for (const u of [UL, UP]) for (const [p, q] of [[VS, 3.3], [3.3, 4.12], [4.12, VT]]) b.q([u, p, 4.1], [u, q, 4.1], [u, q, dachZ(q) + .1], [u, p, dachZ(p) + .1], 'cegla', WAP, {ov: .02});
-  b.kl(UL, UP, VT - .025, VT, 1.15, 1.25, 'gladki', '#a85a42', {bez: 'zwn'}); b.kl(UP - .025, UP, VF, VT, 1.15, 1.25, 'gladki', '#a85a42', {bez: 'snw'});
+  b.kl(UL, UP, VT - .025, VT, 1.15, 1.25, 'gladki', '#a85a42', {bez: 'zwn'}); b.kl(UP - .025, UP, VF, VT, 1.15, 1.25, 'gladki', '#a85a42', {bez: 'snw'});  
   OKNA.forEach(([a, c, z0, z1], i) => { const r = (c - a) / 2; luk(a, c, F, z1 - r, r, WAP); b.q([a, VF, z0], [c, VF, z0], [c, .12, z0 + .04], [a, .12, z0 + .04], 'deski', DRJ); for (const x of [a, c]) b.q([x, VF, z0], [x, .12, z0], [x, .12, z1], [x, VF, z1], 'cegla', WAP); b.kl(a - .08, c + .08, VF, VF + .1, z0 - .06, z0, 'deski', DR, {bez: 's'});
     szyby.push(['niebo', [a, .12, z0], [c, .12, z0], [c, .12, z1], [a, .12, z1]]); for (const x of i ? [] : [a + .24, a + .48]) b.kl(x - .012, x + .012, .13, .15, z0, z1, 'gladki', STAL, {bez: 'dgn'}); for (const z of i ? [1.42, 1.75, 2.08] : [1.32, 1.54, 1.76, 1.98, 2.2]) b.kl(a, c, .13, .15, z - .012, z + .012, 'gladki', STAL, {bez: 'zwn'}); blask.push([[a, .3, z0], [c, .3, z0], [c, .3, z1], [a, .3, z1]]); });
-
+   
   for (const x of [d0, d1]) b.q([x, VF, 0], [x, -.1, 0], [x, -.1, dn], [x, VF, dn], 'cegla', CEG); b.q([d0, VF, dn], [d1, VF, dn], [d1, -.1, dn], [d0, -.1, dn], 'cegla', CEG); b.kl(d0 - .05, d1 + .05, .28, VF + .05, dh, dh + .1, 'deski', DRJ, {bez: ''}); szyby.push(['niebo', [d0, .2, dh + .1], [d1, .2, dh + .1], [d1, .2, dn], [d0, .2, dn]], ['niebo', [d0 - .3, -.8, 0], [d1 + .3, -.8, 0], [d1 + .3, -.8, 2.1], [d0 - .3, -.8, 2.1]]); for (const x of [.25, .5, .75]) b.kl(d0 + x - .015, d0 + x + .015, .21, .24, dh + .1, dn, 'gladki', STAL, {bez: 'dg'}); b.kl(d0 - .1, d1 + .1, VF - .01, VF + .05, dn, dn + .16, 'cegla', '#b25a40', {bez: ''}); b.q([d0 - .3, -.8, 0], [d1 + .3, -.8, 0], [d1, VF, 0], [d0, VF, 0], 'bruk', '#d8c6ae');
 
-
+   
   const bruk = (u0, u1, v0, v1, z, k) => { for (let v = v0; v < v1 - .01; v += .875) { const q = min(v1, v + .875), m = (u0 + u1) / 2; for (const [p, r] of [[u0, m], [m, u1]]) b.q([p, v, z], [r, v, z], [r, q, z], [p, q, z], 'bruk', k, {ou: p + 10, ov: 0, h: q - v}); } };
   const K = KLAPA; bruk(K.u1, UP, VF, VT, 0, '#c9b7a4'); bruk(UL, K.u1, VF, K.v0, 0, '#c9b7a4'); bruk(UL, K.u1, K.v2, VT, 0, '#c9b7a4'); bruk(UL, UP, VF, VT, ZP, '#a89a92');
   for (const v of [K.v0, K.v2]) b.q([UL, v, 0], [K.u1, v, 0], [K.u1, v, -.7], [UL, v, -.7], 'cegla', CEG); b.q([K.u1, K.v0, 0], [K.u1, K.v2, 0], [K.u1, K.v2, -.7], [K.u1, K.v0, -.7], 'cegla', CEG); b.kl(UL, K.u1 + .08, K.v0 - .07, K.v0 + .02, -.01, .03, 'gladki', STAL, {bez: 'd'}); b.kl(K.u1, K.u1 + .08, K.v0, K.v2, -.01, .03, 'gladki', STAL, {bez: 'd'});
-  const strop = (u0, u1, v0, v1, z, k) => { const n = 6, m = (u0 + u1) / 2, R = (u1 - u0) / 2, h = x => z + .13 * (1 - ((x - m) / R) ** 2); for (let i = 0; i < n; i++) { const p = u0 + (u1 - u0) * i / n, q = u0 + (u1 - u0) * (i + 1) / n; b.q([p, v0, h(p)], [p, v1, h(p)], [q, v1, h(q)], [q, v0, h(q)], 'cegla', k, {h: hypot(q - p, h(q) - h(p)), ou: 0}); } };
+  const strop = (u0, u1, v0, v1, z, k) => { const n = 6, m = (u0 + u1) / 2, R = (u1 - u0) / 2, h = x => z + .13 * (1 - ((x - m) / R) ** 2); for (let i = 0; i < n; i++) { const p = u0 + (u1 - u0) * i / n, q = u0 + (u1 - u0) * (i + 1) / n; b.q([p, v0, h(p)], [p, v1, h(p)], [q, v1, h(q)], [q, v0, h(q)], 'cegla', k, {h: hypot(q - p, h(q) - h(p)), ou: 0}); } };  
   const Bu = [UL, ...BELKI, UP]; for (let i = 0; i < 3; i++) { strop(Bu[i], Bu[i + 1], VF, VS, ZS, '#d8906c'); if (i) strop(Bu[i], Bu[i + 1], VF, VT, -.78, '#c98a70'); } strop(UL, K.u1, VF, K.v0, -.78, '#c98a70'); strop(K.u1, Bu[1], VF, VT, -.78, '#c98a70');
   const dwu = (u, v0, v1, z, h = .24) => { b.kl(u - .05, u + .05, v0, v1, z, z + .02, 'gladki', STAL, {bez: ''}); b.kl(u - .012, u + .012, v0, v1, z + .02, z + h, 'gladki', STAL, {bez: 'dg'}); b.kl(u - .05, u + .05, v0, v1, z + h - .02, z + h, 'gladki', STAL, {bez: ''}); }; for (const u of BELKI) { dwu(u, VF, VS, ZS - .04); dwu(u, VF, VT, -.86); } b.kl(UL, UP, VS - .02, VS + .06, ZS - .04, ZS + .34, 'cegla', '#c27455', {bez: 'zws'});
   for (let i = 0; i < 6; i++) { const p = VS - .1 + (VT - VS + .15) * i / 6, q = VS - .1 + (VT - VS + .15) * (i + 1) / 6; b.q([UL, p, dachZ(p)], [UP, p, dachZ(p)], [UP, q, dachZ(q)], [UL, q, dachZ(q)], 'deski', i % 2 ? '#d2a577' : '#c4956a', {ou: i}); } b.q([UL, VS, 4.3], [UP, VS, 4.3], [UP, VS, 4.8], [UL, VS, 4.8], 'deski', DR);
   for (const u of [.8, 1.62, 2.44, 3.26, 4.1]) plyta(u, VS, dachZ(VS) - .005, VT, dachZ(VT) - .005, .16, .09, '#a87048', 'deski'); b.kl(UL, UP, 4.0, 4.14, dachZ(4.07) - .32, dachZ(4.07) - .15, 'deski', '#a87048', {bez: 'zw'});
 
-
+   
   const S = SCH, tr = (u0, u1, v0, v1, z) => b.kl(u0, u1, v0, v1, z - .035, z, 'gladki', STALJ, {bez: ''}), por = (P, z = .9) => { for (const p of P) rura([p, [p[0], p[1], p[2] + z]], .017); for (const h of [z, z * .5]) rura(P.map(p => [p[0], p[1], p[2] + h]), h === z ? .025 : .012, h === z ? '#c98a4a' : STAL); };
   for (let i = 0; i < 4; i++) { const v = S.vd - .06 - i * .235; tr(S.ll, S.ld, v - .24, v, .2 * (i + 1)); } tr(UL, S.ld, VF, S.vs, S.zs); for (const u of [S.ll, S.ld]) plyta(u, S.vd + .04, .1, S.vs, S.zs + .02, .2, .02, STAL); b.kl(UL, S.ld, S.vs - .01, S.vs + .01, S.zs - .2, S.zs, 'gladki', STAL, {bez: ''}); b.kl(S.ld - .01, S.ld + .01, VF, S.vs, S.zs - .2, S.zs, 'gladki', STAL, {bez: ''}); rura([[S.ld, S.vs, 0], [S.ld, S.vs, S.zs]], .035);
   for (let i = 0; i < 11; i++) { const v = S.vs + .02 + i * .222; tr(UL + .02, S.gp, v, v + .25, S.zs + .203 * (i + 1)); } for (const u of [UL + .02, S.gp]) plyta(u, S.vs - .02, S.zs + .1, VA + .02, ZA + .02, .2, .02, STAL);
   { const P = [[S.ld, S.vd - .03, .05]]; for (let i = 1; i < 5; i++) { const v = S.vd - .03 - i * .24; P.push([S.ld, v, biegDolny(v) + .02]); } P.push([S.ld, VF + .08, S.zs]); por(P); por(siatka(S.vs + .05, VA, 6).map(v => [S.gp + .02, v, biegGorny(v) + .06])); }
   b.kl(UL, UP, VA, VT, ZA - .04, ZA, 'deski', DRJ, {bez: 'nzw'}); for (let u = UL + .5; u < UP; u += .74) b.kl(u - .035, u + .035, VA, VT, ZA - .16, ZA - .04, 'gladki', STAL, {bez: 'g'}); b.kl(UL, UP, VA - .02, VA + .02, ZA - .2, ZA + .01, 'gladki', STAL, {bez: ''}); por(siatka(S.gp + .06, UP - .04, 6).map(u => [u, VA + .03, ZA]), .95); for (let u = S.gp + .2; u < UP - .05; u += .155) b.kl(u - .007, u + .007, VA + .023, VA + .037, ZA + .05, ZA + .93, 'gladki', STAL, {bez: 'dg'});
 
-
+   
   { const u0 = 3.85, v0 = 2.0, v1 = 3.3; b.kl(u0, UP, v0, v1, 0, .72, 'cegla', '#b8563c', {bez: 'dw'}); b.kl(u0 - .06, UP, v0 - .06, v1 + .06, .72, .8, 'gladki', '#a89c94', {bez: 'w'}); for (const [p, q, r, s] of [[u0, u0 + .1, v0, v1], [u0, UP, v0, v0 + .1], [u0, UP, v1 - .1, v1]]) b.kl(p, q, r, s, .8, .91, 'cegla', '#9c4a35', {bez: 'd'});
-    b.q([u0 - .005, 2.35, .06], [u0 - .005, 2.95, .06], [u0 - .005, 2.95, .57], [u0 - .005, 2.35, .57], 'gladki', '#2e2226'); luk(2.35, 2.95, (x, z, w = 0) => [u0 - .008 - w * .3, x, z], .4, .17, '#b8563c', 8);
+    b.q([u0 - .005, 2.35, .06], [u0 - .005, 2.95, .06], [u0 - .005, 2.95, .57], [u0 - .005, 2.35, .57], 'gladki', '#2e2226'); luk(2.35, 2.95, (x, z, w = 0) => [u0 - .008 - w * .3, x, z], .4, .17, '#b8563c', 8);  
     const h0 = 1.78, h1 = 2.85, A = [[3.78, 1.92], [UP, 1.92], [UP, 3.38], [3.78, 3.38]], T2 = [[4.42, 2.72], [UP, 2.72], [UP, 3.22], [4.42, 3.22]]; for (const i of [0, 2, 3]) { const j = (i + 1) % 4; b.q([...A[i], h0 + .14], [...A[j], h0 + .14], [...T2[j], h1], [...T2[i], h1], 'gladki', '#5b5263'); b.q([...A[i], h0], [...A[j], h0], [...A[j], h0 + .14], [...A[i], h0 + .14], 'gladki', '#8a6a4c'); } b.kl(4.42, UP, 2.72, 3.22, h1, 5.35, 'cegla', '#b8563c', {bez: 'dgw'}); rura([[3.84, 1.98, .8], [3.84, 1.98, h0 + .05]], .025);
     for (let i = 0; i < 30; i++) { const r = Math.pow(b.r(), .6) * .4, f = b.r() * 6.28, x = PAL[0] + cos(f) * r * .85, y = PAL[1] + sin(f) * r * 1.2; if (r < .26) zar.push([x, y, .82 + b.r() * .07]); else b.kula(x, y, .82, .07, .07, .055, 5, 3, 'gladki', '#4a3e42'); } b.zderz(u0 - .05, v0 - .04, UP, v1 + .04, 1.0, 'mebel'); }
-
+   
   { const [u, v] = MIECH; for (const y of [v - .42, v + .38]) for (const x of [u - .26, u + .26]) b.kl(x - .035, x + .035, y - .035, y + .035, 0, .74, 'deski', DRC, {bez: 'd'}); b.kl(u - .3, u + .3, v - .5, v + .5, .72, .77, 'deski', SKO, {bez: ''}); rura([[u - .02, v - .46, .8], [u - .03, 3.24, .84]], .045, ZEL); rura([[u - .34, v + .52, 0], [u - .34, v + .52, 1.72]], .03, DRC); b.kl(u - .4, u - .28, v + .46, v + .58, 1.66, 1.76, 'gladki', ZEL, {bez: ''}); b.zderz(u - .36, v - .5, UP, v + .58, 1.2, 'mebel'); }
 
-
+   
   { const [u, v] = KOWADLO; b.walec(u, v, 0, .3, .5, .26, 12, 'deski', DRC, {g: 'g'}); for (const z of [.1, .38]) b.walec(u, v, z, .305 - z * .05, .04, .305 - z * .05, 12, 'gladki', ZEL); b.kl(u - .14, u + .14, v - .2, v + .2, .5, .57, 'gladki', '#5f5b69', {bez: 'd'}); b.kl(u - .07, u + .07, v - .12, v + .12, .57, .68, 'gladki', '#4d4a57', {bez: 'dg'}); b.kl(u - .24, u + .22, v - .1, v + .1, .68, .81, 'gladki', '#8b8998', {bez: ''}); rura([[u - .2, v, .745], [u - .38, v, .757], [u - .52, v, .78]], [.07, .05, .012], '#8b8998', 8); b.zderz(u - .24, v - .24, u + .24, v + .24, .9, 'mebel'); }
   { const [u, v] = BECZKA; b.walec(u, v, 0, .2, .32, .25, 12, 'deski', DR).walec(u, v, .32, .25, .32, .21, 12, 'deski', DR); for (const z of [.12, .5]) b.walec(u, v, z, .245, .04, .247, 12, 'gladki', ZEL); b.walec(u, v, .3, .2, .27, .205, 12, 'gladki', '#6fa3b0', {g: 'g', ton: 1.1}); b.zderz(u - .2, v - .2, u + .2, v + .2, .8, 'mebel'); }
   { b.kl(4.2, UP, .46, 1.72, .78, .86, 'deski', DR, {bez: 'w'}); for (const v of [.54, 1.62]) b.kl(4.24, 4.34, v - .05, v + .05, 0, .78, 'deski', DRC, {bez: 'dg'}); b.kl(4.3, UP, .5, 1.68, .3, .34, 'deski', DRC, {bez: 'w'}); b.kl(4.24, 4.42, 1.36, 1.5, .86, 1.0, 'gladki', '#4f6f7c', {bez: 'd'}); b.kl(4.16, 4.24, 1.35, 1.51, .9, 1.04, 'gladki', '#4f6f7c', {bez: ''}); rura([[4.16, 1.43, .94], [4.02, 1.43, .94]], .018, STALJ); rura([[4.03, 1.33, .9], [4.03, 1.53, .98]], .012, STALJ); for (let i = 0; i < 4; i++) rura([[4.5 + i * .07, .62, .875], [4.47 + i * .07, .95, .875]], .014, STALJ, 5); b.walec(4.6, 1.2, .86, .06, .13, .07, 8, 'gladki', '#c9573f', {g: 'w'}); for (let i = 0; i < 4; i++) rura([[4.6, 1.2, .9], [4.56 + i * .03, 1.17 + (i % 2) * .07, 1.12]], .008, DRJ, 4); b.kl(4.4, 4.8, .6, 1.0, .34, .52, 'deski', DRJ, {bez: 'd'}); b.zderz(4.2, .4, UP, 1.72, 1, 'mebel'); }
 
-
+   
   { const y = VT - .05, hak = (u, z) => rura([[u, VT, z], [u, VT - .1, z], [u, VT - .11, z + .04]], .009, ZEL, 4); for (const z of [1.42, 2.02]) b.kl(1.38, 3.6, VT - .04, VT, z - .05, z + .05, 'deski', DRC, {bez: 'n'});
-    [1.52, 1.74, 1.98, 2.22].forEach((u, i) => { hak(u, 2.02); const l = [.5, .44, .56, .4][i], g = [.06, .05, .075, .045][i]; rura([[u, y - .03, 2.05], [u, y - .03, 2.05 - l]], .016, DRJ, 5); b.kl(u - g * 1.6, u + g * 1.6, y - .03 - g, y - .03 + g * .8, 2.03, 2.05 + g * 1.5, 'gladki', i === 2 ? '#6a6876' : '#8b8998', {bez: ''}); });
-    [2.5, 2.68, 2.88].forEach((u, i) => { hak(u, 2.02); const l = .5 + i * .04; for (const s of [-1, 1]) rura([[u + s * .035, y - .03, 2.03], [u + s * .012, y - .03, 2.03 - l * .7], [u - s * .03, y - .03, 2.03 - l * .85], [u - s * .006, y - .03, 2.03 - l]], .011, ZEL, 5); });
-    hak(3.14, 2.02); rura(siatka(0, 6.2832, 16).map(f => [3.14 + sin(f) * .15, y - .02, 1.87 + cos(f) * .15]), .013, ZEL, 5); hak(3.42, 2.02); b.kl(3.32, 3.52, y - .05, y, 1.56, 2.0, 'gladki', SKO, {bez: ''}); b.q([3.36, y - .055, 1.6], [3.48, y - .055, 1.6], [3.46, y - .055, 1.95], [3.38, y - .055, 1.95], 'gladki', '#a76a48'); }
-  b.kl(3.72, 4.5, VT - .06, VT, 0, 2.0, 'deski', '#6f8b86', {bez: 'n'}); for (const z of [.35, 1.65]) b.kl(3.72, 4.44, VT - .075, VT - .05, z, z + .07, 'gladki', ZEL, {bez: 'n'}); b.kl(3.66, 4.56, VT - .08, VT, 2.0, 2.1, 'deski', DRC, {bez: 'n'}); b.walec(3.82, VT - .1, .98, .025, .05, .025, 6, 'gladki', '#c98a4a', {g: 'g'});
-  b.kl(UL, UL + .06, 3.62, 4.38, ZA, ZA + 1.9, 'deski', '#6f8b86', {bez: 'z'}); b.kl(UL, UL + .08, 3.55, 4.45, ZA + 1.9, ZA + 1.98, 'deski', DRC, {bez: 'z'});
+    [1.52, 1.74, 1.98, 2.22].forEach((u, i) => { hak(u, 2.02); const l = [.5, .44, .56, .4][i], g = [.06, .05, .075, .045][i]; rura([[u, y - .03, 2.05], [u, y - .03, 2.05 - l]], .016, DRJ, 5); b.kl(u - g * 1.6, u + g * 1.6, y - .03 - g, y - .03 + g * .8, 2.03, 2.05 + g * 1.5, 'gladki', i === 2 ? '#6a6876' : '#8b8998', {bez: ''}); });  
+    [2.5, 2.68, 2.88].forEach((u, i) => { hak(u, 2.02); const l = .5 + i * .04; for (const s of [-1, 1]) rura([[u + s * .035, y - .03, 2.03], [u + s * .012, y - .03, 2.03 - l * .7], [u - s * .03, y - .03, 2.03 - l * .85], [u - s * .006, y - .03, 2.03 - l]], .011, ZEL, 5); });  
+    hak(3.14, 2.02); rura(siatka(0, 6.2832, 16).map(f => [3.14 + sin(f) * .15, y - .02, 1.87 + cos(f) * .15]), .013, ZEL, 5); hak(3.42, 2.02); b.kl(3.32, 3.52, y - .05, y, 1.56, 2.0, 'gladki', SKO, {bez: ''}); b.q([3.36, y - .055, 1.6], [3.48, y - .055, 1.6], [3.46, y - .055, 1.95], [3.38, y - .055, 1.95], 'gladki', '#a76a48'); }  
+  b.kl(3.72, 4.5, VT - .06, VT, 0, 2.0, 'deski', '#6f8b86', {bez: 'n'}); for (const z of [.35, 1.65]) b.kl(3.72, 4.44, VT - .075, VT - .05, z, z + .07, 'gladki', ZEL, {bez: 'n'}); b.kl(3.66, 4.56, VT - .08, VT, 2.0, 2.1, 'deski', DRC, {bez: 'n'}); b.walec(3.82, VT - .1, .98, .025, .05, .025, 6, 'gladki', '#c98a4a', {g: 'g'});  
+  b.kl(UL, UL + .06, 3.62, 4.38, ZA, ZA + 1.9, 'deski', '#6f8b86', {bez: 'z'}); b.kl(UL, UL + .08, 3.55, 4.45, ZA + 1.9, ZA + 1.98, 'deski', DRC, {bez: 'z'});  
 
-
+   
   { const z = ZA; b.kl(3.1, 4.78, 4.12, 4.88, z, z + .16, 'deski', DRC, {bez: 'd'}); b.kl(3.14, 4.74, 4.16, 4.86, z + .16, z + .3, 'sloma', '#fff', {bez: 'd'}); for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) b.kl(3.16 + i * .2, 3.36 + i * .2, 4.14 + j * .25, 4.39 + j * .25, z + .29, z + .335, 'gladki', ['#c9573f', '#e9b04c', '#5f8f8c', '#efe0c0'][(i + j * 2) % 4], {bez: 'd'}); b.kula(4.56, 4.5, z + .36, .16, .27, .09, 8, 5, 'gladki', '#f3e6cc'); b.zderz(3.1, 4.12, UP, VT, z + .6, 'mebel', z - .1);
     b.kl(2.3, 2.78, 4.62, 4.9, z, z + .5, 'deski', DR, {bez: 'd'}); let q = z + .5; [['#8a4a5c', .07], ['#c98a3c', .05], ['#4f7480', .08], ['#a9563c', .06]].forEach(([c, h], i) => { b.w(2.5, 4.76, q, i * 9 - 12, k => k.kl(-.12, .12, -.085, .085, 0, h, 'gladki', c, {bez: 'd'})); q += h; }); b.zderz(2.3, 4.6, 2.78, VT, z + .6, 'mebel', z - .1); lampy.push([2.95, 4.72, z + 1.35, 'wieszak', VT]); }
-
+   
   lampy.push([2.3, 4.3, 2.42, 'sufit', ZA - .04], [2.35, 2.6, -1.25, 'sufit', -.8]); for (const [u, v, z, typ, k] of lampy) { b.walec(u, v, z - .12, .075, .025, .085, 8, 'gladki', STAL, {g: 'g'}); b.walec(u, v, z + .1, .095, .06, .02, 8, 'gladki', STAL); for (let i = 0; i < 4; i++) { const f = i * PI / 2 + .4; rura([[u + cos(f) * .075, v + sin(f) * .075, z - .1], [u + cos(f) * .075, v + sin(f) * .075, z + .1]], .006, STAL, 4); } if (typ === 'sufit') rura([[u, v, z + .16], [u, v, k]], .008, ZEL, 4); else rura([[u, k, z + .3], [u, v, z + .32], [u, v, z + .16]], .013, STAL, 5); }
 
-
+   
   for (let i = 0; i < 12; i++) { const v = K.v0 + (K.v1 - K.v0) * i / 12, z = biegP(v + .15); b.kl(UL + .03, K.u1 - .03, v, v + .2, z - .03, z + .01, 'deski', DRJ, {bez: ''}); } for (const u of [UL + .03, K.u1 - .03]) plyta(u, K.v0, .02, K.v1 + .02, ZP + .02, .24, .05, DR, 'deski'); por(siatka(K.v0 + .24, K.v2 - .02, 5).map(v => [K.u1 + .04, v, 0]), .8); rura([[K.u1 - .02, K.v0 + .1, .75], [K.u1 - .02, K.v1 - .2, ZP + 1.15]], .02, '#c98a4a');
   b.kl(UL + .02, UL + .07, K.v0 + .1, K.v2 - .1, .04, .84, 'deski', DR, {bez: ''}); for (const v of [2.85, 4.4]) b.kl(UL + .07, UL + .09, v, v + .07, .06, .82, 'gladki', ZEL, {bez: ''});
-
+   
   { const z = ZP; for (const h of [.42, .92, 1.4]) b.kl(2.0, 3.8, VT - .34, VT, z + h, z + h + .04, 'deski', DR, {bez: 'n'}); for (const u of [2.0, 2.9, 3.76]) b.kl(u - .02, u + .04, VT - .34, VT - .28, z, z + 1.7, 'deski', DRC, {bez: 'dg'}); b.zderz(1.96, VT - .34, 3.82, VT, z + 1.8, 'mebel', z);
-    const KS = ['#c9573f', '#e9b04c', '#7d9a4c', '#b8446a', '#d9803c', '#6d8f3a']; let i = 0; for (const h of [.46, .96]) for (let u = 2.12; u < 3.7; u += .17, i++) { if (i % 7 === 5) continue; const r = .06 + (i % 3) * .008, w = .16 + (i % 4) * .02; b.walec(u, VT - .17, z + h, r, w, r, 8, 'gladki', KS[(i * 5 + (h > .9 ? 2 : 0)) % 6]); b.walec(u, VT - .17, z + h + w, r * .85, .03, r * .85, 8, 'gladki', '#efe3c4', {g: 'g'}); }
+    const KS = ['#c9573f', '#e9b04c', '#7d9a4c', '#b8446a', '#d9803c', '#6d8f3a']; let i = 0; for (const h of [.46, .96]) for (let u = 2.12; u < 3.7; u += .17, i++) { if (i % 7 === 5) continue; const r = .06 + (i % 3) * .008, w = .16 + (i % 4) * .02; b.walec(u, VT - .17, z + h, r, w, r, 8, 'gladki', KS[(i * 5 + (h > .9 ? 2 : 0)) % 6]); b.walec(u, VT - .17, z + h + w, r * .85, .03, r * .85, 8, 'gladki', '#efe3c4', {g: 'g'}); }  
     for (const [u, v] of [[UP - .42, 4.45], [UP - .45, 3.72]]) { b.walec(u, v, z, .26, .4, .33, 12, 'deski', DR).walec(u, v, z + .4, .33, .4, .27, 12, 'deski', DR, {g: 'g'}); for (const h of [.12, .62]) b.walec(u, v, z + h, .315, .05, .32, 12, 'gladki', ZEL); b.zderz(u - .28, v - .28, u + .28, v + .28, z + .9, 'mebel', z); }
-    for (const [u, v, h, c] of [[.7, .8, .55, '#d8c096'], [.78, 1.4, .48, '#cdb084'], [1.25, .72, .42, '#e2cda4']]) { b.kula(u, v, z + h * .45, .25, .22, h * .5, 8, 5, 'gladki', c); b.kula(u, v, z + h * .95, .08, .08, .1, 6, 4, 'gladki', c); } b.zderz(.37, .4, 1.05, 1.62, z + .6, 'mebel', z); b.zderz(1.0, .5, 1.47, .94, z + .5, 'mebel', z);
-    b.w(4.72, 2.5, z + .52, 0, q => { q.rura(siatka(0, 6.2832, 18).map(f => [0, cos(f) * .5, sin(f) * .5]), .04, 6, 'gladki', DRC); for (let k = 0; k < 5; k++) { const f = k / 5 * PI + .3; q.rura([[0, cos(f) * .48, sin(f) * .48], [0, -cos(f) * .48, -sin(f) * .48]], .022, 5, 'gladki', DR); } q.rura([[-.08, 0, 0], [.06, 0, 0]], .07, 8, 'gladki', ZEL, {kon: true}); }, {pv: 9}); b.zderz(4.55, 1.95, UP, 3.05, z + 1, 'mebel', z);
-
+    for (const [u, v, h, c] of [[.7, .8, .55, '#d8c096'], [.78, 1.4, .48, '#cdb084'], [1.25, .72, .42, '#e2cda4']]) { b.kula(u, v, z + h * .45, .25, .22, h * .5, 8, 5, 'gladki', c); b.kula(u, v, z + h * .95, .08, .08, .1, 6, 4, 'gladki', c); } b.zderz(.37, .4, 1.05, 1.62, z + .6, 'mebel', z); b.zderz(1.0, .5, 1.47, .94, z + .5, 'mebel', z);  
+    b.w(4.72, 2.5, z + .52, 0, q => { q.rura(siatka(0, 6.2832, 18).map(f => [0, cos(f) * .5, sin(f) * .5]), .04, 6, 'gladki', DRC); for (let k = 0; k < 5; k++) { const f = k / 5 * PI + .3; q.rura([[0, cos(f) * .48, sin(f) * .48], [0, -cos(f) * .48, -sin(f) * .48]], .022, 5, 'gladki', DR); } q.rura([[-.08, 0, 0], [.06, 0, 0]], .07, 8, 'gladki', ZEL, {kon: true}); }, {pv: 9}); b.zderz(4.55, 1.95, UP, 3.05, z + 1, 'mebel', z);  
+     
     b.kl(1.75, 2.65, .46, .94, z, z + .5, 'deski', SKO, {bez: 'd'}); for (const u of [1.88, 2.46]) b.kl(u, u + .06, .45, .95, z, z + .51, 'gladki', ZEL, {bez: 'd'}); b.kl(2.12, 2.28, .94, .96, z + .3, z + .44, 'gladki', '#e0b24a', {bez: 's'}); b.zderz(1.72, .4, 2.68, .95, z + .8, 'mebel', z); b.kl(1.62, 2.78, .41, .46, z + .52, z + 1.1, 'deski', DRJ, {bez: 's'});
     const SEG = {0: 'abcdef', 1: 'bc', 2: 'abged', 9: 'abcdfg', 5: 'afgcd', 7: 'abc'}, Q = {a: [0, 1, 1, 1], b: [1, .5, 1, 1], c: [1, 0, 1, .5], d: [0, 0, 1, 0], e: [0, 0, 0, .5], f: [0, .5, 0, 1], g: [0, .5, 1, .5]}; [1, 9, 0, 2, 5, 7].forEach((n, k) => { const x = 2.7 - k * .18; for (const q of SEG[n]) { const [p, r, t, w] = Q[q], s = .27; b.kl(x - t * .12 - .014, x - p * .12 + .014, .455, .472, z + .67 + r * s - .014, z + .67 + w * s + .014, 'gladki', n ? '#5a3428' : '#f0b84a', {bez: 's'}); } });
-    b.kl(3.36, 3.56, .4, .416, z, z + .22, 'gladki', '#c9573f', {bez: 'ds'}); szyby.push(['cieplo', [3.42, .419, z + .12], [3.5, .419, z + .12], [3.5, .419, z + .18], [3.42, .419, z + .18]]); b.kl(3.34, 3.58, .4, .5, z - .001, z + .012, 'gladki', '#7d9a4c', {bez: 'ds'});
-
+    b.kl(3.36, 3.56, .4, .416, z, z + .22, 'gladki', '#c9573f', {bez: 'ds'}); szyby.push(['cieplo', [3.42, .419, z + .12], [3.5, .419, z + .12], [3.5, .419, z + .18], [3.42, .419, z + .18]]); b.kl(3.34, 3.58, .4, .5, z - .001, z + .012, 'gladki', '#7d9a4c', {bez: 'ds'});  
+     
     const [w0, w1, wh] = WYJP; for (const x of [w0, w1]) b.q([x, VF, z], [x, -2.4, z], [x, -2.4, -.3], [x, VF, -.3], 'cegla', '#d0a088'); luk(w0, w1, F, z + wh - .25, .25, '#c9917a', 10); b.q([w0, VF, z + wh], [w1, VF, z + wh], [w1, -.5, z + wh + .3], [w0, -.5, z + wh + .3], 'cegla', '#c9917a'); for (let k = 0; k < 9; k++) { const v = .22 - k * .27, h = z + (k + 1) * .27; b.q([w0, v, h], [w1, v, h], [w1, v - .27, h], [w0, v - .27, h], 'gladki', '#c9bdb0'); b.q([w0, v, h - .27], [w1, v, h - .27], [w1, v, h], [w0, v, h], 'gladki', '#9a8c84'); }
     szyby.push(['niebo', [w0, -2.25, -.7], [w1, -2.25, -.7], [w1, -.45, .1], [w0, -.45, .1]]); blask.push([[w0, .1, z + .7], [w1, .1, z + .7], [w1, .1, z + 1.95], [w0, .1, z + 1.95]]); }
 
-
+   
   const Z = (u0, v0, u1, v1, z0, z1, typ = 'mur') => b.zderz(u0, v0, u1, v1, z1, typ, z0), W = 1.4;
   Z(-W, -4, UL, VT + W, -9, 9); Z(UP, -4, UP + W, VT + W, -9, 9); Z(-W, VT, UP + W, VT + W, -9, 9); Z(-W, -4, d0, VF, -.9, 9); Z(d1, -4, UP + W, VF, -.3, 9); Z(d0, -4, d1, -.75, -.3, 9); Z(-W, -4, WYJP[0], VF, -9, -.95); Z(WYJP[1], -4, UP + W, VF, -9, -.3); Z(WYJP[0] - .1, -4, WYJP[1] + .1, -2.0, -9, .5);
   Z(S.ld, VF, S.ld + .05, S.vd, -.1, 2.0, 'plot'); for (let v = S.vs; v < VA - .05; v += .2) { const g = biegGorny(v); Z(S.gp + .01, v, S.gp + .07, v + .2, v < 1.8 ? -.1 : g - .1, g + 1.1, 'plot'); } Z(UL, S.vs + .02, S.gp, 1.95, -.1, .6, 'plot'); Z(S.gp + .07, VA, UP, VA + .06, ZA - .2, ZA + 1, 'plot');
   Z(K.u1 + .01, K.v0 + .22, K.u1 + .07, VT, -.1, 1, 'plot'); for (let v = K.v0; v < K.v1 - .15; v += .19) { const g = biegP(v); if (v > K.v0 + .15 && v < 4.1) Z(K.u1 + .01, v, K.u1 + .07, v + .19, g - .4, g + 1.1, 'plot'); if (g - .9 > ZP + .3) Z(UL, v + .1, K.u1, v + .29, ZP, g - .9, 'plot'); }
   return {b, szyby, lampy, blask, zar};
 }
-
+ 
 export const ZASLONY = [[-9, -9, UL, 9, -9, 9], [UP, -9, 9, 9, -9, 9], [-9, VT, 9, 14, -9, 9], [-9, -9, 9, VF, -.3, 9], [-9, -9, WYJP[0], VF, -9, 0], [WYJP[1], -9, 9, VF, -9, 0], [WYJP[0], -9, WYJP[1], VF, ZP + WYJP[2] - .1, 0],
   [UL, VF, UP, VS, ZS - .05, 4.5], [UL, VA, UP, VT, ZA - .2, ZA], [KLAPA.u1, VF, UP, VT, -.86, 0], [UL, VF, KLAPA.u1, KLAPA.v0, -.86, 0], [UL, KLAPA.v2, KLAPA.u1, VT, -.86, 0], [3.8, 1.95, UP, 3.35, 1.75, 2.9], [4.42, 2.72, UP, 3.22, 2.8, 9], [3.85, 2, UP, 3.3, 0, .8],
   ...siatka(SCH.vs, VA - .305, 7).map(v => [UL, v, SCH.gp, v + .31, biegGorny(v) - .2, biegGorny(v + .31)]), ...siatka(SCH.vs, SCH.vd - .25, 3).map(v => [SCH.ll, v, SCH.ld, v + .25, 0, biegDolny(v + .12)]), [UL, VF, SCH.ld, SCH.vs, SCH.zs - .2, SCH.zs]];

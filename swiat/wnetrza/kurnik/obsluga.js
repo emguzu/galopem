@@ -1,4 +1,4 @@
-
+ 
 import * as T from '../../../lib/three.module.js';
 import {reka} from '../stajnia/pielegnacja.js';
 import {zPlanu, zSwiata, katX, KAT, NISKO, KASK, JAJKA} from './plan.js';
@@ -12,14 +12,14 @@ export class ObslugaKurnika {
     w.naDzwiek = (n, o) => n === 'kura' ? this.gdak(o) : graj(n, o); w.naKosz = nr => graj('punkt', {seria: nr}); w.zajety = () => this.zajety; this.rob('wejscie');
   }
   rob(f) { this[f](this.start()).catch(e => { if (e !== STOP) { this.gra.bledy?.push('kurnik: ' + e.message); if (this.w) this.koniec(); } }); }
-  
+   
   start() { const nr = ++this.bieg, ok = () => { if (nr !== this.bieg || !this.w) throw STOP; }; return {ok, cz: async ms => { for (; ms > 0; ms -= 100) { await czekaj(min(100, ms)); ok(); while (this.gra.stan !== 'jazda') { await czekaj(120); ok(); } } }}; }
-  gdak({sila = .8} = {}) { const d = this.gra.dzwiek; try { for (const [i, r] of [[0, 1.75], [.13, 1.9], [.27, 1.7], [.42, 2.2]]) d.puscBufor(d.probki.daj('kaczka'), {t: d.t() + i, g: .34 * sila, r, szyna: 'efekty'}); } catch {  } }
+  gdak({sila = .8} = {}) { const d = this.gra.dzwiek; try { for (const [i, r] of [[0, 1.75], [.13, 1.9], [.27, 1.7], [.42, 2.2]]) d.puscBufor(d.probki.daj('kaczka'), {t: d.t() + i, g: .34 * sila, r, szyna: 'efekty'}); } catch {   } }
   async wejscie({ok, cz}) {
     this.sch = 1; await cz(20); this.kadr(this.gra.dom?.skad?.d.id === 'kurnik_klapka' ? 'klapka' : 'wejscie'); while (!this.dom?.wl || this.dom.trwa) await cz(40); const [u] = zSwiata(this.dom.gdzie); if (u < 6) { this.wolno = .3; await this.idz([[4.3, 2.0], [4.75, 2.6]], 50, 6); ok(); this.wolno = 0; await cz(500); } else { this.wolno = .45; await this.idz([[7.35, 4.5]], -125, 5); ok(); this.wolno = 0; } this.koniec(); if (this.w.ile < 1) this.hud.podpowiedz('Sześć jajek się schowało. Szukaj w słomie.', 5); this.w.gdak(0, .6);
   }
   koniec() { this.zajety = this.pelza = this.niski = false; this.co = 0; this.uj = this.trasa = null; if (this.dom) { this.dom.kat = this.gra.J.pieszy.kat; this.dom.zimna = true; } }
-
+   
   akcje(gdzie) {
     if (this.zajety || !this.w) return this.A = []; const [u, v] = zSwiata(gdzie), q = this.w.jajkoPrzy(u, v); if (q) return this.A = [['kkJajko', 'Weź jajko', 'E', true]];
     if (hypot(u - KASK[0], v - KASK[1] + .5) < 1.05) return this.A = [['kkKask', 'Poproś o kask', 'E', this.proby < 3]]; if (hypot(u - 8.05, v - 6.7) < 1.15) return this.A = [['kkKlapka', 'Wyjdź klapką', 'E', true]]; return this.A = [];
@@ -39,9 +39,9 @@ export class ObslugaKurnika {
     } else { hud.podpowiedz(PO[n % PO.length], 3); await cz(1500); } this.koniec();
   }
   async klapka({ok, cz}) { this.zajety = this.pelza = true; this.kadr('klapka'); this.hud.podpowiedz('Brzuch wciągnąć. Uszy też.', 2.4); await this.idz([[8.0, 6.2], [8.06, 6.62]], 90, 3); ok(); this.graj('skrzyp', {sila: .4}); this.w.gdak(8, .5); await cz(350); this.dom.wyjdz('kurnik_klapka'); }
-
+   
   kadr(rodzaj) { this.uj = {rodzaj, a: 0}; }
-  
+   
   idz(P, k, maks = 4.5) { return new Promise(ok => { this.trasa = {P, k, t: 0, n: 0, ok, maks}; }); }
   steruj(dt, a, we) {
     we.skok = we.skokNac = false; const [u, v] = zPlanu(a.x, a.y), nisko = this.pelza ? 1.25 : v < NISKO.v + .3 ? 1 : this.niski ? .8 : 0; this.sch += (nisko - this.sch) * (1 - exp(-dt * 7)); if (this.sch > .5) { we.kx *= .7; we.ky *= .7; } if (!this.zajety) return; we.kx = we.ky = 0; const s = this.trasa;
@@ -49,7 +49,7 @@ export class ObslugaKurnika {
     if (c && s.t < s.maks) { const du = c[0] - u, dv = c[1] - v, d = hypot(du, dv); if (d < (s.n === s.P.length - 1 ? .1 : .2)) s.n++; else { const f = atan2(dv, du) + KAT * Math.PI / 180, m = this.wolno || kl(d * 1.8, .3, .75); we.kx = cos(f) * m; we.ky = sin(f) * m; } }
     else { const k = katX(s.k), r = rozn(k, a.kat); a.vx = a.vy = 0; a.kat += r * (1 - exp(-dt * 10)); if (abs(r) < .1) { this.trasa = null; s.ok(true); } }
   }
-  
+   
   poza(dt, a, j) {
     const J = j.jezdziec, K = J?.model?.K, h = this.sch; if (!K) return; if (h > .02) { K.tulow.rotation.z -= .62 * h; K.piers.rotation.z -= .4 * h; K.glowa.rotation.z += .78 * h; K.biodra.position.x -= .05 * h; }
     this.siega += ((this.co ? 1 : 0) - this.siega) * (1 - exp(-dt * 12)); if (this.siega > .02) reka(J, this.cel, this.siega, .6); J.kotwice.dlonL.getWorldPosition(this.d); this.w.niesKosz(this.d, a.kat, sin(a.t * 7) * .06 * min(1, a.v));

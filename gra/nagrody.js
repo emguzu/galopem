@@ -1,5 +1,5 @@
-
-
+ 
+ 
 import * as T from '../lib/three.module.js';
 import {OX, OY} from '../swiat/kit.js';
 import * as S from '../swiat/styl.js';
@@ -22,12 +22,12 @@ export class Nagrody {
   dodaj(n, cicho) {
     const g = this.gra, R = g.ruina, dz = g.dzwiek; if (n.co === 'ognisko_plonie') this.garnekWl = false; else if (n.co === 'lampka_pieca') R?.ustawPiec?.({lampka: 1, ogien: 0}); else if (n.co === 'piec_plonie') { R?.ustawPiec?.({lampka: 1, ogien: 1}); const p = R?.PIEC?.paszcza; if (p) dz?.zrodlo('piec', {co: 'ogien', x: p[0], y: p[1], zasieg: 6, g: .9}); this.garnekWl = false; }
     else if (n.co === 'bruk_gra') g.brukGra = true; else if (n.co === 'garnek_na_siodle') { this.garnekWl = true; this.vZar ||= .6; } else if (n.co === 'latarnie') this.latarnie(true); else if (n.co === 'ciepla_sauna') this.sauna = true;
-    const f = MODELE[n.co]; if (!f || this.gra.op?.sopo && n.co.startsWith('paw') || this.L.has(n.co) || n.x == null) return; if (n.co.startsWith('paw')) for (const k of this.L.keys()) if (k.startsWith('paw')) { this.L.get(k).removeFromParent(); this.L.delete(k); }
-    const m = naSiatke(f); let {x, y} = n, z = this.ziemia.grunt(x, y); if (n.co === 'drogowskaz_kreda') { m.rotation.y = .17; } else if (WYS[n.co]) { z = WYS[n.co];  if (n.co === 'paw_na_piecu' && R?.PIEC) { const k = R.PIEC.kat * Math.PI / 180; x = R.PIEC.p[0] + cos(k) * 1.8 + sin(k) * .28; y = R.PIEC.p[1] + sin(k) * 1.8 - cos(k) * .28; z = R.PIEC.paszcza[2] + 1.82; } m.rotation.y = 2.2; } else { const w = g.sw.odSciany(x, y); if (w.d < .8) for (let i = 0; i < 24; i++) { const a = i * 2.4, d = .5 + i * .12; if (g.sw.odSciany(x + cos(a) * d, y + sin(a) * d).d > .8) { x += cos(a) * d; y += sin(a) * d; break; } } z = this.ziemia.grunt(x, y); }
+    const f = MODELE[n.co]; if (!f || this.gra.op?.sopo && n.co.startsWith('paw') || this.L.has(n.co) || n.x == null) return; if (n.co.startsWith('paw')) for (const k of this.L.keys()) if (k.startsWith('paw')) { this.L.get(k).removeFromParent(); this.L.delete(k); }  
+    const m = naSiatke(f); let {x, y} = n, z = this.ziemia.grunt(x, y); if (n.co === 'drogowskaz_kreda') { m.rotation.y = .17; } else if (WYS[n.co]) { z = WYS[n.co];   if (n.co === 'paw_na_piecu' && R?.PIEC) { const k = R.PIEC.kat * Math.PI / 180; x = R.PIEC.p[0] + cos(k) * 1.8 + sin(k) * .28; y = R.PIEC.p[1] + sin(k) * 1.8 - cos(k) * .28; z = R.PIEC.paszcza[2] + 1.82; } m.rotation.y = 2.2; } else { const w = g.sw.odSciany(x, y); if (w.d < .8) for (let i = 0; i < 24; i++) { const a = i * 2.4, d = .5 + i * .12; if (g.sw.odSciany(x + cos(a) * d, y + sin(a) * d).d > .8) { x += cos(a) * d; y += sin(a) * d; break; } } z = this.ziemia.grunt(x, y); }
     m.position.set(x - OX, z, OY - y); m.name = 'nagroda_' + n.co; this.g.add(m); this.L.set(n.co, m); g.nowyCien?.(); if (!cicho) g.cz?.iskry(x, y, z + .6, 14, ['#ffd27a', '#fff6e2'], 1);
   }
   punkty(n, r, kolor) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); const m = new T.Points(g, new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: {t: {value: 0}, r: {value: r}, h: {value: 400}, k: {value: new T.Color(kolor)}}, vertexShader: 'uniform float r,h,t; varying float f; void main(){ vec4 q=modelViewMatrix*vec4(position,1.); f=.6+.4*sin(t*2.4+position.x*3.); gl_Position=projectionMatrix*q; gl_PointSize=clamp(r*h*projectionMatrix[1][1]/max(.5,-q.z),1.,120.)*(-q.z<60.?1.:0.); }', fragmentShader: 'uniform vec3 k; varying float f; void main(){ vec2 u=abs(gl_PointCoord*2.-1.); float g=pow(max(0.,1.12-sqrt(u.x)-sqrt(u.y)),1.5)+.4*pow(max(0.,1.-length(u)),2.); if(g<.01) discard; gl_FragColor=vec4(k,g*f); }'})); m.userData.styl = false; m.frustumCulled = false; m.renderOrder = 14; this.g.add(m); return m; }
-  
+   
   skarby(L) { this.SK ||= new Map(); for (const q of L || []) { if (q.x == null) continue; const s = this.SK.get(q.id); if (q.widac && !s) this.SK.set(q.id, {...q, m: null}); else if (!q.widac && s && !s.wzl) { if (s.m?.visible) s.wzl = .001; else { s.m?.removeFromParent(); this.SK.delete(q.id); } } } const W = [...this.SK.values()].filter(q => !q.wzl); this.sk ||= this.punkty(24, .3, '#ffd982'); const p = this.sk.geometry.attributes.position; W.slice(0, 24).forEach((q, i) => p.setXYZ(i, q.x - OX, this.ziemia.grunt(q.x, q.y) + (LATA[q.model] ? .95 : 1.15), OY - q.y)); p.needsUpdate = true; this.sk.geometry.setDrawRange(0, min(24, W.length)); this.sk.visible = W.length > 0; }
   ruchSkarbow(dt, film) {
     const g = this.gra, a = g.J.a; for (const q of this.SK?.values() || []) {

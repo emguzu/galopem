@@ -1,13 +1,13 @@
-
+ 
 import {kl, gl, roznica, grawitacja} from './wierzchowiec.js';
 const {sin, cos, abs, min, max, hypot, atan2, exp} = Math;
 export class Pieszy {
   constructor(J) { Object.assign(this, {J, P: J.S.pieszo, kto: 'pieszo', x: 0, y: 0, z: 0, kat: 0, v: 0, vx: 0, vy: 0, vz: 0, wPow: false, czasPow: 0, gleb: 0, faza: 0, przysiad: 0, przysiadV: 0, przechyl: 0, pochyl: 0, skret: 0, miekko: 0, blok: 0, bufor: 0, kojot: 0, zapal: 0, chod: 0}); }
   zd(typ, d = {}) { this.J.zd.push({typ, kto: this.kto, x: this.x, y: this.y, z: this.z, ...d}); }
   ustaw(x, y, kat) { Object.assign(this, {x, y, kat, v: 0, vx: 0, vy: 0, vz: 0, wPow: false}); this.z = this.J.sw.grunt(x, y); return this; }
-  
+   
   topi(x, y, h0) { const sw = this.J.sw, g = sw.grunt(x, y, this.z + .3); return h0 - g > .4 && sw.woda(x, y) > g + .15; }
-  
+   
   brzeg(dt, h0) {
     const pusto = (vx, vy) => { const l = hypot(vx, vy) || 1; return this.topi(this.x + vx * dt + vx / l * .12, this.y + vy * dt + vy / l * .12, h0); }; if (!pusto(this.vx, this.vy)) return;
     for (const o of [.35, -.35, .7, -.7, 1.05, -1.05, 1.4, -1.4]) { const c = cos(o), s = sin(o), vx = (this.vx * c - this.vy * s) * c, vy = (this.vx * s + this.vy * c) * c; if (!pusto(vx, vy)) { this.vx = vx; this.vy = vy; return; } } this.vx = this.vy = 0;
@@ -18,10 +18,10 @@ export class Pieszy {
     this.v = hypot(this.vx, this.vy); if (this.v > .15) { const d = roznica(atan2(this.vy, this.vx), this.kat); this.kat += d * (1 - exp(-P.obrot * dt)); this.skret = kl(-d, -1, 1); } else this.skret *= .9;
     const h0 = sw.grunt(this.x, this.y, this.z + .3), wd = sw.woda(this.x, this.y), kladka = !this.wPow && wd > -90 && wd < h0 - .1; if (kladka && this.v > .05) this.brzeg(dt, h0); const nx = this.x + this.vx * dt, ny = this.y + this.vy * dt, wys = sw.grunt(nx + this.vx * .06, ny + this.vy * .06, this.z + .3) - h0; if (!this.wPow && wys > .45 + this.v * .07 * P.stromo) this.vx = this.vy = 0; else { this.x = nx; this.y = ny; }
     const g4 = sw.granice; this.x = kl(this.x, g4[0], g4[2]); this.y = kl(this.y, g4[1], g4[3]); const w = sw.wypchnij(this.x, this.y, P.promien, this.wPow ? this.z - h0 : 0, this.z); if (w && !(kladka && w.co === 'zycie' && this.topi(w.x, w.y, h0))) { this.x = w.x; this.y = w.y; }
-     this.przez = max(0, (this.przez || 0) - dt); if (this.utk > .5) this.przez = 1; if (!this.przez) for (const b of this.J.stoja()) { const c = cos(b.kat), s = sin(b.kat), u = kl((this.x - b.x) * c + (this.y - b.y) * s, -.75, .75), ex = this.x - b.x - c * u, ey = this.y - b.y - s * u, d = hypot(ex, ey), R = P.promien + .34; if (d < R && d > 1e-4) { this.x += ex / d * (R - d); this.y += ey / d * (R - d); } }
-
+      this.przez = max(0, (this.przez || 0) - dt); if (this.utk > .5) this.przez = 1; if (!this.przez) for (const b of this.J.stoja()) { const c = cos(b.kat), s = sin(b.kat), u = kl((this.x - b.x) * c + (this.y - b.y) * s, -.75, .75), ex = this.x - b.x - c * u, ey = this.y - b.y - s * u, d = hypot(ex, ey), R = P.promien + .34; if (d < R && d > 1e-4) { this.x += ex / d * (R - d); this.y += ey / d * (R - d); } }
+     
     this.tOk = (this.tOk || 0) + dt; if (vt <= .5 || this.wPow) { this.utk = this.tOk = 0; this.px = this.x; this.py = this.y; } else if (this.tOk >= .3) { this.utk = hypot(this.x - (this.px ?? 1e9), this.y - (this.py ?? 1e9)) < .1 ? (this.utk || 0) + this.tOk : 0; this.tOk = 0; this.px = this.x; this.py = this.y; }
-    if (this.utk > 1.2 && [0, 1, 2, 3, 4, 5, 6, 7].filter(i => { const x = this.x + cos(i * Math.PI / 4) * .6, y = this.y + sin(i * Math.PI / 4) * .6; return sw.odSciany(x, y).d > P.promien && abs(sw.grunt(x, y, this.z + .3) - this.z) < .5; }).length > 2) this.utk = 0; 
+    if (this.utk > 1.2 && [0, 1, 2, 3, 4, 5, 6, 7].filter(i => { const x = this.x + cos(i * Math.PI / 4) * .6, y = this.y + sin(i * Math.PI / 4) * .6; return sw.odSciany(x, y).d > P.promien && abs(sw.grunt(x, y, this.z + .3) - this.z) < .5; }).length > 2) this.utk = 0;  
     if (this.utk > 1.2) { this.utk = 0; szukaj: for (let r = .5; r < 5; r += .4) for (let i = 0; i < 12; i++) { const a2 = this.kat + Math.PI + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 6, x = this.x + cos(a2) * r, y = this.y + sin(a2) * r; if (sw.odSciany(x, y).d < P.promien + .35 || abs(sw.grunt(x, y, this.z + .3) - this.z) > .8) continue; this.x = this.px = x; this.y = this.py = y; this.z = sw.grunt(x, y, this.z + .3); this.zd('uwolniony'); break szukaj; } }
     if (we.skokNac) this.bufor = .15; else this.bufor -= dt; this.kojot = this.wPow ? this.kojot - dt : .12; if (this.bufor > 0 && this.kojot > 0) { this.bufor = this.kojot = 0; this.vz = P.skokVz; this.wPow = true; this.czasPow = 0; this.przysiadV += 2.5; this.zd('skok', {sila: .5}); }
     const g = sw.grunt(this.x, this.y, this.z + .3);

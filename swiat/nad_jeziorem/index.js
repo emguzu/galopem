@@ -1,6 +1,6 @@
-
-
-
+ 
+ 
+ 
 import * as T from '../../lib/three.module.js';
 import {OX, OY} from '../kit.js';
 import * as S from '../styl.js';
@@ -18,15 +18,16 @@ import {trzciny} from './trzciny.js';
 import {Szklo} from './szklo.js';
 import {ognie} from './ognie.js';
 export {SIEDZISKA, SIEDZISKA_WK, RZECZY, PUNKTY, DOM, KLADKA, WK, OGN, naPokladzie, naPomoscie};
-/** ciagle dzwieki tego miejsca, juz na nazwach istniejacych w gra/dzwiek (petle: fale, trzciny, strumien; probki: kaluza, skora, plusk). kiedy: 'dzien' | brak = zawsze */
+ 
 export const DZWIEKI = [{id: 'nj_burta', co: 'kaluza', x: 248.6, y: 25, zasieg: 9, g: .34, co_ile: 2.6, r: 2}, {id: 'nj_lina', co: 'skora', x: 249, y: 27, zasieg: 7, g: .3, co_ile: 6.5}, {id: 'nj_hustawka', co: 'skora', x: 208.5, y: 64, zasieg: 8, g: .3, co_ile: 3.4}, {id: 'nj_trzciny', co: 'trzciny', x: 247.5, y: 41, zasieg: 10, g: .5},
-  {id: 'hb_trzciny', co: 'trzciny', x: 26, y: 179.5, zasieg: 10, g: .5}, {id: 'hb_woda', co: 'kaluza', x: 6, y: 178, zasieg: 10, g: .32, co_ile: 3, r: 4}, {id: 'hb_lina', co: 'skora', x: 7.5, y: 181, zasieg: 7, g: .26, co_ile: 8}, {id: 'hb_ryba', co: 'plusk', x: 14, y: 172, zasieg: 14, g: .22, co_ile: 24, r: 6}, {id: 'hb_balia', co: 'strumien', x: WK.balia[0], y: WK.balia[1], zasieg: 4, g: .4}];
-
+  {id: 'zs_trzciny', co: 'trzciny', x: 146, y: -5, zasieg: 11, g: .5}, {id: 'zs_woda', co: 'kaluza', x: 151, y: 1.5, zasieg: 9, g: .26, co_ile: 3.4, r: 4}, {id: 'zs_ryba', co: 'plusk', x: 158, y: -12, zasieg: 15, g: .2, co_ile: 21, r: 6},  
+  {id: 'hb_trzciny', co: 'trzciny', x: 26, y: 179.5, zasieg: 10, g: .5}, {id: 'hb_woda', co: 'kaluza', x: 6, y: 178, zasieg: 10, g: .32, co_ile: 3, r: 4}, {id: 'hb_lina', co: 'skora', x: 7.5, y: 181, zasieg: 7, g: .26, co_ile: 8}, {id: 'hb_ryba', co: 'plusk', x: 14, y: 172, zasieg: 14, g: .22, co_ile: 24, r: 6}, {id: 'hb_balia', co: 'strumien', x: WK.balia[0], y: WK.balia[1], zasieg: 4, g: .4}];  
+ 
 let DZ = null, zrodla = null; export const podlaczDzwiek = f => { DZ = f; zrodla = null; };
 function glosy(l) { const d = DZ?.(); if (!d?.zrodlo) return; if (zrodla?.d !== d) { zrodla = {d}; for (const {id, ...q} of DZWIEKI) zrodla[id] = d.zrodlo(id, {...q}); } const b = zrodla.nj_burta; if (b) { b.x = l.x; b.y = l.y; } }
-/** ustawOgien('houseboat' | 'ognisko', moc 0-1.4 | null): plomien, zar, dym i swiatlo razem; null = znow samo (swobodna jazda: plonie, w opowiesci: jak kaze opowiesc.js). Oddaje false, gdy takiego ognia nie ma. */
+ 
 export const ustawOgien = (id, moc) => ST?.ogn.ustaw(id, moc) || false, mocOgnia = id => ST?.ogn.moc(id) ?? null;
-
+ 
 export function postoj() { const O = osPomostu(), c = cos(O.kat * RAD), s = sin(O.kat * RAD), w = [s, -c]; return {x: O.b[0] + c * 1.72 + w[0] * 2.05, y: O.b[1] + s * 1.72 + w[1] * 2.05, kat: atan2(w[1], w[0]) / RAD}; }
 let ST = null, SKALA = 1; export const LODZ = () => ST?.lodka || null, hustaj = (s = 1.6) => { if (ST?.gniazdo) ST.gniazdo.sila = s; }, ustawJakosc = k => { SKALA = k; };
 

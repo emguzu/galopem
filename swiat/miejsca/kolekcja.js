@@ -1,4 +1,4 @@
-
+ 
 import {M, rzutNaLinie} from '../mapa.js';
 import {Kreska as Zbior} from './bajka.js';
 import {RAD, PI, TAU, sin, cos, max, min, abs, hypot, atan2, okrag, round} from './baza.js';
@@ -11,11 +11,11 @@ export default function (H) {
     else if (o.typ === 'brama_ceglana') { const d = [...M.drogi, ...M.trasy].map(q => rzutNaLinie(o.x, o.y, q.splajn.p)).sort((a, b) => a.d - b.d)[0], z = new Zbior(o.id, {zasieg: 150, bliz: 22}), kat = d.d < 4 ? d.kat / RAD - 90 : o.kat; W.push(z); z.grunt(g, .8, .6); z.w(d.d < 4 ? d.x : o.x, d.d < 4 ? d.y : o.y, 0, kat, () => brama(z, (x, y) => { const q = z.plan(x, y); return H(q[0], q[1]); })); } }
   return W;
 }
-function brama(z, h0) {
+function brama(z, h0) {  
   const w = 2.65, C = '#b5573b', K = '#d8cdb6', Z = '#2f3a38'; for (const s of [-1, 1]) { const x = s * w, g = h0(x, 0); z.plama(x, 0, .75, .75).kol(x, 0, .6); z.fbox(x, 0, g - .3, 1.02, 1.02, .75, .04, {c: '#9a948a', t: 'mur'}); z.box(x, 0, g + .45, .82, .82, 2.35, {c: C, t: 'mur', pom: 'g'}); for (const h of [1.05, 2.35]) z.fbox(x, 0, g + h, .9, .9, .12, .02, {c: K, t: 'kamien', spod: 1}); z.fbox(x, 0, g + 2.8, 1.08, 1.08, .16, .04, {c: K, t: 'kamien', spod: 1}); z.box(x, 0, g + 2.96, .8, .8, .3, {c: K, t: 'kamien', zw: [.5, .5]}); z.zar(() => z.tocz(x, 0, g + 3.3, [[.06, 0], [.19, .1], [.23, .23], [.19, .36], [.07, .45], [0, .47]], 12, {c: '#fff0c4'}), x, 0, g + 3.55, {r: 9, moc: 1}); z.tocz(x, 0, g + 3.24, [[.14, 0], [.1, .08]], 10, {c: Z, t: 'metal'});
     z.blisko(() => { for (const f of [-1, 1]) { const y = f * .425, O = Array.from({length: 11}, (_, i) => { const a = -PI / 2 + i / 11 * TAU, r = i % 2 ? .13 : .27; return [x + cos(a) * r * -f, y, g + 1.78 - sin(a) * r]; }); z.wiel(O, {c: '#d8703a', dwa: 1}); z.belka([x, y, g + 1.4], [x, y, g + 1.6], .025, {c: '#7a3b22'}); } });
-
+     
     for (let i = 0; i < 6; i++) { const a = x + s * (.45 + i * .52), b = a + s * .52, y0 = i * i * .035, y1 = (i + 1) ** 2 * .035, hh = q => 1.35 - q * .13, A = [min(a, b), s > 0 ? y0 : y1], B = [max(a, b), s > 0 ? y1 : y0], ha = hh(s > 0 ? i : i + 1), hb = hh(s > 0 ? i + 1 : i); for (const f of [-1, 1]) { const P = [A[0], A[1] + f * .17], Q = [B[0], B[1] + f * .17], L = [[...P, h0(...P) - .3], [...Q, h0(...Q) - .3], [...Q, h0(...Q) + hb], [...P, h0(...P) + ha]]; f < 0 ? z.quad(...L, {c: C, t: 'mur'}) : z.quad(L[1], L[0], L[3], L[2], {c: C, t: 'mur'}); } z.belka([A[0], A[1], h0(...A) + ha + .04], [B[0], B[1], h0(...B) + hb + .04], .46, {c: K, t: 'kamien', bezk: i < 5}, .1); if (i === 5) { const e = s > 0 ? B : A; z.fbox(e[0], e[1], h0(...e) - .3, .5, .5, 1.05, .04, {c: '#9a948a', t: 'mur'}); z.tocz(e[0], e[1], h0(...e) + .75, [[.2, 0], [.24, .1], [.2, .3], [.08, .4], [0, .42]], 10, {c: K, t: 'kamien'}); } }
-
+     
     z.w(x - s * .42, 0, 0, s > 0 ? 180 + 93 : -93, () => { const n = 9, l = 2.1, gg = g + .12, H1 = q => 1.55 + .55 * sin(q / l * PI / 2); for (const h of [0, .95]) z.belka([0, 0, gg + h], [l, 0, gg + h], .05, {c: Z, t: 'metal'}); z.rura(Array.from({length: 8}, (_, i) => [l * i / 7, 0, gg + H1(l * i / 7)]), .028, 6, {c: Z, t: 'metal'}); for (let i = 0; i <= n; i++) { const q = l * i / n; z.rura([[q, 0, gg], [q, 0, gg + H1(q) + (i % n ? .16 : 0)]], i % n ? .014 : .032, 5, {c: Z}); z.blisko(() => { if (i % n) z.tocz(q, 0, gg + H1(q) + .12, [[.012, 0], [.035, .05], [0, .13]], 5, {c: '#c9a24a'}); }); } z.blisko(() => { for (let i = 0; i < 4; i++) { const c0 = .28 + i * .5; z.rura(Array.from({length: 12}, (_, k) => { const a = k / 11 * TAU * 1.25, r = .2 - k * .013; return [c0 + cos(a) * r, 0, gg + .47 + sin(a) * r]; }), .012, 4, {c: Z, bezk: 1}); } }); }); }
 }

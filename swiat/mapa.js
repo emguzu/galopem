@@ -1,25 +1,25 @@
-
-
-
-
+ 
+ 
+ 
+ 
 const NODE = typeof process !== 'undefined' && !!process.versions?.node;
 export async function zaladujJSON(plik) { const u = new URL(plik, import.meta.url); if (NODE) return JSON.parse((await import('node:fs')).readFileSync(u, 'utf8')); const o = await fetch(u); if (!o.ok) throw new Error(plik + ': ' + o.status); return o.json(); }
 
-
+ 
 export function wWielokacie(x, y, W) { let w = false; for (let i = 0, j = W.length - 1; i < W.length; j = i++) { const [a, b] = W[i], [c, d] = W[j]; if ((b > y) !== (d > y) && x < (c - a) * (y - b) / (d - b) + a) w = !w; } return w; }
-
-export function rzutNaLinie(x, y, L, zamknieta = false) {
+ 
+export function rzutNaLinie(x, y, L, zamknieta = false) {  
   const n = L.length, m = zamknieta ? n : n - 1; let naj = Infinity, s = 0, ni = 0, nt = 0, ns = 0, a = L[0][0], b = L[0][1];
   for (let i = 0; i < m; i++) { const Q = L[i + 1 < n ? i + 1 : 0], c = Q[0], d = Q[1], ux = c - a, uy = d - b, l2 = ux * ux + uy * uy, l = Math.sqrt(l2); let t = l2 ? ((x - a) * ux + (y - b) * uy) / l2 : 0; if (t < 0) t = 0; else if (t > 1) t = 1; const px = x - a - ux * t, py = y - b - uy * t, q = px * px + py * py; if (q < naj) { naj = q; ni = i; nt = t; ns = s + t * l; } s += l; a = c; b = d; }
   if (naj === Infinity) return {d: Infinity}; const A = L[ni], B = L[(ni + 1) % n], ux = B[0] - A[0], uy = B[1] - A[1]; return {d: Math.sqrt(naj), s: ns, i: ni, t: nt, x: A[0] + ux * nt, y: A[1] + uy * nt, kat: Math.atan2(uy, ux), bok: Math.sign(ux * (y - A[1]) - uy * (x - A[0]))};
 }
-export const odlegloscWielokata = (x, y, W) => rzutNaLinie(x, y, W, true).d * (wWielokacie(x, y, W) ? -1 : 1);
+export const odlegloscWielokata = (x, y, W) => rzutNaLinie(x, y, W, true).d * (wWielokacie(x, y, W) ? -1 : 1);  
 export const ramka = (P, m = 0) => P.reduce((r, [x, y]) => [Math.min(r[0], x - m), Math.min(r[1], y - m), Math.max(r[2], x + m), Math.max(r[3], y + m)], [1e9, 1e9, -1e9, -1e9]);
 const wRamce = (x, y, r, z = 0) => x >= r[0] - z && x <= r[2] + z && y >= r[1] - z && y <= r[3] + z;
 export const prostokat = (x, y, dl, szer, kat = 0) => { const a = kat * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [x + u * dl / 2 * c - v * szer / 2 * s, y + u * dl / 2 * s + v * szer / 2 * c]); };
 export const kolo = (x, y, r, n = 24) => Array.from({length: n}, (_, i) => [x + r * Math.cos(i / n * 2 * Math.PI), y + r * Math.sin(i / n * 2 * Math.PI)]);
 
-
+ 
 export class Splajn {
   constructor(P, petla = false, krok = 1) {
     const n = P.length, odb = (a, b) => [2 * a[0] - b[0], 2 * a[1] - b[1]], w = i => petla ? P[(i + n) % n] : i < 0 ? odb(P[0], P[1]) : i >= n ? odb(P[n - 1], P[n - 2]) : P[i], G = [];
@@ -32,9 +32,9 @@ export class Splajn {
     for (let i = 0, k = 0; i <= m; i++) { const c = i * this.krok; while (k < S.length - 2 && S[k + 1] < c) k++; const f = Math.min(1, (c - S[k]) / (S[k + 1] - S[k] || 1)); this.p.push([G[k][0] + (G[k + 1][0] - G[k][0]) * f, G[k][1] + (G[k + 1][1] - G[k][1]) * f]); }
     this.ramka = ramka(this.p);
   }
-
+   
   w(s) { s = this.petla ? ((s % this.dl) + this.dl) % this.dl : Math.max(0, Math.min(this.dl, s)); const f = s / this.krok, i = Math.min(this.p.length - 2, f | 0), a = this.p[i], b = this.p[i + 1], u = f - i; return {x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, kat: Math.atan2(b[1] - a[1], b[0] - a[0])}; }
-
+   
   rzut(x, y, blisko = null) {
     const n = this.p.length - 1, o = Math.ceil(25 / this.krok); let a = 0, b = n, q = Infinity, k = 0;
     if (blisko != null) { const c = Math.round(blisko / this.krok); a = c - o; b = c + o; if (!this.petla) { a = Math.max(0, a); b = Math.min(n, b); } }
@@ -44,7 +44,7 @@ export class Splajn {
   promien(s, o = 3) { const a = this.w(s - o), b = this.w(s), c = this.w(s + o), A = Math.hypot(b.x - a.x, b.y - a.y), B = Math.hypot(c.x - b.x, c.y - b.y), C = Math.hypot(c.x - a.x, c.y - a.y), P = Math.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)); return P < 1e-6 ? Infinity : A * B * C / (2 * P); }
 }
 
-
+ 
 export function przygotuj(D) {
   const Z = new Map(D.miejsca.map(m => [m.id, m])), LISTY = ['powierzchnie', 'wody', 'cieki', 'drogi', 'pomosty', 'obiekty', 'drzewa', 'nasadzenia', 'rzezba', 'budynki', 'trasy'];
   const rusz = (o, z) => {
@@ -60,9 +60,9 @@ export function przygotuj(D) {
 }
 export const M = przygotuj(await zaladujJSON('./mapa.json'));
 export const miejsce = id => M.miejsca.find(m => m.id === id), trasa = id => M.trasy.find(t => t.id === id), droga = id => M.drogi.find(t => t.id === id);
-export const miejscaW = (x, y) => M.miejsca.filter(m => wRamce(x, y, m.ramka) && wWielokacie(x, y, m.obrys));
+export const miejscaW = (x, y) => M.miejsca.filter(m => wRamce(x, y, m.ramka) && wWielokacie(x, y, m.obrys));  
 
-
+ 
 const gl = t => (t = Math.max(0, Math.min(1, t)), t * t * (3 - 2 * t));
 export function rzezba(x, y, h, hopki = true) {
   for (const o of M.rzezba) {
@@ -74,23 +74,23 @@ export function rzezba(x, y, h, hopki = true) {
   }
   if (hopki) for (const t of M.trasy) if (t.hopki.length && wRamce(x, y, t.splajn.ramka, 6)) h += wysokoscHopki(t, x, y); return h;
 }
-
+ 
 export function wysokoscHopki(t, x, y, blisko = null) { const r = t.splajn.rzut(x, y, blisko), b = 1 - gl((Math.abs(r.bok) - t.szer / 2) / 2); let h = 0; if (b > 0) for (const p of t.hopki) { const u = (r.s - p.s) / p.dl + .5; if (u > 0 && u < 1) h = Math.max(h, p.wys * (p.typ === 'stolik' ? gl(Math.min(u, 1 - u) / .3) : Math.sin(Math.PI * u * (p.ile || 1)) ** 2)); } return h * b; }
-
+ 
 export function poklad(x, y) { for (const o of M.pomosty) { if (!wRamce(x, y, o.splajn.ramka, o.szer)) continue; const r = rzutNaLinie(x, y, o.splajn.p); if (r.d <= o.szer / 2) return {pomost: o, h: o.h + (o.luk || 0) * Math.sin(Math.PI * r.s / o.splajn.dl)}; } return null; }
 
-
+ 
 const przyLinii = (o, x, y, z = 0) => wRamce(x, y, o.splajn.ramka, o.szer / 2 + z) && rzutNaLinie(x, y, o.splajn.p).d < o.szer / 2 + z;
 export const staw = (x, y) => M.wody.find(w => wRamce(x, y, w.ramka) && wWielokacie(x, y, w.obrys)) || null;
 export const kolizja = (x, y, zapas = 0) => M.kolizje.find(o => wRamce(x, y, o.ramka, zapas) && odlegloscWielokata(x, y, o.obrys) < zapas) || null;
-export function podloze(x, y) { for (const p of M.drogi) if (przyLinii(p, x, y)) return p.typ; let k = null; for (const p of M.powierzchnie) if (wRamce(x, y, p.ramka) && wWielokacie(x, y, p.obrys)) k = p.rodzaj; return k; }
-
+export function podloze(x, y) { for (const p of M.drogi) if (przyLinii(p, x, y)) return p.typ; let k = null; for (const p of M.powierzchnie) if (wRamce(x, y, p.ramka) && wWielokacie(x, y, p.obrys)) k = p.rodzaj; return k; }  
+ 
 export const wolneOdDrzew = (x, y, zapas = 2) => !kolizja(x, y, zapas + 1) && !staw(x, y) && !miejscaW(x, y).some(m => m.bezDrzew) && ![M.drogi, M.trasy, M.cieki, M.pomosty].some(L => L.some(o => przyLinii(o, x, y, zapas)));
 export const nasadzenia = (x, y) => M.nasadzenia.filter(n => wRamce(x, y, n.ramka) && wWielokacie(x, y, n.obrys));
 export const czas = (t, kto = 'kon') => t.splajn.dl * (t.okrazenia || 1) / t.predkosc[kto];
 
-
-
+ 
+ 
 const PODJ = t => t < .35 ? t * t / .5775 : .2121 + (t - .35) * 1.2121, PODJ1 = PODJ(1);
 export function profilHopki(p, ds) {
   const u = ds + p.dl / 2; if (u <= 0 || u >= p.dl) return 0; if (p.typ === 'mulda') return p.wys * .5 * (1 - Math.cos(u / p.dl * (p.ile || 1) * 2 * Math.PI));
@@ -118,13 +118,13 @@ export function sprawdz(wys, lad) {
     for (const p of t.przeszkody) { if (p.s < 0 || p.s > S.dl) zle(0, 'przeszkoda poza trasa'); if (SKOKI.includes(p.typ)) { const R = Math.min(...[-6, -3, 0, 3, 5].map(d => S.promien(p.s + d))); if (R < 12) zle(p.s, `skok na zakrecie: ${p.typ} R=${R.toFixed(0)}`); const a = S.w(p.s); for (let s = 0; s < S.dl; s++) { let ds = Math.abs(s - p.s); if (t.petla) ds = Math.min(ds, S.dl - ds); const b = S.w(s); if (ds > 14 && Math.hypot(b.x - a.x, b.y - a.y) < q + 1.8) { zle(p.s, 'skok zachodzi na inna nitke: ' + p.typ); break; } } } }
     for (const k of ['spadek', 'prog', 'przechyl', 'luz', 'promien', 'nadWoda']) r[k] = +r[k].toFixed(2); W.push(r);
   }
-  for (const p of M.pomosty) { if (p.naWodzie) continue; const L = p.splajn.dl, a = p.splajn.w(0), b = p.splajn.w(L); if (p.typ === 'pomost' && !(lad(a.x, a.y) > -5 && lad(b.x, b.y) < -6)) I.push(`${p.id}: poczatek ${lad(a.x, a.y).toFixed(1)}, koniec ${lad(b.x, b.y).toFixed(1)} m od brzegu`); const l = p.typ === 'pomost' || p.typ === 'kladka', o = l ? 0 : p.szer / 2 + .1; for (const [e, z] of l ? [[a, -1]] : [[a, -1], [b, 1]]) { const x = e.x + Math.cos(e.kat) * z * o, y = e.y + Math.sin(e.kat) * z * o, q = grunt(x, y); if (Math.abs(p.h - q) > (l ? 1.2 : .15)) I.push(`${p.id}: poklad ${p.h}, grunt przy koncu ${q.toFixed(2)} (${x.toFixed(0)},${y.toFixed(0)})`); } }
+  for (const p of M.pomosty) { if (p.naWodzie) continue; const L = p.splajn.dl, a = p.splajn.w(0), b = p.splajn.w(L); if (p.typ === 'pomost' && !(lad(a.x, a.y) > -5 && lad(b.x, b.y) < -6)) I.push(`${p.id}: poczatek ${lad(a.x, a.y).toFixed(1)}, koniec ${lad(b.x, b.y).toFixed(1)} m od brzegu`); const l = p.typ === 'pomost' || p.typ === 'kladka', o = l ? 0 : p.szer / 2 + .1; for (const [e, z] of l ? [[a, -1]] : [[a, -1], [b, 1]]) { const x = e.x + Math.cos(e.kat) * z * o, y = e.y + Math.sin(e.kat) * z * o, q = grunt(x, y); if (Math.abs(p.h - q) > (l ? 1.2 : .15)) I.push(`${p.id}: poklad ${p.h}, grunt przy koncu ${q.toFixed(2)} (${x.toFixed(0)},${y.toFixed(0)})`); } }  
   for (const w of M.wody) for (const [x, y] of w.obrys) { if (wys(x, y) < w.lustro - .35) I.push(`${w.id}: brzeg nizszy niz lustro w ${x.toFixed(0)},${y.toFixed(0)} (${wys(x, y).toFixed(2)})`); if (kolizja(x, y, 1)) I.push(`${w.id}: wchodzi w ${kolizja(x, y, 1).id}`); }
   for (const d of M.drogi) for (let s = 1; s < d.splajn.dl - 1; s++) { const p = d.splajn.w(s), k = kolizja(p.x, p.y, d.szer / 2 - .3), c = k ? 'w ' + k.id : poklad(p.x, p.y) ? '' : staw(p.x, p.y) ? 'w stawie' : lad(p.x, p.y) < 0 ? 'w jeziorze' : ''; if (c) { I.push(`droga ${d.id} ${c} (${p.x.toFixed(0)},${p.y.toFixed(0)})`); break; } }
   for (const o of M.obiekty.filter(o => o.kolizja)) for (const b of M.budynki) if (odlegloscWielokata(o.x, o.y, b.obrys) < 0) I.push(`${o.id} w budynku ${b.id}`);
-
+   
   for (const o of M.obiekty.filter(o => o.typ === 'zastawka_betonowa')) { const a = o.kat * Math.PI / 180, f = (u, v) => [o.x + u * Math.cos(a) - v * Math.sin(a), o.y + u * Math.sin(a) + v * Math.cos(a)], w = M.wody.find(w => w.id === 'staw_duzy'), g = (u, v) => grunt(...f(u, v)), q = o.szer / 2 + .25, z = [[0, q, -.2, 'sucho miedzy zastawka a stawem'], [0, q + 1, -.4, 'plytko przed zastawka'], [0, -q - .9, -.4, 'odplyw nie jest nizej niz staw']]; if (!w) continue; for (const [u, v, d, t] of z) if (g(u, v) > w.lustro + d) I.push(`${o.id}: ${t} (grunt ${g(u, v).toFixed(2)}, lustro ${w.lustro})`); if (odlegloscWielokata(...f(0, q), w.obrys) > 1.3) I.push(`${o.id}: obrys stawu za daleko od betonu`); for (const u of [-1, 1]) if (g(u * (o.dl / 2 + 1), 0) < w.lustro + .05) I.push(`${o.id}: grobla obok zastawki nizsza niz lustro`); }
-
+   
   const pas = (o, x, y, z) => rzutNaLinie(x, y, o.splajn.p).d < o.szer / 2 + z;
   for (const o of [...M.drzewa, ...M.obiekty.filter(o => o.m === 'ogrod_stawy' && !['zastawka_betonowa', 'kaskada'].includes(o.typ))]) { const n = o.id || `${o.gatunek} (${o.x},${o.y})`, b = o.gatunek && o.zrodlo !== 'pomiar' && M.budynki.find(b => odlegloscWielokata(o.x, o.y, b.obrys) < 1.5), d = !/^brama/.test(o.typ) && M.drogi.find(d => pas(d, o.x, o.y, o.gatunek ? .4 : .2)); if (staw(o.x, o.y)) I.push(n + ' w stawie'); if (b) I.push(`${n} przy scianie ${b.id}`); if (d) I.push(`${n} na drodze ${d.id}`); if (M.cieki.some(c => !c.suchy && pas(c, o.x, o.y, .3))) I.push(n + ' w strumieniu'); }
   for (const d of M.drogi) for (let s = 2; s < d.splajn.dl - 2; s++) { const p = d.splajn.w(s), a = d.splajn.w(s - 1.5), b = d.splajn.w(s + 1.5), q = Math.abs(h(b.x, b.y) - h(a.x, a.y)) / 3, c = !poklad(p.x, p.y) && M.cieki.find(c => !c.brod && pas(c, p.x, p.y, 0)); if (c && d.id !== 'dnem_wawozu') { I.push(`droga ${d.id}: ${c.id} bez mostka (${p.x.toFixed(0)},${p.y.toFixed(0)})`); break; } if (q > .4 && d.m !== 'wawoz') { I.push(`droga ${d.id} stroma ${q.toFixed(2)} (${p.x.toFixed(0)},${p.y.toFixed(0)})`); break; } }

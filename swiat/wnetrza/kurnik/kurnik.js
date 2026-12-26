@@ -1,5 +1,5 @@
-
-
+ 
+ 
 import * as T from '../../../lib/three.module.js';
 import * as S3 from '../../styl.js';
 import {tekstura, Bryly} from '../stajnia/bryly.js';
@@ -16,28 +16,28 @@ export function stworzKurnik({pora = 'dzien', jakosc = 'wysoka'} = {}) {
   gr.name = 'kurnik_wnetrze'; gr.userData.styl = false; gr.position.copy(doSwiata(0, 0)); gr.rotation.y = KAT * R; gr.updateMatrixWorld(true);
   const dodaj = (g, m, nazwa) => { const q = new T.Mesh(g, m); q.name = nazwa; q.castShadow = q.receiveShadow = false; q.userData.styl = false; gr.add(q); return q; }, bryla = (f, nazwa) => { const q = new Bryly(); f(q); return dodaj(q.geo(), mat, nazwa); }, geo = o => { const g = new T.BufferGeometry(); for (const [n, a, k] of o) g.setAttribute(n, new T.Float32BufferAttribute(a, k)); return g; };
   dodaj(b.geo(), mat, 'kurnik_mury').frustumCulled = false;
-
+   
   { const p = [], c = [], N = (WIDOK[pora] || WIDOK.dzien).map(q => new T.Color(q)), k = new T.Color(), m = (a, d, t) => a.map((x, i) => x + (d[i] - x) * t), dod = (x, y, z) => { p.push(x, y, z); c.push(k.r, k.g, k.b); };
     for (const Q of szyby) { const z0 = Q[0][2], h = Q[2][2] - z0, nisko = z0 < .5; for (let i = 0; i < 5; i++) for (const [e, j] of [[0, i], [1, i], [1, i + 1], [0, i], [1, i + 1], [0, i + 1]]) { const q = m(Q[e], Q[3 - e], j / 5), t = (q[2] - z0) / h; k.copy(N[3]).lerp(N[2], kl(t * (nisko ? 2.4 : 5), 0, 1)).lerp(N[1], kl(t * 2 - (nisko ? .8 : .3), 0, 1)); dod(q[0], q[2], -q[1]); } }
     k.set('#ffd68a'); for (let i = 0; i < 6; i++) { const A = f => [LAMPKA[0] + cos(f * 1.0472) * .065, LAMPKA[1] + sin(f * 1.0472) * .065]; for (const [f, z] of [[i, 2.19], [i + 1, 2.19], [i + 1, 2.38], [i, 2.19], [i + 1, 2.38], [i, 2.38]]) { const q = A(f); dod(q[0], z, -q[1]); } } dodaj(geo([['position', p, 3], ['color', c, 3]]), new T.MeshBasicMaterial({name: 'kurnik_szyby', vertexColors: true, side: T.DoubleSide}), 'kurnik_szyby'); }
-
+   
   const uT = {value: 0}, uPx = {value: 700};
   { const p = [], t = [], k = [], ok = new T.Color(P.slonce.kolor).multiplyScalar(nocne ? .014 : .034), pp = (q, u, w, c) => { p.push(q[0], q[2], -q[1]); t.push(u, w); k.push(...c); }, sr = (q, w, f) => q.map((x, i) => x + (w[i] - x) * f);
     for (const [A, B, C, D, sz, dv, dz] of blask) { const kon = q => [q[0] + sz * .5, q[1] + dv, max(.01, q[2] + dz)]; for (const f of [.2, .5, .8]) for (const [E, G] of [[sr(A, B, f), sr(D, C, f)], [sr(A, D, f), sr(B, C, f)]]) { const X = kon(E), Y = kon(G); for (const [q, u, w] of [[E, 0, 0], [G, 1, 0], [Y, 1, 1], [E, 0, 0], [Y, 1, 1], [X, 0, 1]]) pp(q, u, w, [ok.r, ok.g, ok.b]); } }
     for (const [a, c] of [[[.6, 0, 0], [0, 0, .6]], [[0, .6, 0], [0, 0, .6]]]) for (let i = 0; i < 10; i++) { pp(LAMPKA, 5, 5, [.26, .14, .045]); for (const h of [i * .62832, (i + 1) * .62832]) pp(LAMPKA.map((x, j) => x + a[j] * cos(h) + c[j] * sin(h)), 5 + cos(h), 5 + sin(h), [.26, .14, .045]); }
     const m = dodaj(geo([['position', p, 3], ['uv', t, 2], ['barwa', k, 3]]), new T.ShaderMaterial({name: 'kurnik_blask', uniforms: {uT, uPedzel: S3.U.uPedzel}, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, vertexShader: 'attribute vec3 barwa; varying vec2 vU; varying vec3 vP,vK; void main(){ vU=uv; vK=barwa; vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: 'uniform sampler2D uPedzel; uniform float uT; varying vec2 vU; varying vec3 vP,vK; void main(){ float a, od=distance(cameraPosition,vP); if(vU.x<2.){ float b=texture2D(uPedzel,vec2(vU.y*.16+uT*.004,vU.x*.3+vP.x*.05)).g; a=smoothstep(0.,.35,vU.x)*smoothstep(1.,.65,vU.x)*smoothstep(0.,.06,vU.y)*smoothstep(1.,.3,vU.y)*(.4+.8*b)*smoothstep(.6,2.2,od); } else { float d=max(0.,1.-length(vU-5.)); a=d*d*smoothstep(.2,1.2,od); } gl_FragColor=vec4(vK*a,1.);\n#include <colorspace_fragment>\n}'}), 'kurnik_blask'); m.renderOrder = 15; m.frustumCulled = false; }
-
+   
   const NT = jakosc === 'niska' ? 20 : 46, NP = 60, pa = [], pd = [], pv = new Array((NT + NP) * 3).fill(0); let pn = 0; for (let i = 0; i < NT + NP; i++) { const l = k => (sin(i * 12.9898 + k * 78.233) * 43758.5453 % 1 + 1) % 1; pa.push(U0 + .4 + l(1) * 5.4, .3 + l(2) * 2.1, -(V0 + .3 + l(3) * 5.8)); pd.push(i < NT ? -1 : -99, l(4) * 9, 0); }
   const gp = geo([['position', pa, 3], ['dane', pd, 3], ['ped', pv, 3]]), pt = new T.Points(gp, new T.ShaderMaterial({name: 'kurnik_pyl', uniforms: {uT, uPx, uPyl: S3.U.uPyl}, transparent: true, depthWrite: false, vertexShader: 'attribute vec3 dane,ped; uniform float uT,uPx; varying float vA,vR,vO; void main(){ vec3 p=position; vR=dane.z; vO=0.; float s=.01; if(dane.x<-50.){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; return; } if(dane.x<0.){ p+=vec3(sin(uT*.11+dane.y*3.),sin(uT*.17+dane.y*5.)*.5,cos(uT*.13+dane.y*2.))*.4; vA=.3+.3*sin(uT*.8+dane.y*7.); } else { float w=uT-dane.x, a=w/dane.y; if(a>1.||a<0.){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; return; } if(vR<1.5){ p+=ped*(1.-exp(-w*3.))*.6; p.y+=.25*w-.3*w*w; p.x+=sin(w*5.+dane.y*9.)*.06; s=.07; vO=w*2.+dane.y*20.; vA=smoothstep(1.,.7,a); } else { p+=ped*w*.45; p.y+=w*.25; s=.055*sin(3.14*min(1.,a*1.2)); vA=1.-a*a; } } vec4 q=viewMatrix*modelMatrix*vec4(p,1.); gl_PointSize=min(110.,uPx*s/max(.2,-q.z)); gl_Position=projectionMatrix*q; }', fragmentShader: 'uniform vec3 uPyl; varying float vA,vR,vO; void main(){ vec2 q=gl_PointCoord*2.-1.; float a=smoothstep(1.,.2,length(q)); vec3 k=uPyl; if(vR>1.5){ float g=max(1.-abs(q.x)*3.2-abs(q.y)*.7,1.-abs(q.y)*3.2-abs(q.x)*.7); a=smoothstep(0.,.35,g); k=vec3(1.,.82,.35); } else if(vR>.5){ float c=cos(vO),s=sin(vO); q=mat2(c,s,-s,c)*q; q.x+=q.y*q.y*.3; a=smoothstep(.0,.12,1.-length(q*vec2(3.,1.05))); k=mix(vec3(.93,.84,.7),vec3(1.,.97,.9),step(0.,q.x)); } if(a*vA<.02) discard; gl_FragColor=vec4(k,a*vA);\n#include <colorspace_fragment>\n}'})); pt.name = 'kurnik_pyl'; pt.frustumCulled = false; pt.renderOrder = 20; pt.userData.styl = false; gr.add(pt);
   const los = () => Math.random() - .5, sypnij = (u, v, z, ile, rodzaj = 2, sila = 1) => { const {position: A, dane: D, ped: E} = gp.attributes; for (let i = 0; i < ile; i++) { const k = NT + pn++ % NP, f = Math.random() * 6.28, s = (.5 + Math.random()) * sila; A.setXYZ(k, u + los() * .1, z + los() * .06, -v + los() * .1); E.setXYZ(k, cos(f) * s, Math.random() * .9 * s, sin(f) * s); D.setXYZ(k, uT.value + Math.random() * .05, .8 + Math.random() * .8, rodzaj); } A.needsUpdate = D.needsUpdate = E.needsUpdate = true; };
 
-
+   
   const [gT, gG] = geoKury(), gn = (r, i) => [GN.u + .22, GN.v0 + (i + .5) * GN.w, GN.z[r] + .02], K = [
     {typ: 'kask', p: [KASK[0], KASK[1], KASK[2] + .135], k: -90, sk: 1.02, c: 1}, ...[[2.95, 2.95, 1.42, 6, 0], [2.95, 4.5, 1.42, -8, 3], [3.35, 3.7, 1.0, 10, 2], [3.72, 4.7, .58, -6, 5]].map(([u, v, z, k, c]) => ({typ: 'grzeda', p: [u, v, z], k, sk: 1 + c * .02, c})), {typ: 'gniazdo', p: gn(1, 1), k: 180, sk: .95, c: 6}, {typ: 'gniazdo', p: gn(0, 0), k: 172, sk: .98, c: 4},
-    {typ: 'chodzi', p: [5.2, 3.4, 0], k: 40, sk: 1.05, c: 0}, {typ: 'chodzi', p: [6.7, 4.9, 0], k: 200, sk: 1, c: 5}, {typ: 'chodzi', p: [6.9, 2.7, 0], k: 90, sk: .96, c: 2}, ...[0, 1, 2, 3].map(i => ({typ: 'kurcze', p: [5.0 - i * .14, 3.2 + i % 2 * .14, 0], k: 40, sk: .4, c: 7, i}))].map((q, i) => ({...q, z0: q.p[2], t: i * .7, tg: i * .31, gy: 0, gy2: 0, gz: 0, cel: null, v: 0, f: 0, st: 0, dz: 0}));
+    {typ: 'chodzi', p: [5.2, 3.4, 0], k: 40, sk: 1.05, c: 0}, {typ: 'chodzi', p: [6.7, 4.9, 0], k: 200, sk: 1, c: 5}, {typ: 'chodzi', p: [6.9, 2.7, 0], k: 90, sk: .96, c: 2}, ...[0, 1, 2, 3].map(i => ({typ: 'kurcze', p: [5.0 - i * .14, 3.2 + i % 2 * .14, 0], k: 40, sk: .4, c: 7, i}))].map((q, i) => ({...q, z0: q.p[2], t: i * .7, tg: i * .31, gy: 0, gy2: 0, gz: 0, cel: null, v: 0, f: 0, st: 0, dz: 0}));  
   const kk = new T.Color(), [mT, mG] = [gT, gG].map(g => { const m = new T.InstancedMesh(g, matI, K.length); m.name = 'kurnik_kury'; m.frustumCulled = false; m.userData.styl = false; gr.add(m); K.forEach((q, i) => m.setColorAt(i, kk.set(BK[q.c]))); return m; });
   const M4 = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(0, 0, 0, 'YZX'), po = V(), sk = V(), SZ = V(); let naDzwiek = null;
-  
+   
   const gdak = (i = 0, sila = .8) => { const q = K[i], [x, y] = naPlan(q.p[0], q.p[1]); q.dz = .5; naDzwiek?.('kura', {x, y, sila}); };
   function kury(dt, t, G) {
     K.forEach((q, i) => {
@@ -53,23 +53,23 @@ export function stworzKurnik({pora = 'dzien', jakosc = 'wysoka'} = {}) {
       mT.setMatrixAt(i, M4.compose(po.set(p[0], p[2] + kiw * s, -p[1]), qt.setFromEuler(eu.set(0, kat, -q.gz * .22)), SZ.set(s, s * (1 + puch), s * (1 + puch)))); mG.setMatrixAt(i, M4.compose(po.set(p[0] + cos(kat) * (.1 + przod + q.gz * .03) * s, p[2] + (.31 + kiw - q.gz * .07) * s, -p[1] - sin(kat) * (.1 + przod) * s), qt.setFromEuler(eu.set(0, kat + q.gy, -q.gz - (q.dz > 0 ? sin(t * 26) * .12 : 0))), SZ.set(gs, gs, gs)));
     }); mT.instanceMatrix.needsUpdate = mG.instanceMatrix.needsUpdate = true;
   }
-
+   
   const kask = bryla(geoKasku, 'kurnik_kask'), kosz = bryla(koszyk, 'kurnik_koszyk'); kask.position.set(KASK[0], KASK[2] - .01, -KASK[1]); kask.rotation.y = -PI / 2;
   const gj = new Bryly(); gj.kula(0, 0, 0, .04, .04, .05, 9, 7, 'gladki', '#ffffff'); const J = [...JAJKA.map((p, i) => ({p: W3(...p), w: 0, t: 0, i})), {p: W3(KASK[0], KASK[1] - .168, KASK[2] + .1), w: 0, t: 0, kask: true}], jaj = new T.InstancedMesh(gj.geo(), matI, J.length); jaj.name = 'kurnik_jajka'; jaj.frustumCulled = false; jaj.userData.styl = false; gr.add(jaj); J.forEach((q, i) => jaj.setColorAt(i, kk.set(['#f6e4cc', '#e0ac82', '#fbf3e4', '#d99c70', '#f0d2b0', '#fff6e6', '#ffd24a'][i])));
   let naKosz = null, ile = 0; const wKoszu = i => { const f = i * 2.4, r = i ? .062 : 0; return po.set(cos(f) * r, -.2 + i % 2 * .012, sin(f) * r).applyQuaternion(kosz.quaternion).add(kosz.position); };
-  const jajka = dt => { J.forEach((q, i) => { q.t += dt; let s = 1, x = 0; sk.copy(q.p); if (q.w) { const f = min(1, q.t / .5); sk.lerp(wKoszu(q.nr), f); sk.y += sin(f * PI) * .3; if (f >= 1 && !q.jest) { q.jest = 1; naKosz?.(q.nr); } } else if (q.kask) s = K[0].st > .3 ? 1.2 : .001; else { const u = (uT.value * .9 + i * .37) % 3; if (u < .3) x = sin(u / .3 * PI * 3) * .16; } jaj.setMatrixAt(i, M4.compose(sk, qt.setFromEuler(eu.set(x, i, q.w ? .5 : q.kask ? .2 : .9 + x)), SZ.set(s, s, s))); }); jaj.instanceMatrix.needsUpdate = true; };
+  const jajka = dt => { J.forEach((q, i) => { q.t += dt; let s = 1, x = 0; sk.copy(q.p); if (q.w) { const f = min(1, q.t / .5); sk.lerp(wKoszu(q.nr), f); sk.y += sin(f * PI) * .3; if (f >= 1 && !q.jest) { q.jest = 1; naKosz?.(q.nr); } } else if (q.kask) s = K[0].st > .3 ? 1.2 : .001; else { const u = (uT.value * .9 + i * .37) % 3; if (u < .3) x = sin(u / .3 * PI * 3) * .16; } jaj.setMatrixAt(i, M4.compose(sk, qt.setFromEuler(eu.set(x, i, q.w ? .5 : q.kask ? .2 : .9 + x)), SZ.set(s, s, s))); }); jaj.instanceMatrix.needsUpdate = true; };  
 
-
+   
   const KOL = b.kol, stan = {odl: 0, ciasno: 0, ukryj: false};
   const pchaj = (q, r) => { for (let n = 0; n < 4; n++) { let zm = false; for (const k of KOL) { const dx = q[0] - kl(q[0], k[0], k[2]), dy = q[1] - kl(q[1], k[1], k[3]), d = hypot(dx, dy); if (d >= r) continue; zm = true; if (d > 1e-5) { q[0] += dx / d * (r - d); q[1] += dy / d * (r - d); } else { const w = [[q[0] - k[0], 0, k[0] - r], [k[2] - q[0], 0, k[2] + r], [q[1] - k[1], 1, k[1] - r], [k[3] - q[1], 1, k[3] + r]].sort((a, c) => a[0] - c[0])[0]; q[w[1]] = w[2]; } } if (!zm) break; } return q; };
   function rusz(p, dx, dy, r = .28) { const n = max(1, Math.ceil(hypot(dx, dy) / (r * .4))); for (let i = 0; i < n; i++) { const q = pchaj([p[0] + dx / n, p[1] + dy / n], r); if (podloga(...q) === null) break; p[0] = q[0]; p[1] = q[1]; } p[2] = max(0, p[2]); return p; }
   const wolne = (a, e) => { let t = 1; const d = [e[0] - a[0], e[1] - a[1], e[2] - a[2]], zap = .14; for (const k of ZASLONY) { let lo = 0, hi = t, bl = 0; for (let i = 0; i < 3; i++) bl = max(bl, k[i < 2 ? i : 4] - a[i], a[i] - k[i < 2 ? i + 2 : 5]); if (bl <= 0) continue; const s = min(zap, bl * .92); for (let i = 0; i < 3 && lo <= hi; i++) { const m = k[i < 2 ? i : 4] - s, M = k[i < 2 ? i + 2 : 5] + s; if (abs(d[i]) < 1e-9) { if (a[i] < m || a[i] > M) lo = 9; continue; } const p = (m - a[i]) / d[i], q = (M - a[i]) / d[i]; lo = max(lo, min(p, q)); hi = min(hi, max(p, q)); } if (lo <= hi) t = min(t, lo); } return t; };
-  let wyb = 0; const KAND = [[0, 0, 0], [0, .5, .04], [.42, .2, .2], [-.42, .2, .2], [0, -.5, .1], [0, 1.0, .12], [.85, .2, .5], [-.85, .2, .5], [1.4, .2, .8], [-1.4, .2, .8], [2.2, .2, 1.1], [-2.2, .2, 1.1]];
+  let wyb = 0; const KAND = [[0, 0, 0], [0, .5, .04], [.42, .2, .2], [-.42, .2, .2], [0, -.5, .1], [0, 1.0, .12], [.85, .2, .5], [-.85, .2, .5], [1.4, .2, .8], [-1.4, .2, .8], [2.2, .2, 1.1], [-2.2, .2, 1.1]];  
   function kamera(cel, oko, patrz = null) {
     const a = zSwiata(cel), e = zSwiata(oko); if (a[1] < NISKO.v + .3) a[2] = min(a[2], 1.05); const dx = e[0] - a[0], dy = e[1] - a[1]; let naj = null; KAND.forEach(([o, w, kara], i) => { const c = cos(o), s = sin(o), q = [a[0] + dx * c - dy * s, a[1] + dx * s + dy * c, e[2] + w], t = wolne(a, q), l = t * hypot(q[0] - a[0], q[1] - a[1], q[2] - a[2]), oc = min(l, 2.3) - kara * 1.6 + (i === wyb ? .3 : 0); if (!naj || oc > naj.oc) naj = {oc, i, q: a.map((x, j) => x + (q[j] - x) * t), l}; }); wyb = naj.i;
     const c = kl((1.0 - naj.l) / .8, 0, 1), h = hypot(dx, dy) || 1; oko.copy(doSwiata(...naj.q)); if (patrz) patrz.copy(doSwiata(a[0] - dx / h * 1.5 * c, a[1] - dy / h * 1.5 * c, a[2] - .12 - .2 * c)); Object.assign(stan, {odl: naj.l, ciasno: c, ukryj: naj.l < .45}); return oko;
   }
-  
+   
   function ujecie(rodzaj, asp) { const pion = asp < 1, [p, c, sz] = {wejscie: pion ? [[5.0, 5.0, .8], [4.2, 1.7, .95], 1.9] : [[5.5, 4.5, .8], [4.3, 1.7, .95], 3.4], kask: pion ? [[5.3, 4.8, 1.5], [5.62, 6.64, 1.3], 1.35] : [[4.95, 4.75, 1.5], [5.72, 6.64, 1.32], 2.75], klapka: pion ? [[6.0, 4.0, 1.4], [7.9, 6.6, .7], 2.1] : [[5.7, 4.6, 1.35], [7.7, 6.6, .92], 4.0]}[rodzaj], d = hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]); return {p: doSwiata(...p), cel: doSwiata(...c), fov: kl(2 * atan(sz / 2 / d / asp) / R, 34, 74)}; }
 
   let poprz = null, wl = false, lic = 0, zyje = true, Gd = null, drg = 0; const gdzieL = V();
@@ -80,9 +80,9 @@ export function stworzKurnik({pora = 'dzien', jakosc = 'wysoka'} = {}) {
   aktualizuj(0);
   const api = {grupa: gr, pora, powitanie: 'Głowa nisko! Belka jest starsza od nas.', kolizje: KOL, znaleziska: [], drzwi: {}, stanKamery: stan, doSwiata, zSwiata, naPlan, katX, obrotY, podloga, rusz, kamera, ujecie, aktualizuj, sypnij, gdak, kury: K, kosz, jajka: J, get ile() { return ile; }, set naKosz(f) { naKosz = f; }, set naDzwiek(f) { naDzwiek = f; },
     wejdz() { poprz ??= S3.paletaTeraz?.() ?? null; S3.ustawPalete(P); wl = true; lic = 0; },
-    
+     
     niesKosz(p, kat, kiw = 0) { kosz.position.copy(p); gr.worldToLocal(kosz.position); kosz.rotation.set(0, kat - KAT * R, kiw); },
-    
+     
     jajkoPrzy(u, v) { let n = null, m = 1.2; for (const q of J) if (!q.w && !q.kask) { const d = hypot(q.p.x - u, -q.p.z - v); if (d < m) { m = d; n = q; } } return n; },
     zabierz(q) { q.w = 1; q.t = 0; q.nr = ile++; sypnij(q.p.x, -q.p.z, q.p.y + .06, 9, 2, .8); return ile; }, trzesKask() { drg = .6; }, wstan(b) { K[0].wstaje = b; },
     otworz() {}, ruszSwiat(p, dx, dz, r) { const a = zSwiata(p), c = zSwiata(gdzieL.set(p.x + dx, p.y, p.z + dz)); rusz(a, c[0] - a[0], c[1] - a[1], r); return p.copy(doSwiata(...a)); },

@@ -1,11 +1,11 @@
-
-
+ 
+ 
 import * as T from '../../lib/three.module.js';
 import {OX, OY} from '../kit.js';
 import * as S from '../styl.js';
 import {WODA} from './lodz.js';
 export function odbicie({x, y, kat, pudlo, rysuj, zapas = 7, moc = .8, nazwa = 'odbicie'}) {
-  const [x0, x1, b, h] = pudlo, W = 512, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H * 2; const g = c.getContext('2d');
+  const [x0, x1, b, h] = pudlo, W = 512, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H * 2; const g = c.getContext('2d');  
   g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); rysuj(g, W, H, false); g.restore(); g.save(); g.translate(0, H); g.beginPath(); g.rect(0, 0, W, H); g.clip(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); rysuj(g, W, H, true); g.restore();
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.generateMipmaps = false; t.minFilter = T.LinearFilter;
   const U = {uObr: {value: t}, uGdzie: {value: new T.Vector4()}, uPud: {value: new T.Vector4(x0, x1, b, h)}, uMoc: {value: new T.Vector2(moc, 0)}}, m = new T.ShaderMaterial({name: nazwa, uniforms: {...S.U, ...U}, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,

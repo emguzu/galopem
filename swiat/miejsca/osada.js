@@ -1,5 +1,5 @@
-
-
+ 
+ 
 import * as T from '../../lib/three.module.js';
 import * as S from '../styl.js';
 import {M, Splajn, rzutNaLinie, wWielokacie, odlegloscWielokata, kolizja} from '../mapa.js';
@@ -12,33 +12,33 @@ const D = '#7d6148', D2 = '#94765a', TRZ = '#b59657', GL = ['#cfae7e', '#c4a072'
 const zw = (z, a, b, r, o = {}, r2 = r, n = 7) => z.rura([a, b], r < .12 && z instanceof Kreska ? [r * 1.42, r2 * 1.18] : [r, r2], n, {t: 'kora', c: D, kon: KON, r0: r, ...o});
 
 export function garnek(z, x, y, h, s, c = '#b5683f', o = {}) { z.tocz(x, y, h, [[.09, 0], [.17, .09], [.2, .2], [.16, .31], [.1, .36], [.13, .42], [.115, .425], [.08, .37], [0, .36]].map(([r, q]) => [r * s, q * s]), o.n || 9, {c, t: 'glina', j: .2}); if (o.wzor !== 0) z.blisko(() => z.tocz(x, y, h + .2 * s, [[.203 * s, 0], [.201 * s, .035 * s]], 9, {c: o.wzor || '#4a2f26'})); }
-
+ 
 function dachTrzcina(z, a, b, h0, h1, kop, w = 4) {
   const r = a - kop, u = .12; for (const s of [-1, 1]) { const P = [[-a, s * b, h0], [0, s * b, h0 - .03], [a, s * b, h0]], G = [[-r, 0, h1], [0, 0, h1 - u], [r, 0, h1]]; for (const i of [0, 1]) s < 0 ? z.strzecha(P[i], P[i + 1], G[i + 1], G[i], {warstwy: w, c: TRZ}) : z.strzecha(P[i + 1], P[i], G[i], G[i + 1], {warstwy: w, c: TRZ}); }
   if (kop > .3) for (const s of [-1, 1]) s > 0 ? z.strzecha([a, -b, h0], [a, b, h0], [r, .01, h1], [r, -.01, h1], {warstwy: w, c: TRZ}) : z.strzecha([-a, b, h0], [-a, -b, h0], [-r, -.01, h1], [-r, .01, h1], {warstwy: w, c: TRZ});
   z.rura([[-r - .25, 0, h1 + .06], [-r / 2, 0, h1 + .02], [0, 0, h1 - .06], [r / 2, 0, h1 + .02], [r + .25, 0, h1 + .06]], .2, 7, {t: 'trzcina', c: '#a5854a', kon: '#8a6f3e'}); z.blisko(() => { const n = max(2, round(r * 2 / .75)); for (let i = 0; i <= n; i++) { const x = -r + 2 * r * i / n, h = h1 - u * (1 - abs(x / r)) + .28; for (const s of [-1, 1]) zw(z, [x + s * .02, -s * .62, h - .95], [x + s * .02, s * .26, h + .34], .035, {c: D2}, .028, 5); } });
 }
-function dom(z, o, H, sr) {
+function dom(z, o, H, sr) {  
   const L = o.dl, S = o.szer, nr = ziarnoZ(o.id + 'x'), odm = nr % 3, a = L / 2, b = S / 2, k = o.kat * RAD, fr = (-sin(k)) * (sr[0] - o.x) + cos(k) * (sr[1] - o.y) < 0 ? 0 : 180, g = min(...[[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]].map(([x, y]) => H(o.x + (x * a * cos(k) - y * b * sin(k)), o.y + (x * a * sin(k) + y * b * cos(k))))), gz = GL[nr % 4]; z.grunt(g, .9, .55);
   z.w(o.x, o.y, g, o.kat + fr, () => {
     const h0 = (x, y) => { const q = z.plan(x, y); return H(q[0], q[1]) - g; }, w = 1.72, _ = z.plama(0, 0, a + .5, b + .6), dx = (nr % 2 ? 1 : -1) * L * .14, ds = .55, dh = 1.62, hk = w + (b + .65) * 1.12, okn = -Math.sign(dx) * L * .27;
-    if (odm === 1) {
+    if (odm === 1) {  
       const r = .125, n = round(w / (r * 1.85)); for (let i = 0; i < n; i++) { const h = r + i * r * 1.85, c = z.z('#8a6b4c', '#94765a', '#7d6148'); for (const s of [-1, 1]) { const y = s * b; if (s < 0 && h < dh + .05) { zw(z, [-a - .28, y, h], [dx - ds, y, h], r, {c}); zw(z, [dx + ds, y, h], [a + .28, y, h], r, {c}); } else zw(z, [-a - .28, y, h], [a + .28, y, h], r, {c}); zw(z, [s * a, -b - .28, h + r * .9], [s * a, b + .28, h + r * .9], r, {c}); } } for (const s of [-1, 1]) z.quad(...(s < 0 ? [[-a, -b + .05, 0], [a, -b + .05, 0], [a, -b + .05, w], [-a, -b + .05, w]] : [[a, b - .05, 0], [-a, b - .05, 0], [-a, b - .05, w], [a, b - .05, w]]), {c: '#4f3f2c'});
-    } else {
-      const sc = (p, q, ot) => { const l = hypot(q[0] - p[0], q[1] - p[1]), e = s => [mix(p[0], q[0], s / l), mix(p[1], q[1], s / l)], f = (s0, s1, d, u, x = {}) => z.quad([...e(s0), d], [...e(s1), d], [...e(s1), u], [...e(s0), u], {c: gz, t: 'glina', ciem: [.86, 1.04], ...x}); if (ot) { f(0, ot[0], 0, w); f(ot[1], l, 0, w); f(ot[0], ot[1], ot[2], w); } else f(0, l, 0, w); const m = round(l / 1.15), N = [(q[1] - p[1]) / l, -(q[0] - p[0]) / l]; for (let i = 0; i <= m; i++) { const s = l * i / m; if (ot && s > ot[0] + .05 && s < ot[1] - .05) continue; const c = e(s); zw(z, [c[0] + N[0] * .03, c[1] + N[1] * .03, -.2], [c[0] + N[0] * .03, c[1] + N[1] * .03, w + .1], .1, {}, .09); } z.blisko(() => {
+    } else {  
+      const sc = (p, q, ot) => { const l = hypot(q[0] - p[0], q[1] - p[1]), e = s => [mix(p[0], q[0], s / l), mix(p[1], q[1], s / l)], f = (s0, s1, d, u, x = {}) => z.quad([...e(s0), d], [...e(s1), d], [...e(s1), u], [...e(s0), u], {c: gz, t: 'glina', ciem: [.86, 1.04], ...x}); if (ot) { f(0, ot[0], 0, w); f(ot[1], l, 0, w); f(ot[0], ot[1], ot[2], w); } else f(0, l, 0, w); const m = round(l / 1.15), N = [(q[1] - p[1]) / l, -(q[0] - p[0]) / l]; for (let i = 0; i <= m; i++) { const s = l * i / m; if (ot && s > ot[0] + .05 && s < ot[1] - .05) continue; const c = e(s); zw(z, [c[0] + N[0] * .03, c[1] + N[1] * .03, -.2], [c[0] + N[0] * .03, c[1] + N[1] * .03, w + .1], .1, {}, .09); } z.blisko(() => {  
           const T3 = round(l / .34); for (let i = 0; i < T3; i++) { const s = (i + .5) * l / T3; if (ot && s > ot[0] - .15 && s < ot[1] + .15) continue; const u = l / T3 / 2 * .86, W = (d, h) => { const c = e(s + d); return [c[0] + N[0] * .012, c[1] + N[1] * .012, h]; }; z.wiel([W(-u, .98), W(u, .98), W(0, 1.27)], {c: i % 2 ? '#a5432c' : '#5a3a2a', j: .2}); } for (const h of [.92, 1.31]) f(0.02, ot ? ot[0] - .06 : l - .02, h, h + .035, {c: '#a5432c', t: 'gladkie'}); if (odm === 2) for (let i = 0; i < 3; i++) { const s = z.los(.3, l - .8); if (!ot || s + .7 < ot[0] || s > ot[1]) { const c = z.los(.1, .5), q = [...e(s), c], v = [...e(s + .62), c], n2 = p => [p[0] + N[0] * .014, p[1] + N[1] * .014, p[2]]; z.quad(n2(q), n2(v), n2([v[0], v[1], c + .34]), n2([q[0], q[1], c + .34]), {t: 'plecionka', c: '#a08258'}); } } }); };
       sc([-a, -b], [a, -b], [a + dx - ds, a + dx + ds, dh]); sc([a, -b], [a, b]); sc([a, b], [-a, b]); sc([-a, b], [-a, -b]);
     }
     for (const s of [-1, 1]) { zw(z, [-a - .3, s * b, w + .1], [a + .3, s * b, w + .1], .11, {}); }
     if (odm === 1) { for (const s of [-1, 1]) { const X = s * (a + .01), P = [[X, -b, w], [X, b, w], [X, 0, hk - .25]]; z.wiel(s > 0 ? P : [P[1], P[0], P[2]], {c: '#a5875c', t: 'plecionka'}); zw(z, [X, 0, w], [X, 0, hk - .1], .08, {}); for (const y of [-1, 1]) zw(z, [X + s * .52, y * (b + .75), w - .32], [X + s * .52, -y * .16, hk + .34], .06, {c: D2}, .045); } dachTrzcina(z, a + .5, b + .68, w - .2, hk, 0); }
     else dachTrzcina(z, a + .6, b + .65, w - .16, hk, S * .42);
-
+     
     z.quad([dx - ds, -b + .12, 0], [dx + ds, -b + .12, 0], [dx + ds, -b + .12, dh], [dx - ds, -b + .12, dh], {c: '#2a1c18'}); for (const s of [-1, 1]) zw(z, [dx + s * ds, -b - .06, -.1], [dx + s * ds, -b - .06, dh + .12], .085, {c: D2}); zw(z, [dx - ds - .25, -b - .08, dh + .08], [dx + ds + .25, -b - .08, dh + .08], .085, {c: D2}); z.w(dx - ds + .05, -b - .1, .05, -112, () => z.box(ds, 0, 0, ds * 1.85, .06, dh - .1, {t: 'deski', c: '#8a6442', spod: 1, obr: true})); z.glaz(dx, -b - .55, h0(dx, -b - .55) + .02, .55, .34, .09, {d: 0, c: '#9a958c'}); z.zar(() => z.box(dx + .1, -b + .14, .25, .5, .02, .5, {c: '#7a2c10'}), dx, -b - .4, 1, {r: 5, moc: .7});
     if (nr % 5 < 4) z.dym((nr % 2 ? 1 : -1) * (a - S * .42), 0, hk + .1, .6, {ile: 6, wys: 5.5, siny: .5});
     z.blisko(() => dodatki(z, nr, a, b, okn, h0));
   });
 }
-function dodatki(z, nr, a, b, x, h0) {
+function dodatki(z, nr, a, b, x, h0) {  
   const y = -b - .5, g = h0(x, y); switch (nr % 6) {
     case 0: for (let k = 0; k < 4; k++) for (let i = 0; i < 7 - k % 2; i++) zw(z, [x - .55 + i * .17 + (k % 2) * .08, y + .28, g + .1 + k * .15], [x - .55 + i * .17 + (k % 2) * .08, y - .18, g + .1 + k * .15], .08, {c: '#8a6b4c', kon: '#e0bd86'}, .08, 6); break;
     case 1: for (const s of [-1, 1]) zw(z, [x + s * .9, y - .5, h0(x + s * .9, y - .5) - .1], [x + s * .9, y - .5, g + 1.75], .05, {}); zw(z, [x - 1.05, y - .5, g + 1.65], [x + 1.05, y - .5, g + 1.65], .04, {}); for (let i = 0; i < 9; i++) z.tocz(x - .8 + i * .2, y - .5, g + 1.2, [[0, 0], [.1, .03], [.035, .12], [.055, .24], [.03, .36], [0, .42]], 5, {c: z.z('#a9b0a8', '#8f9f9a', '#c0a98a'), sp: [.35, 1]}); break;
@@ -48,11 +48,11 @@ function dodatki(z, nr, a, b, x, h0) {
     default: for (const s of [-1, 1]) for (const q of [0, 1]) zw(z, [x + s * .75, y - .2 + q * .3, g - .05], [x + s * .7, y + .06, g + 1.35 + q * .05], .04, {}); z.wiel([[x - .55, y - .12, g + .25], [x - .1, y - .1, g + .1], [x + .5, y - .12, g + .3], [x + .42, y - .02, g + .85], [x + .55, y + .06, g + 1.25], [x, y + .04, g + 1.12], [x - .5, y + .06, g + 1.28], [x - .42, y - .02, g + .8]], {c: '#a8764a', dwa: 1, t: 'glina'});
   }
 }
-const PRZEJAZD = .72;
-
+const PRZEJAZD = .72;  
+ 
 function linia() {
   const o = M.rzezba.find(r => r.typ === 'wal' && r.m === 'osada'); if (!o) return null; const sp = new Splajn(o.punkty, true, 1), n = o.punkty.length, sr = o.punkty.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]), p0 = sp.w(0), zew = (-sin(p0.kat)) * (sr[0] - p0.x) + cos(p0.kat) * (sr[1] - p0.y) > 0 ? -1 : 1, B = .95, P = (s, b) => { const q = sp.w(s); return [q.x - sin(q.kat) * b * zew, q.y + cos(q.kat) * b * zew]; };
-  const G = M.obiekty.find(q => q.typ === 'brama_grodu'), dziura = (x, y, d = 0) => !!G && o.przerwy.some(([a, b, r]) => hypot(a - G.x, b - G.y) < 5 && hypot(x - a, y - b) < r + d);
+  const G = M.obiekty.find(q => q.typ === 'brama_grodu'), dziura = (x, y, d = 0) => !!G && o.przerwy.some(([a, b, r]) => hypot(a - G.x, b - G.y) < 5 && hypot(x - a, y - b) < r + d);  
   return {o, sp, P, B, zew, dziura, zle: (...p) => p.some(q => dziura(...q, .5)) || (p.length > 1 ? p.some((q, i) => luzOdcinka(q, p[(i + 1) % p.length]) < PRZEJAZD) : luz(...p[0]) < PRZEJAZD)};
 }
 function palisada(W, H, V) {
@@ -63,11 +63,11 @@ function palisada(W, H, V) {
     for (let s = s0; s < s0 + dl - .01; s += .8) { const [x, y] = P(s, B); if (!zle([x, y])) z.kolizje.push({x, y, r: .45, co: 'palisada'}); }
     z.daleko(() => { for (let s = s0; s < s0 + dl - .01; s += dl / 26) { const e = min(s0 + dl, s + dl / 26), a = P(s, B), b = P(e, B); if (zle(a, b)) continue; const A = [...a, H(...a) - .3], E = [...b, H(...b) - .3], u = q => [q[0], q[1], q[2] + .3 + hp - .28]; const q = {t: 'plecionka', c: '#8d7053', dwa: 1, obr: true, rz: 1}; z.quad(A, E, u(E), u(A), q); z.osobno(() => 0, () => { const v = t => [0, 1, 2].map(i => mix(u(A)[i], u(E)[i], t)); for (const t of [0, .5]) { const m = v(t + .25); m[2] += .42; z.wiel([v(t), v(t + .5), m], {c: '#7d6148', dwa: 1}); } }); } });
     for (let s = s0; s < s0 + dl - .01; s += dl / 11) { const e = s + dl / 11, li = (b, dh, r, c = D) => { const L = [s, (s + e) / 2, e].map(q => P(q, b)); if (zle(...L)) return; z.rura(L.map(p => [...p, H(...p) + dh]), r, 6, {t: 'kora', c, kon: KON}); }; li(B - .2, 1.35, .06, D2); li(2.6, .1, .2); li(2.72, .44, .18, D2); li(4.4, .08, .2); const m = P(s, 2.5), n = P(s, 3.35); if (!zle(m, n)) zw(z, [...m, H(...m) + .28], [...n, H(...m) + .28], .15, {c: D2}); }
-
+     
     z.blisko(() => { for (let s = s0; s < s0 + dl - .01; s += 1.1) { const a = P(s, B - .28), b = P(s + 1.08, B - .28), c1 = P(s + 1.08, B - 1.1), d = P(s, B - 1.1); if (zle(a, b, c1, d) || luz(...d) < 2.2 || abs(H(...a) - H(...b)) > .4) continue; const h = p => [...p, H(...P(s, B)) + .42]; zew > 0 ? z.quad(h(b), h(a), h(d), h(c1), {t: 'deski', c: '#94765a', dwa: 1}) : z.quad(h(a), h(b), h(c1), h(d), {t: 'deski', c: '#94765a', dwa: 1}); zw(z, [...d, H(...d) - .1], h(d), .07, {}); } });
   }
 }
-
+ 
 const kolko = (z, x, y, r) => { z.os(x, y - .08, r, [[0, .02], [r * 1.03, 0], [r * 1.03, .16], [0, .14]], 11, {c: '#b88a58', t: 'belka'}); for (const e of [-1, 1]) z.belka([x - r * .8, y + e * .085, r * .72], [x + r * .8, y + e * .085, r * .6], .1, {c: '#7a5438'}, .04); z.os(x, y - .15, r, [[0, 0], [.1, .02], [.1, .28], [0, .3]], 7, {c: '#7a5438'}); };
 const SPRZET = {
   plotek(z, h0) { let g0 = h0(-1.9, 0); for (let i = 0; i < 4; i++) { const x = -1.9 + i * .95, y = sin(i * 1.3) * .12, x1 = x + .95, y1 = sin((i + 1) * 1.3) * .12, g1 = h0(x1, y1); z.quad([x, y, g0], [x1, y1, g1], [x1, y1, g1 + .88 + krz(i + 1) * .08], [x, y, g0 + .88 + krz(i) * .08], {t: 'plecionka', c: '#c7a067', dwa: 1}); zw(z, [x, y, g0 - .2], [x + krz(i) * .07, y, g0 + 1.16 + krz(i + 9) * .12], .06, {c: D2}, .04, 5); g0 = g1; } zw(z, [1.9, sin(5.2) * .12, g0 - .2], [1.9, sin(5.2) * .12, g0 + 1.12], .05, {c: D2}, .04, 5); z.blisko(() => { garnek(z, -.95, sin(1.3) * .12, h0(-.95, 0) + 1.02, .75, '#a5603c', {n: 7}); z.quad([.1, -.06, h0(.4, 0) + .3], [.75, -.06, h0(.4, 0) + .3], [.75, .02, h0(.4, 0) + .95], [.1, .02, h0(.4, 0) + .95], {c: '#a5432c', dwa: 1, t: 'slama'}); }); z.kol(-1, 0, .5).kol(0, 0, .5).kol(1, 0, .5); },
@@ -85,23 +85,23 @@ function sprzety(W, H, V) {
     for (const t of L) { const sp = t.splajn; for (let s = 2; s < sp.dl && k < kol.length; s += 1.6) { const p = sp.w(s); if (!tnie(p.x, p.y)) continue; const n = kol[k], r = R[n] || 1, str = k % 2 ? 1 : -1; let ok = false; for (const e of [str, -str]) { for (let b = t.szer / 2 + r + 1; b < t.szer / 2 + r + 5.5 && !ok; b += .75) { const x = p.x - sin(p.kat) * b * e, y = p.y + cos(p.kat) * b * e; if (tnie(x, y) && wolne(x, y, r)) { S(n, x, y, p.kat / RAD + (e > 0 ? 0 : 180) + ((k * 47) % 25) - 12, m + k); ok = true; } } if (ok) break; } if (ok) { k++; s += 3.2; } } }
   }
 }
-function brama(z, o, H, duza) {
+function brama(z, o, H, duza) {  
   const L = o.dl, w = o.otwor / 2, g = H(o.x, o.y); z.grunt(g, 1, .55); z.w(o.x, o.y, g, o.kat, () => {
     const h0 = (x, y) => { const q = z.plan(x, y); return H(q[0], q[1]) - g; }, hs = 3.35; for (const s of [-1, 1]) if (duza) for (const x of [-L / 2, 0, L / 2]) z.kol(x, s * (w + .95), 1); else z.kol(0, s * (w + .15), .45);
     if (duza) {
       for (const s of [-1, 1]) { for (let i = 0; i <= 5; i++) { const x = -L / 2 + L * i / 5, y = s * (w + .16); zw(z, [x, y, min(0, h0(x, y)) - .4], [x, y, i % 5 === 0 ? 5.6 : hs + .1], i % 5 ? .15 : .2, {c: i % 2 ? D : D2}); const y2 = s * (w + 1.5); if (i % 5 === 0) zw(z, [x, y2, h0(x, y2) - .3], [x, y2, 5.6], .17, {}); } for (let k = 0; k < 9; k++) zw(z, [-L / 2 - .25, s * (w + .38), .15 + k * .34], [L / 2 + .25, s * (w + .38), .15 + k * .34], .17, {c: z.z(D, D2, '#6f5742')}); for (const x of [-L / 2 - .05, L / 2 + .05]) for (let k = 0; k < 9; k++) zw(z, [x, s * (w + .2), .3 + k * .34], [x, s * (w + 1.75), .3 + k * .34], .15, {c: z.z(D, D2)}); }
-      for (let i = 0; i <= 5; i++) { const x = -L / 2 + L * i / 5; zw(z, [x, -w - 1.8, hs + .16], [x, w + 1.8, hs + .16], .15, {c: D2}); } z.box(0, 0, hs + .3, L + .5, w * 2 + 3.5, .09, {t: 'deski', c: '#a5835c', spod: 1}); const hp = hs + .39;
+      for (let i = 0; i <= 5; i++) { const x = -L / 2 + L * i / 5; zw(z, [x, -w - 1.8, hs + .16], [x, w + 1.8, hs + .16], .15, {c: D2}); } z.box(0, 0, hs + .3, L + .5, w * 2 + 3.5, .09, {t: 'deski', c: '#a5835c', spod: 1}); const hp = hs + .39;  
       const X = L / 2 + .12, Y = w + 1.62; for (const [A, B] of [[[-X, -Y], [X, -Y]], [[X, -Y], [X, Y]], [[X, Y], [-X, Y]], [[-X, Y], [-X, -Y]]]) { z.quad([...A, hp], [...B, hp], [...B, hp + 1], [...A, hp + 1], {t: 'plecionka', c: '#a88a5e', dwa: 1}); zw(z, [...A, hp + 1.03], [...B, hp + 1.03], .07, {c: D2}); } for (const [x, y] of [[-X, 0], [X, 0]]) for (const s of [-1, 1]) zw(z, [x * .97, s * .9, hp], [x * .97, s * .9, 5.6], .1, {});
       for (const s of [-1, 1]) zw(z, [-X - .3, s * (w + 1.5), 5.55], [X + .3, s * (w + 1.5), 5.55], .13, {}); for (const x of [-X + .1, X - .1]) zw(z, [x, -Y - .2, 5.62], [x, Y + .2, 5.62], .12, {}); dachDuzy(z, X + .75, Y + .7, 5.5, 8.1);
-
+       
       for (const s of [-1, 1]) z.w(-L / 2 + .3, s * (w - .02), .08, s > 0 ? 8 : -8, () => { z.box(1.05, -s * .06, 0, 2.1, .11, 2.75, {t: 'deski', c: '#8f6e4c', spod: 1, obr: true}); for (const h of [.35, 1.35, 2.35]) z.box(1.05, -s * .15, h, 2.05, .09, .2, {t: 'belka', c: D2, spod: 1}); z.belka([.1, -s * .15, .45], [2, -s * .15, 2.4], .15, {c: D2}, .08); });
-      for (const s of [-1, 1]) { const p = [L / 2 + .55, s * (w + .15)]; z.rura([[L / 2 + .15, p[1], 1.7], [p[0], p[1], 2.15]], .045, 6, {c: D2}); z.tocz(p[0], p[1], 2.08, [[.05, 0], [.15, .16], [.15, .2], [0, .18]], 8, {c: '#3a3030', t: 'metal'}); z.ogien(p[0], p[1], 2.22, .42);
+      for (const s of [-1, 1]) { const p = [L / 2 + .55, s * (w + .15)]; z.rura([[L / 2 + .15, p[1], 1.7], [p[0], p[1], 2.15]], .045, 6, {c: D2}); z.tocz(p[0], p[1], 2.08, [[.05, 0], [.15, .16], [.15, .2], [0, .18]], 8, {c: '#3a3030', t: 'metal'}); z.ogien(p[0], p[1], 2.22, .42);  
         z.plotno([L / 2 + .3, s * (w + 1) - .42, hp - .15], [L / 2 + .3, s * (w + 1) + .42, hp - .15], [L / 2 + .16, s * (w + 1) + .42, hp + .98], [L / 2 + .16, s * (w + 1) - .42, hp + .98], {c: '#a5382a', nu: 3, nv: 4, fal: (x, y) => (1 - y) * .3}); z.blisko(() => z.w(L / 2 + .3, s * (w + 1), hp + .42, 0, () => { for (const [r, c] of [[.3, '#e6b45a'], [.21, '#a5382a'], [.13, '#e6b45a']]) z.wiel(Array.from({length: 14}, (_, i) => [.01 + (.3 - r) * .12, cos(i / 14 * TAU) * r, sin(i / 14 * TAU) * r]), {c}); })); }
       z.blisko(() => { for (const s of [-1, 1]) z.belka([-L / 2 - .9, s * .28 + w + .95, 0], [-L / 2 - .15, s * .28 + w + .95, hp], .08, {c: D2}); for (let k = 1; k < 11; k++) z.belka([-L / 2 - .9 + k * .068, w + .67, k * .325], [-L / 2 - .9 + k * .068, w + 1.23, k * .325], .05, {c: D}); });
     } else {
-      for (const s of [-1, 1]) { const y = s * (w + .15); zw(z, [0, y, h0(0, y) - .5], [0, y, 4.95], .25, {c: D2}, .2, 9); for (const h of [.5, 2.2, 4.15]) z.tocz(0, y, h, [[.245, 0], [.25, .1]], 9, {c: '#a5432c'});
+      for (const s of [-1, 1]) { const y = s * (w + .15); zw(z, [0, y, h0(0, y) - .5], [0, y, 4.95], .25, {c: D2}, .2, 9); for (const h of [.5, 2.2, 4.15]) z.tocz(0, y, h, [[.245, 0], [.25, .1]], 9, {c: '#a5432c'});  
         z.w(0, y, 4.9, s > 0 ? 90 : -90, () => { z.glaz(0, 0, .16, .32, .22, .24, {c: D2, t: 'kora', j: 0, kat: 0}); z.rura([[.18, 0, .2], [.42, 0, .42], [.62, 0, .38], [.8, 0, .28]], [.16, .12, .09, .02], 7, {c: D2, t: 'kora'}); for (const e of [-1, 1]) z.tocz(.5, e * .09, .4, [[.03, 0], [0, .03]], 6, {c: '#e6b45a'}); }); for (const x of [-1.3, 1.3]) zw(z, [x, y + s * .1, h0(x, y + s * .1) - .3], [x * .2, y, 2.9], .1, {}); }
-      zw(z, [0, -w - .7, 4], [0, w + .7, 4], .17, {c: D2}, .15, 8); zw(z, [0, -w - .5, 4.5], [0, w + .5, 4.5], .11, {});
+      zw(z, [0, -w - .7, 4], [0, w + .7, 4], .17, {c: D2}, .15, 8); zw(z, [0, -w - .5, 4.5], [0, w + .5, 4.5], .11, {});  
       z.blisko(() => { for (let i = -3; i <= 3; i++) zw(z, [0, i * .55, 4.1], [0, i * .55 + .3 * (i % 2 ? 1 : -1), 4.46], .045, {}); for (let i = 0; i < 5; i++) { const y = -1.4 + i * .7; z.belka([0, y, 3.36], [0, y, 3.9], .014, {c: '#d9c79c'}); z.tocz(0, y, 3.2, [[.02, 0], [.07, .05], [.06, .13], [.02, .17]], 7, {c: ['#a5603c', '#4f7f6f', '#c9963f'][i % 3], t: 'glina'}); } });
     }
   });
@@ -109,7 +109,7 @@ function brama(z, o, H, duza) {
 const dachDuzy = (z, a, b, h0, h1) => { const kop = min(a, b) * .85, r = max(.4, b - a * .85); if (b > a) z.w(0, 0, 0, 90, () => dachTrzcina(z, b, a, h0, h1, b - r)); else dachTrzcina(z, a, b, h0, h1, kop); };
 function piec(z, r) { z.tocz(0, 0, 0, [[r + .2, 0], [r + .1, .32], [r * .95, .34]], 12, {c: '#8d8478', t: 'otoczaki'}); z.tocz(0, 0, .3, [[r, 0], [r * .98, .35], [r * .78, .78], [r * .42, 1.05], [r * .24, 1.12], [r * .22, 1.32], [r * .16, 1.32], [r * .15, 1.1]], 13, {c: '#c08a5c', t: 'glina'}); z.w(0, 0, .34, 0, () => { const P = Array.from({length: 9}, (_, i) => [cos(PI * i / 8) * .34, -r * 1.0, sin(PI * i / 8) * .46]); z.wiel(P.map(p => [p[0], p[1] - .02, p[2]]).reverse(), {c: '#1f1512', dwa: 1}); z.rura(P.map(p => [p[0] * 1.12, p[1] - .02, p[2] * 1.1]), .075, 6, {c: '#a8734a', t: 'glina'}); z.zar(() => z.wiel(P.map(p => [p[0] * .72, p[1] - .04, p[2] * .6]).reverse(), {c: '#ff6a24', dwa: 1}), 0, -r - .4, .5, {r: 5, moc: 1}); }); z.dym(0, 0, 1.7, .45, {ile: 7, wys: 5, siny: .5}); z.blisko(() => { for (let k = 0; k < 3; k++) for (let i = 0; i < 5 - k; i++) zw(z, [r + .55 + i * .16 + k * .08, -.4, .08 + k * .14], [r + .55 + i * .16 + k * .08, .3, .08 + k * .14], .075, {kon: '#e0bd86'}, .075, 6); }); }
 export const KOLORY = ['#e23b2e', '#f08a24', '#f6cf3f', '#58b04a', '#2fa6b8', '#3a62c4', '#9a4fc0'];
-function naczynia(z, W) {
+function naczynia(z, W) {  
   for (const x of [-1.75, 1.75]) for (const y of [-.7, .75]) zw(z, [x, y, -.3], [x, y, y < 0 ? 2.5 : 2.05], .085, {}); for (const [y, h] of [[-.7, 2.48], [.75, 2.03]]) zw(z, [-2, y, h], [2, y, h], .075, {}); z.strzecha([2.3, 1.15, 1.95], [-2.3, 1.15, 1.95], [-2.3, -1.15, 2.7], [2.3, -1.15, 2.7], {warstwy: 4, c: TRZ}); for (let i = 0; i < 3; i++) z.fbox(0, .45 - i * .42, 0, 3.5, .42, .62 - i * .2, .04, {c: '#a39b8e', t: 'mur'});
   KOLORY.forEach((c, i) => { const r = i < 3 ? 0 : i < 5 ? 1 : 2, x = r === 0 ? -1.1 + i * 1.1 : r === 1 ? -.62 + (i - 3) * 1.24 : -1.15 + (i - 5) * 2.3, y = .45 - r * .42, h = .62 - r * .2; garnek(z, x, y, h, 1.15, '#a86a44', {n: 12, wzor: c}); z.blisko(() => okrag(9, a => z.wiel([[x + cos(a - .2) * .197, y + sin(a - .2) * .197, h + .3], [x + cos(a + .2) * .197, y + sin(a + .2) * .197, h + .3], [x + cos(a) * .15, y + sin(a) * .15, h + .4]].reverse(), {c, dwa: 1}))); W.push({kolor: c, p: z.punkt(x, y, h + .46), r: .1}); });
 }
@@ -117,7 +117,7 @@ function garncarz(z, o, h0) {
   const a = o.dl / 2, b = o.szer / 2; for (const x of [-a, 0, a]) for (const s of [-1, 1]) zw(z, [x, s * b, h0(x, s * b) - .3], [x, s * b, 2.05], .1, {}); for (const s of [-1, 1]) zw(z, [-a - .3, s * b, 2.05], [a + .3, s * b, 2.05], .1, {}); dachTrzcina(z, a + .6, b + .6, 1.85, 3.7, 1.2); z.quad([a, b, 0], [-a, b, 0], [-a, b, 1.7], [a, b, 1.7], {t: 'plecionka', c: '#a88a5e', dwa: 1}); for (const h of [.45, 1.05]) z.box(0, b - .3, h, o.dl - .3, .42, .06, {t: 'belka', c: '#a5835c', spod: 1});
   z.blisko(() => { for (const h of [.51, 1.11]) for (let i = 0; i < 7; i++) garnek(z, -a + .5 + i * .52, b - .3, h, z.los(.7, 1.1), z.z('#b5683f', '#c98a5a', '#8a4f38', '#d9b48a'), {n: 8, wzor: z.z('#4a2f26', '#a5432c', 0)}); }); z.tocz(.3, -.35, 0, [[.1, 0], [.08, .5], [.42, .52], [.42, .6], [0, .61]], 12, {c: '#94765a', t: 'belka'}); garnek(z, .3, -.35, .6, 1.15, '#a8958a', {wzor: 0}); z.tocz(.3, .35, 0, [[.17, 0], [.2, .4], [0, .42]], 9, {c: D, t: 'kora'}); z.glaz(-1.1, -.7, .15, .5, .42, .3, {c: '#a8958a', t: 'glina'}); garnek(z, -.55, -.95, 0, 1.3, '#a5603c'); z.kol(a + 1.5, -.2, 1.1).w(a + 1.5, -.2, h0(a + 1.5, -.2), 0, () => piec(z, .8)); z.zar(() => {}, 0, -.3, 1.7, {r: 5, moc: .7});
 }
-
+ 
 function barwy(L) {
   const P = [], K = [], G = [], I = [], M0 = new Float32Array(L.length * 8); L.forEach((e, i) => { const c = new T.Color(e.kolor); for (const typ of [0, 1]) { const k = P.length / 3; for (const [u, v] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { P.push(e.p.x, e.p.y, e.p.z); K.push(c.r, c.g, c.b); G.push(u, v, typ, i * 1.7); } I.push(k, k + 1, k + 2, k, k + 2, k + 3); } });
   const g = new T.BufferGeometry(), am = new T.BufferAttribute(M0, 1); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('barwa', new T.Float32BufferAttribute(K, 3)); g.setAttribute('gdzie', new T.Float32BufferAttribute(G, 4)); g.setAttribute('moc', am); g.setIndex(I);
@@ -133,8 +133,8 @@ export default function (H) {
   const V = linia(), W = [], zarn = [], srodki = Object.fromEntries(M.miejsca.map(m => [m.id, m.srodekPo || m.srodek]));
   for (const o of M.obiekty) { const g = H(o.x, o.y), n = (zas = 210, bl = 20) => { const z = new Zbior(o.id, {zasieg: zas, bliz: bl}); W.push(z); z.grunt(g, .7, .6); return z; };
     if (o.typ === 'dom_slupowy') { const ogn = M.obiekty.find(q => q.id === 'ogien_osady'); dom(n(), o, H, o.m === 'osada' && ogn ? [ogn.x, ogn.y] : srodki[o.m]); }
-    else if (o.typ === 'brama_grodu' || o.typ === 'brama_grodu_mala') {
-      let kat = o.kat, P0 = null; for (const t of [...M.trasy, ...M.drogi]) { const r = rzutNaLinie(o.x, o.y, t.splajn.p); if (r.d < 3) { let k = r.kat / RAD; if (cos((k - o.kat) * RAD) < 0 && o.typ === 'brama_grodu') k += 180; kat = k; if (o.typ !== 'brama_grodu') { P0 = [r.x, r.y]; if (V && t.splajn.rzut) { const s0 = t.splajn.rzut(o.x, o.y).s, L = Array.from({length: Math.ceil(V.sp.dl / .5)}, (_, i) => V.P(i * .5, V.B)); let n = 9; for (let s = s0 - 8; s < s0 + 8; s += .1) { const p = t.splajn.w(s), d = rzutNaLinie(p.x, p.y, L, true).d; if (d < n) { n = d; P0 = [p.x, p.y]; kat = p.kat / RAD; } } } } break; } }
+    else if (o.typ === 'brama_grodu' || o.typ === 'brama_grodu_mala') {  
+      let kat = o.kat, P0 = null; for (const t of [...M.trasy, ...M.drogi]) { const r = rzutNaLinie(o.x, o.y, t.splajn.p); if (r.d < 3) { let k = r.kat / RAD; if (cos((k - o.kat) * RAD) < 0 && o.typ === 'brama_grodu') k += 180; kat = k; if (o.typ !== 'brama_grodu') { P0 = [r.x, r.y]; if (V && t.splajn.rzut) { const s0 = t.splajn.rzut(o.x, o.y).s, L = Array.from({length: Math.ceil(V.sp.dl / .5)}, (_, i) => V.P(i * .5, V.B)); let n = 9; for (let s = s0 - 8; s < s0 + 8; s += .1) { const p = t.splajn.w(s), d = rzutNaLinie(p.x, p.y, L, true).d; if (d < n) { n = d; P0 = [p.x, p.y]; kat = p.kat / RAD; } } } } break; } }  
       brama(n(300, 26), {...o, ...(P0 ? {x: P0[0], y: P0[1]} : {}), kat: o.typ === 'brama_grodu' ? kat + 180 : kat}, H, o.typ === 'brama_grodu'); }
     else if (o.typ === 'piec_gliniany') { const z = n(120), s = srodki.osada; z.w(o.x, o.y, g, atan2(s[1] - o.y, s[0] - o.x) / RAD + 90, () => piec(z, o.r)); }
     else if (o.typ === 'warsztat_garncarza') { const z = n(170), s = srodki.podgrodzie, k = o.kat + (-sin(o.kat * RAD) * (s[0] - o.x) + cos(o.kat * RAD) * (s[1] - o.y) < 0 ? 0 : 180); z.w(o.x, o.y, g, k, () => garncarz(z, o, (x, y) => { const q = z.plan(x, y); return H(q[0], q[1]) - g; })); }

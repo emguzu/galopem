@@ -1,6 +1,5 @@
 
 
-
 (function () {
   'use strict';
   function dopisz(o, n, f) { if (o && !o[n]) Object.defineProperty(o, n, {value: f, writable: true, configurable: true, enumerable: false}); }
@@ -20,7 +19,7 @@
   if (window.OffscreenCanvasRenderingContext2D) dopisz(OffscreenCanvasRenderingContext2D.prototype, 'roundRect', zaokraglony);
   if (window.Path2D) dopisz(Path2D.prototype, 'roundRect', zaokraglony);
 
-
+   
   function drzewo(L) { var ile = new Uint16Array(16), poz = new Uint16Array(16), s = new Uint16Array(L.length), i; for (i = 0; i < L.length; i++) ile[L[i]]++; ile[0] = 0; for (i = 1; i < 16; i++) poz[i] = poz[i - 1] + ile[i - 1]; for (i = 0; i < L.length; i++) if (L[i]) s[poz[L[i]]++] = i; return {ile: ile, s: s}; }
   var DB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], DE = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
   var OB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577], OE = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13], KOL = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
@@ -42,7 +41,7 @@
     if (rodzaj !== 'deflate-raw') throw new TypeError('tylko deflate-raw'); var L = [], t = new TransformStream({transform: function (k) { L.push(k instanceof Uint8Array ? k : new Uint8Array(k.buffer || k)); }, flush: function (c) { var n = 0, o = 0; L.forEach(function (k) { n += k.length; }); var a = new Uint8Array(n); L.forEach(function (k) { a.set(k, o); o += k.length; }); L = []; c.enqueue(rozpakuj(a)); }}); this.readable = t.readable; this.writable = t.writable;
   };
 
-
+   
   function napis(tresc) {
     window.padlo = 1; window.niezgodny = tresc; function pokaz() { if (document.getElementById('niezgodny')) return; var l = document.getElementById('lad'), d = document.createElement('div'); d.id = 'niezgodny'; d.setAttribute('role', 'alert'); d.style.cssText = 'position:fixed;left:50%;top:50%;width:80%;max-width:520px;z-index:99;padding:20px 24px;box-sizing:border-box;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);background:#f7efe1;color:#2b2036;border:3px solid #17101f;border-radius:14px;font:700 20px/1.4 Georgia,serif;text-align:center'; d.appendChild(document.createTextNode(tresc)); if (l) { var p = l.querySelector('.pasek'), c = l.querySelector('#co'); if (p) p.style.display = 'none'; if (c) c.style.display = 'none'; } document.body.appendChild(d); }
     if (document.body) pokaz(); else document.addEventListener('DOMContentLoaded', pokaz);
@@ -50,5 +49,5 @@
   window.napisNiezgodny = napis;
   var STARY = 'To urządzenie ma za stary system na tę grę. Zaktualizuj system albo otwórz grę na nowszym telefonie lub komputerze.';
   if (!window.WebGL2RenderingContext) napis(STARY);
-  else window.addEventListener('load', function () { setTimeout(function () { if (!window.modulDziala && !window.padlo) napis(STARY); }, 2500); });
+  else window.addEventListener('load', function () { setTimeout(function () { if (!window.modulDziala && !window.padlo) napis(STARY); }, 2500); });  
 })();

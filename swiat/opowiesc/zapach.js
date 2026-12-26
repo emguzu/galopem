@@ -1,9 +1,9 @@
-
-
+ 
+ 
 import * as T from '../../lib/three.module.js';
 import {OX, OY} from '../kit.js';
 import * as S from '../styl.js';
-const N = 44, SM = 3, PK = 20, KROK = 1.7;
+const N = 44, SM = 3, PK = 20, KROK = 1.7;  
 export class Zapach {
   constructor(scena) {
     const g = this.g = new T.BufferGeometry(), n = N * 2 * SM + 24 * 4, a = new Float32Array(n * 3), I = []; for (let s = 0; s < SM; s++) for (let i = 0; i < N; i++) for (let j = 0; j < 2; j++) { const k = (s * N + i) * 2 + j; a.set([i / (N - 1), j, s], k * 3); if (i && j) I.push(k - 3, k - 2, k - 1, k - 1, k - 2, k); }
@@ -24,7 +24,7 @@ return; } float x=abs(w.y*2.-1.), n=texture2D(uPedzel,vec2(w.x*1.6-t*.13+w.z*.3,
 gl_FragColor=vec4(gl_FragColor.rgb*al,al*.92);
 }`})); m.frustumCulled = false; m.userData.styl = false; m.renderOrder = 13; m.visible = false; m.name = 'zapach'; scena.add(m); this.t = 0; this.moc = 0; this.cz = 0; this.par = null;
   }
-  
+   
   klatka(dt, d, a, sw, widac) {
     const D = d?.P, m = this.m; this.moc += ((widac && D ? 1 : 0) - this.moc) * (1 - Math.exp(-dt * 2.2)); m.visible = this.moc > .03 && !!D; if (!m.visible) { this.par = null; return; } this.t += dt; this.u.t.value = this.t; this.u.moc.value = this.moc;
     if ((this.cz -= dt) < 0) { this.cz = .12; this.licz(d, a, sw); } const o = this.par === D ? 1 - Math.exp(-dt * 7) : 1; for (let i = 0; i < PK; i++) this.P[i].lerp(this.C[i], o); this.par = D;

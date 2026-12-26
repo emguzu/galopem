@@ -1,14 +1,14 @@
-
-
-
-
+ 
+ 
+ 
+ 
 import * as T from '../../lib/three.module.js';
 import * as S from '../styl.js';
 import {materialy} from '../miejsca/baza.js';
 import {naSiatke} from '../miejsca/kuznia.js';
 let MAT = null;
 export const zwolnijMaterial = () => { MAT?.dispose(); MAT = null; };
-/** jak 'miejsca' (ten sam arkusz faktur), ale smugi pedzla jada razem z rzecza */
+ 
 function material() {
   if (MAT) return MAT; const m = MAT = S.malowany({name: 'miejsca_opowiesc', vertexColors: true, map: materialy().bryla.map, rim: .4, przestrzen: 'obiekt'}), st = m.onBeforeCompile;
   m.onBeforeCompile = s => { st(s); s.fragmentShader = s.fragmentShader.replace('vec2 uv=vMapUv+vec2(b.g,b.r)*.012;', 'vec2 uv=vMapUv+vec2(b.g*.012,b.r*.0035);').replace('texture2D(map,uv,4.5)', 'texture2D(map,uv,2.6)'); }; m.customProgramCacheKey = () => 'malowany-miejsca-opowiesc'; return m;
@@ -25,6 +25,6 @@ export function lalka(cz, {jasno = 1.2, tusz = 0, R = 2, cien = true, nazwa = 'l
   const ko = tusz ? S.kontur(m, {grubosc: tusz}) : null; if (ko) { ko.boundingSphere = m.boundingSphere; ko.castShadow = false; }
   return {g: m, K, kontur: ko, tr: A.i.length / 3, zniszcz() { m.removeFromParent(); g.dispose(); sz.dispose(); ko?.material.dispose(); }};
 }
-
+ 
 export const kula = (z, x, y, h, a, b, c, o, n = 10, m = 6) => z.tocz(x, y, h, Array.from({length: m + 1}, (_, i) => { const t = -Math.PI / 2 + i / m * Math.PI; return [Math.max(0, Math.cos(t)) * a, Math.sin(t) * c]; }), n, {j: .05, ...o, sp: [1, b / a]});
 export const naPlan = (m, x, y, z, OX, OY) => m.position.set(x - OX, z, OY - y);

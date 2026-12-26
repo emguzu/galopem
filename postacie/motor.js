@@ -1,15 +1,15 @@
-
+ 
 import {T, Model, Spr, kl, mix, prz, dogon, ton, mieszK} from './rdzen.js';
 const {sin, cos, PI, max, min, hypot, atan2, abs} = Math, TAU = 2 * PI, STR = [['L', -1], ['P', 1]];
 export const MOTORY = {czerwony: {k: '#c9432b', d: '#f3e6c8', a: '#2f4a78'}, morski: {k: '#2f8f96', d: '#f7ecd2', a: '#e2743a'}, sloneczny: {k: '#eeb02f', d: '#2f3a5e', a: '#d6512f'}, zielony: {k: '#5f9a45', d: '#f3efdc', a: '#3a3350'}};
 
-
+ 
 export function createBike(o = {}) {
   const C = typeof o.barwy === 'object' ? {...MOTORY.czerwony, ...o.barwy} : MOTORY[o.barwy || 'czerwony'], M = new Model(), K = M.K, D = o.detal || 1, seg = n => max(5, Math.round(n * D)), cz = '#2b2733', gu = '#26222c', me = '#b9b5bd', st = '#8a8590', zl = '#c9a25a', R = .33, RP = .372, xP = .75, xT = -.71;
-  const GL = [.4, .98], OS = [-.42, 1];
+  const GL = [.4, .98], OS = [-.42, 1];  
   M.kosc('rama', null, [0, .6, 0]).kosc('widelec', 'rama', [GL[0], GL[1], 0]).kosc('golen', 'widelec', [.56, .62, 0]).kosc('koloP', 'golen', [xP, RP, 0]).kosc('wahacz', 'rama', [-.13, .47, 0]).kosc('koloT', 'wahacz', [xT, R, 0]).kosc('amor', 'rama', [-.1, .78, 0]).kosc('korba', 'rama', [-.02, .43, 0]);
   const rur = (P, r, k, w, n = 6, op = {}) => M.rura(P.map((p, i) => ({p, a: Array.isArray(r) ? r[i] : r, b: Array.isArray(r) ? r[i] : r, k, w})), n, op);
-
+   
   for (const [x, w, g, r, R] of [[xP, 'koloP', .064, RP, RP], [xT, 'koloT', .069, .325, .33]]) {
     const n = seg(20), m = 7, st0 = M.p.length / 3, ist = M.i.length, Rn = []; for (let i = 0; i <= n; i++) { Rn.push(M.p.length / 3); const f = i / n * TAU; for (let j = 0; j < m; j++) { const h = j / m * TAU, q = r - .022 - g * .9 + cos(h) * g * .9; M.pkt(x + cos(f) * q, R + sin(f) * q, sin(h) * g, [0, 1, 0], cos(h) < -.5 ? ton(gu, 1.35) : gu, w); } } M.siatkaPunktow(Rn, m, true); M.normalne(st0, ist);
     const kn = seg(17); M.tusz = false; for (let i = 0; i < kn; i++) for (const [z, dz, df] of i % 2 ? [[0, g * .62, 0]] : [[-g * .72, g * .3, 0], [g * .72, g * .3, 0]]) { const f = (i + df) / kn * TAU, s0 = M.p.length / 3, i0 = M.i.length, dl = PI * r / kn * .62, r0 = r - .026, r1 = r - (z ? .008 : 0), V = []; for (const [q, e] of [[r0 - .008, 1], [r1, .8]]) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const ff = f + a * dl / r * e; V.push([x + cos(ff) * q, R + sin(ff) * q, z + b * dz * e]); } const quad = (a, b, c, d) => { const k = M.p.length / 3; for (const v of [a, b, c, d]) M.pkt(...V[v], [cos(f), sin(f), 0], ton(gu, 1.5), w); M.tr(k, k + 1, k + 2); M.tr(k, k + 2, k + 3); }; quad(4, 5, 6, 7); quad(0, 1, 5, 4); quad(1, 2, 6, 5); quad(2, 3, 7, 6); quad(3, 0, 4, 7); M.normalne(s0, i0); } M.tusz = true;
@@ -17,24 +17,24 @@ export function createBike(o = {}) {
     M.tusz = false; for (let i = 0; i < 14; i++) { const f = i / 14 * TAU, s = i % 2 ? 1 : -1, f2 = f + (i % 4 < 2 ? .5 : -.5), a = [x + cos(f2) * .035, R + sin(f2) * .035, s * .045], b = [x + cos(f) * (ro - .01), R + sin(f) * (ro - .01), s * .008], d = [-(b[1] - a[1]), b[0] - a[0]], l = hypot(...d), u = .0032, k0 = M.p.length / 3; for (const [p, e] of [[a, 1], [a, -1], [b, 1], [b, -1]]) M.pkt(p[0] + d[0] / l * u * e, p[1] + d[1] / l * u * e, p[2], [0, .3, s], '#d8d4cf', w); M.tr(k0, k0 + 1, k0 + 2); M.tr(k0 + 1, k0 + 3, k0 + 2); M.tr(k0, k0 + 2, k0 + 1); M.tr(k0 + 1, k0 + 2, k0 + 3); } M.tusz = true;
     M.rura([[-.062, .024], [-.05, .036], [.05, .036], [.062, .024]].map(([z, q]) => ({p: [x, R, z], a: q, b: q, k: st, w})), 9, {bok: [1, 0, 0]}); M.rura([[-.062, .095], [-.056, .095]].map(([z, q]) => ({p: [x, R, z], a: q, b: q, k: me, w})), seg(14), {bok: [1, 0, 0]}); if (w === 'koloT') M.rura([[.062, .085], [.07, .085]].map(([z, q]) => ({p: [x, R, z], a: q, b: q, k: zl, w})), seg(14), {bok: [1, 0, 0]});
   }
-
+   
   const naOsi = (t, z = 0, dx = 0) => [GL[0] + .066 + (xP - GL[0] - .066) * t + dx, GL[1] + .07 + (RP - GL[1] - .07) * t, z];
   for (const [n, s] of STR) {
     rur([naOsi(-.06, s * .095), naOsi(.46, s * .095)], .031, zl, 'widelec', 8); rur([naOsi(.42, s * .095), naOsi(1, s * .095)], [.024, .027], me, 'golen', 7); M.plyta([[0, 0], [.06, .02], [.045, .28], [.005, .3]].map(([x, y]) => [x + .635, y + .33]), .012, C.d, 'golen', {z: s * .128, gdzie: (x, y, z) => [x - (y - .33) * .33, y, z]}); M.kula([xP, RP, s * .1], [.032, .032, .018], st, 'golen', {nx: 8, ny: 4});
     const bok = {bok: [1, 0, 0]}; rur([[.43, 1.075, s * .05], [.4, 1.1, s * .12], [.345, 1.165, s * .2], [.32, 1.17, s * .26], [.285, 1.16, s * .385]], .0125, st, 'widelec', 6, bok); rur([[.325, 1.172, s * .245], [.32, 1.171, s * .262], [.287, 1.161, s * .378], [.283, 1.16, s * .39]], [.026, .02, .021, .026], C.a, 'widelec', 7, bok); rur([[.325, 1.165, s * .235], [.375, 1.155, s * .26], [.37, 1.145, s * .37]], [.01, .008, .007], me, 'widelec', 5, bok);
-    M.plyta([[.36, 1.115], [.42, 1.1], [.44, 1.17], [.385, 1.2]], .11, C.k, 'widelec', {z: s * .31, faza: .015});
+    M.plyta([[.36, 1.115], [.42, 1.1], [.44, 1.17], [.385, 1.2]], .11, C.k, 'widelec', {z: s * .31, faza: .015});  
   }
   rur([[.352, 1.16, -.17], [.352, 1.162, .17]], .009, st, 'widelec', 5, {bok: [1, 0, 0]}); M.rura([[-.09, .02], [-.08, .03], [.08, .03], [.09, .02]].map(([z, r]) => ({p: [.35, 1.162, z], a: r, b: r * .85, k: C.k, w: 'widelec'})), 8, {bok: [1, 0, 0], n4: 3}); for (const t of [0, .2]) { const p = naOsi(t); M.rura([[-.125, .03], [-.1, .036], [.1, .036], [.125, .03]].map(([z, r]) => ({p: [p[0] - .025, p[1], z], a: r * 1.5, b: r * .6, k: cz, w: 'widelec'})), 6, {bok: [1, 0, 0]}); }
-
+   
   const wyg = (x, y, z) => [x - z * z * 1.5, y, z], tb = [[-.075, -.1], [.075, -.1], [.1, .02], [.085, .1], [-.085, .1], [-.1, .02]]; { const s0 = o => [.565 - (o[1]) * .34 - o[0] * o[0] * 1.6, .98 + o[1], o[0]]; M.plyta(tb, .016, C.d, 'widelec', {faza: .006, gdzie: (x, y, z) => { const p = s0([-x, y]); return [p[0] + z, p[1] + z * .3, p[2]]; }}); const nr = [[[0, .06], [.035, .045], [.035, -.045], [0, -.06], [-.035, -.045], [-.035, .045], [0, .06]], [[-.02, .04], [.005, .06], [.005, -.06]], [[-.033, .04], [0, .06], [.032, .04], [.028, .01], [-.034, -.058], [.036, -.058]], [[-.03, .055], [.032, .055], [0, .012], [.032, -.022], [0, -.06], [-.034, -.045]], [[.012, -.06], [.012, .06], [-.036, -.018], [.036, -.018]], [[.03, .058], [-.026, .058], [-.03, .008], [.015, .012], [.034, -.022], [.01, -.058], [-.034, -.048]], [[.022, .06], [-.026, .0], [-.03, -.04], [0, -.06], [.032, -.035], [.02, .0], [-.024, -.01]], [[-.034, .058], [.034, .058], [-.005, -.06]], [[0, .004], [.028, .032], [0, .06], [-.028, .032], [0, .004], [.034, -.03], [0, -.06], [-.034, -.03], [0, .004]], [[.026, .01], [-.02, .004], [-.03, .035], [0, .06], [.03, .03], [.018, -.03], [-.018, -.06]]][(o.numer ?? 7) % 10]; M.tusz = false; const w = .008; for (let i = 0; i < nr.length - 1; i++) { const a = nr[i], b = nr[i + 1], d = [b[0] - a[0], b[1] - a[1]], l = hypot(...d), u = [d[0] / l * w * .8, d[1] / l * w * .8], v = [-d[1] / l * w, d[0] / l * w], k = M.p.length / 3; for (const [q, e, f] of [[a, -1, 1], [a, -1, -1], [b, 1, 1], [b, 1, -1]]) { const p = s0([-(q[0] + u[0] * e + v[0] * f), q[1] + u[1] * e + v[1] * f]); M.pkt(p[0] + .0125, p[1] + .003, p[2], [.95, .3, 0], C.a, 'widelec'); } M.tr(k, k + 1, k + 2); M.tr(k + 1, k + 3, k + 2); M.tr(k, k + 2, k + 1); M.tr(k + 1, k + 2, k + 3); } M.tusz = true; }
-
+   
   M.rura([[.47, .82, .06, .022], [.6, .845, .09, .026], [.8, .85, .096, .024], [1.0, .815, .078, .02], [1.16, .75, .038, .01]].map(([x, y, a, b]) => ({p: [x, y, 0], a, b, k: f => sin(f) < -.2 ? ton(C.k, .5) : C.k, w: 'widelec'})), seg(9));
-
+   
   for (const [n, s] of STR) { rur([[.36, .93, s * .035], [.2, .83, s * .088], [-.02, .7, s * .095], [-.13, .5, s * .09], [-.1, .36, s * .075]], [.03, .03, .028, .03, .022], me, 'rama', 7); rur([[.35, .85, s * .02], [.29, .6, s * .05], [.2, .36, s * .065], [-.1, .335, s * .07]], .017, me, 'rama', 6); rur([[-.03, .74, s * .07], [-.3, .79, s * .065], [-.48, .83, s * .05]], .012, me, 'rama', 5); rur([[-.04, .43, s * .08], [-.04, .428, s * .175]], .014, st, 'rama', 5, {bok: [1, 0, 0]}); M.plyta([[-.075, .428], [0, .428], [0, .446], [-.075, .446]], .075, st, 'rama', {z: s * .2, faza: .004}); }
   M.rura([[-.1, .06], [-.085, .095], [.085, .095], [.1, .06]].map(([z, r]) => ({p: [.03, .46, z], a: r * 1.35, b: r, k: st, w: 'rama', bok: [1, 0, 0]})), seg(10), {bok: [1, 0, 0]}); M.rura([[-.125, .05], [-.12, .066], [-.1, .068]].map(([z, r]) => ({p: [.06, .45, z], a: r, b: r, k: cz, w: 'rama'})), seg(10), {bok: [1, 0, 0]}); M.rura([[.1, .056], [.118, .054], [.122, .045]].map(([z, r]) => ({p: [-.05, .45, z], a: r, b: r, k: cz, w: 'rama'})), seg(9), {bok: [1, 0, 0]});
   for (let i = 0; i < 5; i++) { const y = .565 + i * .034, r = i === 4 ? .062 : .078; M.rura([[0, r * .92], [.008, r], [.018, r * .92]].map(([d, q]) => ({p: [.1 + (y + d - .56) * .32, y + d, 0], a: q, b: q * .92, k: i === 4 ? cz : i % 2 ? me : st, w: 'rama'})), 8, {n4: 3}); }
   rur([[.17, .66, .02], [.29, .6, .06], [.27, .44, .12], [.1, .38, .15], [-.08, .46, .155], [-.2, .62, .15], [-.3, .72, .145]], [.022, .026, .044, .05, .04, .026, .022], ton(zl, .8), 'rama', 8); rur([[-.3, .72, .145], [-.33, .735, .145], [-.36, .75, .145], [-.64, .865, .13], [-.68, .88, .128], [-.71, .892, .127]], [.024, .04, .046, .046, .038, .018], (f, i) => i > 3 ? cz : me, 'rama', seg(9));
-
+   
   M.rura([[.4, .95, .035, .035], [.33, .965, .085, .06], [.2, .945, .115, .075], [.07, .905, .1, .06], [-.02, .885, .07, .04]].map(([x, y, a, b]) => ({p: [x, y, 0], a, b, k: C.k, w: 'rama'})), seg(11)); M.kula([.27, 1.028, 0], [.028, .016, .028], cz, 'rama', {nx: 8, ny: 4});
   M.rura([[.13, 0.91, .04, .022], [.09, 0.91, .062, .034], [-.06, 0.89, .08, .04], [-.24, 0.895, .088, .042], [-.42, 0.92, .08, .038], [-.52, 0.94, .055, .026]].map(([x, y, a, b], i) => ({p: [x, y, 0], a, b, k: f => sin(f) > -.15 ? cz : C.a, w: 'rama'})), seg(10));
   for (const [n, s] of STR) {
@@ -42,11 +42,11 @@ export function createBike(o = {}) {
     M.plyta([[-.42, .71], [-.2, .68], [-.12, .78], [-.17, .865], [-.4, .89], [-.52, .865]], .02, C.d, 'rama', {gdzie: (x, y, z) => [x, y, z + s * (n === 'P' ? .185 : .115) * prz(-.75, -.3, x) + s * .02], faza: .01});
   }
   M.rura([[-.4, 0.88, .085, .022], [-.55, 0.91, .088, .02], [-.74, 0.955, .082, .016], [-.9, 1., .06, .012], [-.97, 1.02, .036, .008]].map(([x, y, a, b]) => ({p: [x, y, 0], a, b, k: f => sin(f) < -.2 ? ton(C.k, .5) : C.k, w: 'rama'})), seg(9));
-
+   
   for (const [n, s] of STR) rur([[-.12, .47, s * .085], [-.35, .435, s * .1], [xT + .01, R, s * .1]], [.036, .03, .022], me, 'wahacz', 6); rur([[-.32, .44, -.1], [-.32, .44, .1]], .02, me, 'wahacz', 6, {bok: [1, 0, 0]}); M.tusz = false; for (const [a, b] of [[[-.05, .5], [xT, R + .083]], [[-.05, .4], [xT, R - .083]]]) rur([[a[0], a[1], .072], [b[0], b[1], .072]], .0085, '#6a6470', 'wahacz', 4); M.tusz = true;
   M.rura(Array.from({length: 9}, (_, i) => { const u = i / 8, r = i % 2 ? .036 : .026; return {p: [-.1 - .1 * u, .78 - .3 * u, 0], a: r, b: r, k: i % 2 ? C.a : ton(C.a, .6), w: 'amor'}; }), 8);
 
-
+   
   const grupa = new T.Group(); grupa.name = 'motor'; grupa.add(M.gotowe({nazwa: 'motor', kontur: .011 * (o.tusz ?? 1), rim: .8, skala: 2, daleko: 1500, sylw: o.sylw ?? .7, przezr: o.przezr}));
   const kotw = (b, p) => { const q = new T.Object3D(), r = M.R.get(b); q.position.set(p[0] - r[0], p[1] - r[1], p[2] - r[2]); K[b].add(q); return q; }, sied = [-.15, .925, 0];
   const kotwice = {siodlo: kotw('rama', sied), dlonL: kotw('widelec', [.305, 1.165, -.315]), dlonP: kotw('widelec', [.305, 1.165, .315]), stopaL: kotw('rama', [-.04, .447, -.215]), stopaP: kotw('rama', [-.04, .447, .215]), rura: kotw('rama', [-.73, .9, .127]), kolT: kotw('wahacz', [xT, .01, 0]), oczy: kotw('rama', [-.05, 1.75, 0])};
@@ -54,7 +54,7 @@ export function createBike(o = {}) {
   const uklad = (uP, uT, kr, kat, dr, dy = 0, nos = 0) => { K.rama.position.y = .6 + dr + dy; K.rama.rotation.z = nos; K.widelec.quaternion.setFromAxisAngle(os, -kr); const g = K.golen.userData.p0; K.golen.position.set(g.x - uP * .38, g.y + uP * .93, 0); const w = atan2(uT, .59); K.wahacz.rotation.z = -w; K.amor.scale.y = kl(1 - uT * 1.4, .55, 1.2); K.koloP.rotation.z = -kat; K.koloT.rotation.z = -kat + w; };
   const Q = {grupa, model: M, kotwice, trojkaty: M.trojkaty, wymiary: {siodlo: sied[1], rozstaw: xP - xT, promien: R},
     posadz(j) { jezd = j; if (!j) return; kotwice.siodlo.add(j.grupa); j.grupa.position.set(0, 0, 0); j.grupa.quaternion.identity(); j.grupa.scale.setScalar(1); j.naMotorze?.(Q); }, zsadz() { const j = jezd; jezd = null; if (j) { j.grupa.removeFromParent(); j.naMotorze?.(null); } return j; }, zniszcz() { M.zniszcz(); }, uklad,
-    
+     
     update(dt, s = {}) {
       dt = min(dt, .1); t += dt; const v = s.speed || 0; kolo = s.wheel ?? kolo + (s.air ? v + (s.throttle || 0) * 6 : v) * dt / R; kier = dogon(kier, s.steer || 0, 14, dt); if (byl && !s.air) { const u = min(1.6, abs(s.vz ?? 3) * .35 + .5); sP.v += u; sT.v += u * 1.15; } byl = !!s.air; const nier = (s.bumps || 0) * min(1, v / 5), a = sP.krok((s.air ? -.05 : 0) + (s.brake || 0) * .06 - (s.throttle || 0) * .03 + nier * sin(t * 31) * .02, dt), b = sT.krok((s.air ? -.06 : 0) + (s.throttle || 0) * .035 - (s.brake || 0) * .03 + nier * sin(t * 27 + 1) * .025, dt), wh = sN.krok((s.wheelie || 0) * .42, dt), dr = (v || s.throttle) !== 0 ? sin(t * 69) * .0025 * (.4 + (s.throttle || 0)) : 0, uP = s.front ?? a, uT = s.rear ?? b;
       const sr = (uP + uT) / 2; uklad(kl(uP, -.08, .17), kl(uT, -.09, .17), kier, kolo, dr, s.front === undefined ? -sr - wh * .0 + sin(wh) * .71 : 0, s.front === undefined ? atan2(uT - uP, xP - xT) + wh : 0); K.rama.position.x = s.front === undefined ? -(1 - cos(wh)) * .1 - sin(wh) * .24 : 0; grupa.updateWorldMatrix(true, true); return Q;

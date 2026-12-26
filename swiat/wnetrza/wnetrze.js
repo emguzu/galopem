@@ -1,4 +1,4 @@
-
+ 
 import * as T from '../../lib/three.module.js';
 import {sklad, tablice} from './sklad.js';
 import {tekstury, panorama} from './tekstury.js';
@@ -9,7 +9,7 @@ import {ZNALEZISKA} from './meble.js';
 import {doSwiata, zSwiata, KAT, naPlan} from './wejscia.js';
 export {ZNALEZISKA, POKOJE};
 
-
+ 
 const V = `in vec4 kol, dod; in vec2 lm; out vec2 vU, vL; out vec3 vK, vP; flat out float vW; out float vE, vS;
 void main(){ vU=uv; vL=lm; vK=pow(kol.rgb,vec3(2.2)); vW=dod.x; vE=dod.y*4.; vS=dod.z; vec4 p=modelViewMatrix*vec4(position,1.); vP=position; gl_Position=projectionMatrix*p; }`;
 const F = `precision highp float; precision highp sampler2DArray; uniform sampler2DArray uTex; uniform sampler2D uObr, uSw; uniform vec3 uSl, uCien; uniform vec2 uMet; uniform float uEksp, uMigot; in vec2 vU, vL; in vec3 vK, vP; flat in float vW; in float vE, vS; out vec4 kolor;
@@ -27,18 +27,18 @@ void main(){
 }`.replace('#include <colorspace_fragment>', 'kolor=linearToOutputTexel(kolor);');
 const VS = `out vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
 const FS = `precision highp float; uniform sampler2D uPan; uniform vec3 uOko; uniform float uMoc; in vec3 vP; out vec4 kolor; void main(){ vec3 d=normalize(vP-uOko); float a=atan(d.y,d.x)/6.2831853+.5, h=degrees(asin(clamp(d.z,-1.,1.))); vec3 c=texture(uPan,vec2(a,(h+35.)/80.)).rgb; c=c*uMoc+vec3(.10,.085,.05)*uMoc; kolor=vec4(min(c,vec3(1.)),1.); kolor=linearToOutputTexel(kolor); }`;
-const VP = `in vec4 dane; out vec4 vD; out float vO; void main(){ vD=dane; vec4 p=modelViewMatrix*vec4(position,1.); vO=-p.z; gl_Position=projectionMatrix*p; }`;
+const VP = `in vec4 dane; out vec4 vD; out float vO; void main(){ vD=dane; vec4 p=modelViewMatrix*vec4(position,1.); vO=-p.z; gl_Position=projectionMatrix*p; }`;  
 const FP = `precision highp float; precision highp sampler2DArray; uniform sampler2DArray uTex; uniform vec3 uSnop, uPosw; uniform float uCzas; in vec4 vD; in float vO; out vec4 kolor; void main(){ vec3 c; if(vD.z<.5){ float b=texture(uTex,vec3(vD.x*.55+vD.w,vD.y*.16-uCzas*.006,0.)).a, d=texture(uTex,vec3(vD.x*.8-uCzas*.004,vD.y*.1+vD.w,0.)).a; float a=smoothstep(0.,.14,vD.x)*smoothstep(1.,.86,vD.x)*smoothstep(0.,.03,vD.y)*pow(1.-vD.y,1.25); c=uSnop*a*(.25+.9*b*d*1.7)*smoothstep(.4,2.2,vO); } else { float r=length(vD.xy*2.-1.); c=uPosw*pow(max(0.,1.-r),2.2)*smoothstep(.3,2.,vO); } kolor=vec4(c,1.); }`;
 const VK = `in vec4 los; uniform float uCzas, uPx; out float vA; void main(){ vec3 p=position+vec3(sin(uCzas*.11+los.x*40.),cos(uCzas*.09+los.y*40.),sin(uCzas*.07+los.z*50.)*.6)*.28; vec4 q=modelViewMatrix*vec4(p,1.); vA=los.w*(.55+.45*sin(uCzas*(.5+los.x)+los.y*30.))*smoothstep(.3,1.2,-q.z); gl_PointSize=clamp(uPx*.013*(.6+los.z)/-q.z,1.,7.); gl_Position=projectionMatrix*q; }`;
 const FK = `precision highp float; uniform vec3 uSnop; in float vA; out vec4 kolor; void main(){ kolor=vec4(uSnop*vA*3.4*smoothstep(.5,.12,length(gl_PointCoord-.5)),1.); }`;
 const VB = `in float faza; uniform float uCzas, uPx; uniform vec3 uGracz; out float vA; void main(){ vec4 q=modelViewMatrix*vec4(position,1.); float d=distance(position,uGracz); vA=faza<0.?0.:(.35+.65*pow(.5+.5*sin(uCzas*2.2+faza),3.))*smoothstep(6.,2.2,d)*smoothstep(.25,.8,-q.z); gl_PointSize=clamp(uPx*.17/-q.z,2.,60.); q.xyz+=normalize(-q.xyz)*.12; gl_Position=projectionMatrix*q; }`;
 const FB = `precision highp float; in float vA; out vec4 kolor; void main(){ vec2 p=abs(gl_PointCoord-.5)*2.; float s=max(0.,1.-(p.x*8.+p.y))+max(0.,1.-(p.y*8.+p.x)); s+=.5*pow(max(0.,1.-length(p)),3.); if(s*vA<.01) discard; kolor=vec4(vec3(1.,.86,.5)*s*vA*1.5,1.); }`;
 
-const obraz = async (nazwa, dol) => {
+const obraz = async (nazwa, dol) => {  
   const im = new Image(); im.src = new URL(nazwa, import.meta.url).href; await im.decode(); const c = document.createElement('canvas'), w = c.width = im.width, h = c.height = im.height, g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, w, h).data, H = dol ? h / 2 : h, o = new Uint8Array(d.buffer, 0, w * H * 4), n = w * H * 4; for (let i = 0; i < n; i += 4) o[i + 3] = dol ? d[n + i] : 0; return {o: o.slice(), w, H}; };
 const PORY = {dzien: {uSl: [5.2, 3.75, 2.1], uCien: [.86, .80, 1.30], eks: 2.6, eksP: 4.4, snop: [.17, .128, .075], posw: [.15, .125, .085], okno: 1.25, migot: 1}, wieczor: {uSl: [0, 0, 0], uCien: [.70, .78, 1.42], eks: 1.5, eksP: 2, snop: [0, 0, 0], posw: [.05, .05, .085], okno: .8, migot: 1.5}};
 
-/** Buduje wnetrze. o: pora 'dzien'|'wieczor', jakosc 'wysoka'|'niska', sygnal(postep 0-1). Zwraca obiekt opisany w CZYTAJ.md. */
+ 
 export async function wnetrze({pora = 'dzien', jakosc = 'wysoka', postep = () => {}, poZwolnieniu = () => {}} = {}) {
   const oddech = () => new Promise(r => setTimeout(r)); postep(.05); await oddech(); const S = sklad(), b = S.b, slon = pora === 'dzien', O = PORY[pora]; postep(.25); await oddech();
   const Tx = tekstury(jakosc === 'niska' ? 256 : 512); postep(.55); await oddech(); const pan = panorama(pora), SW = {}; await Promise.all(['parter', 'pietro'].map(async g => { SW[g] = await obraz(`swiatlo_${g}_${pora}.webp`, slon); if (SW[g].H !== S.H[g]) console.warn('wnetrze: mapa swiatla nie pasuje do geometrii, uruchom wypiek.mjs', g, SW[g].H, S.H[g]); })); postep(.8);
@@ -47,36 +47,36 @@ export async function wnetrze({pora = 'dzien', jakosc = 'wysoka', postep = () =>
   const dod = (o, n, rz = 0) => { o.name = n; o.userData.styl = false; o.renderOrder = rz; o.castShadow = o.receiveShadow = false; gr.add(o); return o; }, geo = (K, H, f) => { const t = tablice(K, H, SLONCE); if (f) f(t.poz); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(t.poz, 3)); g.setAttribute('uv', new T.BufferAttribute(t.uv, 2)); g.setAttribute('lm', new T.BufferAttribute(t.lm, 2)); g.setAttribute('kol', new T.BufferAttribute(t.kol, 4, true)); g.setAttribute('dod', new T.BufferAttribute(t.dodF, 4)); g.setIndex(new T.BufferAttribute(t.ix, 1)); return g; };
   const MT = {}; for (const g of ['parter', 'pietro']) { const {o, w, H} = SW[g], t = new T.DataTexture(o, w, H, T.RGBAFormat); t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; MT[g] = zrob(V, F, {...U, uEksp: {value: g === 'pietro' ? O.eksP : O.eks}, uSw: {value: t}, uMet: {value: new T.Vector2(SZER / GEST[g], H / GEST[g])}}, {side: T.DoubleSide}); MT[g].name = 'wnetrze_' + g; dod(new T.Mesh(geo(S.grupy[g], S.H[g]), MT[g]), 'wnetrze_' + g); }
   const klatka = dod(new T.Mesh(geo(S.grupy.klatka, S.H.parter), MT.parter), 'wnetrze_klatka'); void klatka;
-
+   
   const RU = {}; for (const n in b.ruchy) { const {p, os} = b.ruchy[n], pi = naPietrze(n), m = dod(new T.Mesh(geo(S.grupy[n], pi ? S.H.pietro : S.H.parter, q => { for (let i = 0; i < q.length; i++) q[i] -= p[i % 3]; }), pi ? MT.pietro : MT.parter), n.replace(/^.:/, 'ruch_')); m.position.set(...p); RU[n.slice(2)] = {m, os: new T.Vector3(...os), e: 0, t: 0, kat: 0, cel: 0, pi}; }
-
+   
   const DR = {}; for (const d of DRZWI) { DR[d.id] = {d, t: 0, cel: 0, S: []}; for (const [n, x, y, kat, , z0, , otw] of d.skrz) { const m = dod(new T.Mesh(geo(S.grupy['drzwi:' + n], S.H.parter, p => { for (let i = 0; i < p.length; i += 3) { p[i] -= x; p[i + 1] -= y; p[i + 2] -= z0; } }), MT.parter), n); m.position.set(x, y, z0); if (!slon) { const q = m.geometry.attributes.dod.array; for (let i = 1; i < q.length; i += 4) q[i] *= .06; } m.userData = {drzwi: true, styl: false, otwarte: otw}; DR[d.id].S.push(m); void kat; } }
-
+   
   { const p = [], ix = []; for (const s of b.szyby) { const a = p.length / 3; for (const q of s.P) p.push(...q); for (let i = 1; i < s.P.length - 1; i++) ix.push(a, a + i, a + i + 1); } for (const d of DRZWI) { const z = {H: [d.o, 4.85, 1, 0], P: [d.o, -8.12, 1, 0], W: [d.o, -6.45, 1, 0], N: [-13.25, d.o, 0, 1]}[d.sc], h = d.sz / 2 + .25, a = p.length / 3; for (const [u, v] of [[-h, d.d - .1], [h, d.d - .1], [h, d.g + .1], [-h, d.g + .1]]) p.push(z[0] + u * z[2], z[1] + u * z[3], v); ix.push(a, a + 1, a + 2, a, a + 2, a + 3); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); dod(new T.Mesh(g, zrob(VS, FS, U, {side: T.DoubleSide})), 'wnetrze_szyby'); }
-
+   
   const pokojL = (x, y, z) => { const pi = z > P1 - .3; for (const r of POKOJE) { if (!!r.dach !== pi) continue; let w = false; const o = r.obrys; for (let i = 0, j = o.length - 1; i < o.length; j = i++) if ((o[i][1] > y) !== (o[j][1] > y) && x < (o[j][0] - o[i][0]) * (y - o[i][1]) / (o[j][1] - o[i][1]) + o[i][0]) w = !w; if (w) return r; } return null; }, KU = [], los = (z => () => (z = Math.imul(z, 48271) % 2147483647, (z & 0x7fffffff) / 2147483647))(31);
   { const p = [], dn = [], ix = [], q4 = (A, D) => { const a = p.length / 3; A.forEach((v, i) => { p.push(...v); dn.push(...D[i]); }); ix.push(a, a + 1, a + 2, a, a + 2, a + 3); };
     for (const s of b.szyby) { const {o, n} = s, X = o.os === 'x', w = o.lico, P = (u, z, d = 0) => X ? [o.o + u, w - o.k * d, z] : [w - o.k * d, o.o + u, z], h = o.sz / 2, zp = o.pi ? P1 : P0, cz = (o.d + o.g) / 2, pion = (o.g - o.d) / 2;
       q4([P(-h * 2.1, cz - pion * 1.55, .1), P(h * 2.1, cz - pion * 1.55, .1), P(h * 2.1, cz + pion * 1.55, .1), P(-h * 2.1, cz + pion * 1.55, .1)], [[0, 0, 1, 0], [1, 0, 1, 0], [1, 1, 1, 0], [0, 1, 1, 0]]);
       if (!slon || n[0] * -SLONCE[0] + n[1] * -SLONCE[1] < .25) continue; const d = SLONCE.map(v => -v), sr = P(0, cz, .15), r = pokojL(sr[0], sr[1], o.pi ? P1 + .1 : 1), B = o.pi ? [-12.7, -7.6, 13, 7] : r ? [Math.min(...r.obrys.map(q => q[0])), Math.min(...r.obrys.map(q => q[1])), Math.max(...r.obrys.map(q => q[0])), Math.max(...r.obrys.map(q => q[1]))] : [-20, -20, 20, 20];
       const tk = A => { let t = (A[2] - zp) / SLONCE[2]; for (const i of [0, 1]) if (Math.abs(d[i]) > 1e-3) t = Math.min(t, ((d[i] > 0 ? B[i + 2] : B[i]) - A[i]) / d[i]); return Math.max(.2, t); }, kon = (A, t) => [0, 1, 2].map(i => A[i] + d[i] * t), m = 5, g1 = o.g - (o.okr ? 0 : o.st * .5), ls = los(), Lm = Math.max(tk(P(0, g1)), 2.5);
-      for (let i = 0; i < m; i++) { const u = (i / (m - 1) * 2 - 1) * h * (o.okr ? .7 : .92), a = P(u, o.d + .05), e = P(u, g1), ta = tk(a), te = tk(e); q4([a, e, kon(e, te), kon(a, ta)], [[0, 0, 0, ls + i * .13], [1, 0, 0, ls + i * .13], [1, te / Lm, 0, ls + i * .13], [0, ta / Lm, 0, ls + i * .13]]); }
+      for (let i = 0; i < m; i++) { const u = (i / (m - 1) * 2 - 1) * h * (o.okr ? .7 : .92), a = P(u, o.d + .05), e = P(u, g1), ta = tk(a), te = tk(e); q4([a, e, kon(e, te), kon(a, ta)], [[0, 0, 0, ls + i * .13], [1, 0, 0, ls + i * .13], [1, te / Lm, 0, ls + i * .13], [0, ta / Lm, 0, ls + i * .13]]); }  
       for (const z of [.3, .7]) { const zz = o.d + (g1 - o.d) * z, a = P(-h * .92, zz), e = P(h * .92, zz), ta = tk(a), te = tk(e); q4([a, e, kon(e, te), kon(a, ta)], [[0, 0, 0, ls + z], [1, 0, 0, ls + z], [1, te / Lm, 0, ls + z], [0, ta / Lm, 0, ls + z]]); }
       for (let i = 0; i < 16; i++) { const a = P((los() * 2 - 1) * h, o.d + los() * (g1 - o.d)), t = los() * tk(a); KU.push([...kon(a, t), .55 + .45 * los()]); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('dane', new T.Float32BufferAttribute(dn, 4)); g.setIndex(ix); dod(new T.Mesh(g, zrob(VP, FP, U, {transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor})), 'wnetrze_snopy', 15);
     for (let i = 0; i < 90; i++) KU.push([-12 + los() * 24.5, -5.5 + los() * 11, (los() < .6 ? 1 : 5) + los() * 2.6, .1]); const k = new T.BufferGeometry(); k.setAttribute('position', new T.Float32BufferAttribute(KU.flatMap(q => q.slice(0, 3)), 3)); k.setAttribute('los', new T.Float32BufferAttribute(KU.flatMap(q => [los(), los(), los(), q[3] * (slon ? 1 : .12)]), 4)); const pk = dod(new T.Points(k, zrob(VK, FK, slon ? U : {...U, uSnop: {value: new T.Vector3(.3, .24, .15)}}, {transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor})), 'wnetrze_kurz', 16); pk.frustumCulled = false; }
-
+   
   const ZN = ZNALEZISKA.map((z, i) => ({...z, swiat: doSwiata(...z.p), znalezione: false, i})), gb = new T.BufferGeometry(), fa = new T.Float32BufferAttribute(ZN.map((_, i) => i * 1.7), 1); gb.setAttribute('position', new T.Float32BufferAttribute(ZN.flatMap(z => z.p), 3)); gb.setAttribute('faza', fa); dod(new T.Points(gb, zrob(VB, FB, U, {transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor})), 'wnetrze_blyski', 17).frustumCulled = false;
-
+   
   const KOL = [...b.kol], g = .12; for (const r of POKOJE) { const n = r.obrys.length, z0 = r.dach ? P1 : r.id === 'klatka' ? 0 : P0, z1 = r.dach ? 12 : 4.6; for (let i = 0; i < n; i++) { const [ax, ay] = r.obrys[i], [bx, by] = r.obrys[(i + 1) % n], X = Math.abs(ay - by) < .01, a = X ? ax : ay, e = X ? bx : by, lo = Math.min(a, e), hi = Math.max(a, e), l = X ? ay : ax, zn = X ? -Math.sign(bx - ax) : Math.sign(by - ay), W = r.dach ? [] : PRZEJSCIA.filter(o => { const q = o.r, k = X ? 1 : 0; return (q[2] - q[0] > .5) === X && (Math.abs(q[k] - l) < .03 || Math.abs(q[k + 2] - l) < .03) && q[X ? 2 : 3] > lo + .02 && q[X ? 0 : 1] < hi - .02; }).map(o => X ? [o.r[0], o.r[2]] : [o.r[1], o.r[3]]).sort((p, q) => p[0] - q[0]); let s = lo; const dd = (u, v) => { if (v - u < .02) return; const w0 = Math.min(l, l + zn * g), w1 = Math.max(l, l + zn * g); KOL.push(X ? [u, w0, v, w1, z0, z1, 'mur'] : [w0, u, w1, v, z0, z1, 'mur']); }; for (const [u, v] of W) { dd(s, u); s = Math.max(s, v); } dd(s, hi); } }
   for (const o of PRZEJSCIA) { const [x0, y0, x1, y1] = o.r, X = x1 - x0 > .5; for (const s of X ? [[x0 - .06, y0, x0, y1], [x1, y0, x1 + .06, y1]] : [[x0, y0 - .06, x1, y0], [x0, y1, x1, y1 + .06]]) KOL.push([...s, P0, 4.6, 'mur']); }
   const kolizja = (x, y, z, r, w = 1.5) => { for (const k of KOL) if (z + .3 < k[5] && z + w > k[4] && Math.hypot(Math.max(k[0] - x, 0, x - k[2]), Math.max(k[1] - y, 0, y - k[3])) < r) return k; return null; };
   const podloga = (x, y, z = P0, krok = .45) => { let h = null; for (const {r: [a, c, d, e], z0, z1} of POWIERZCHNIE) if (x >= a && x <= d && y >= c && y <= e) { const q = z0 === z1 ? z0 : z0 + (z1 - z0) * (y - c) / (e - c); if (q <= z + krok && (h === null || q > h)) h = q; } return h; };
-
+   
   const pchaj = (p, r) => { for (let k = 0; k < 3; k++) { let ok = true; for (const q of KOL) { if (!(p[2] + .3 < q[5] && p[2] + 1.5 > q[4])) continue; const cx = Math.max(q[0], Math.min(q[2], p[0])), cy = Math.max(q[1], Math.min(q[3], p[1])), ex = p[0] - cx, ey = p[1] - cy, d = Math.hypot(ex, ey); if (d >= r - 1e-6) continue; ok = false; if (d > 1e-5) { p[0] = cx + ex / d * r; p[1] = cy + ey / d * r; } else { const L = [p[0] - q[0], q[2] - p[0], p[1] - q[1], q[3] - p[1]], m = L.indexOf(Math.min(...L)); if (m === 0) p[0] = q[0] - r; else if (m === 1) p[0] = q[2] + r; else if (m === 2) p[1] = q[1] - r; else p[1] = q[3] + r; } } if (ok) break; } };
-  
+   
   const rusz = (p, dx, dy, r = .28) => { const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (r * .5))), start = podloga(p[0], p[1], p[2]); for (let i = 0; i < n; i++) { let ok = false; for (const [a, c] of [[dx, dy], [dx, 0], [0, dy]]) { const q = [p[0] + a / n, p[1] + c / n, p[2]]; pchaj(q, r); const h = podloga(q[0], q[1], p[2]); if (h === null ? start === null : p[2] - h <= .45) { p[0] = q[0]; p[1] = q[1]; if (h !== null) p[2] = h; ok = true; break; } } if (!ok) break; } return p; };
-
+   
   const POD = b.k.filter(q => !q.tr && !q.g.includes(':') && q.N[0][2] > .9 && Math.abs(q.P[0][2] - q.P[2][2]) < .01).map(q => { const [A, B, , D] = q.P, u = [B[0] - A[0], B[1] - A[1]], v = [D[0] - A[0], D[1] - A[1]], lu = u[0] * u[0] + u[1] * u[1], lv = v[0] * v[0] + v[1] * v[1], X = q.P.map(p => p[0]), Y = q.P.map(p => p[1]); return {q, A, u, v, lu, lv, z: A[2], x0: Math.min(...X), x1: Math.max(...X), y0: Math.min(...Y), y1: Math.max(...Y)}; }).filter(f => f.lu > .012 && f.lv > .012 && f.lu * f.lv > .02 && Math.abs(f.u[0] * f.v[0] + f.u[1] * f.v[1]) < .05 * Math.sqrt(f.lu * f.lv));
   const PIER = [[0, 0, 1.4], ...Array.from({length: 12}, (_, i) => { const a = i * 2.39996, d = .3 * Math.sqrt((i + 1) / 12); return [Math.cos(a) * d, Math.sin(a) * d, 1.2 - d]; })];
   const swiatlo = (x, y, z) => { const pi = z > P1 - .3, E = pi ? O.eksP : O.eks, kl = !pi && x > -7.75 && x < -4.8 && y < -2, gora = kl ? .21 : .06, dol = kl ? .3 : .12;
@@ -84,16 +84,16 @@ export async function wnetrze({pora = 'dzien', jakosc = 'wysoka', postep = () =>
       for (const [dx, dy, wa] of PIER) { const X = x + dx * R, Y = y + dy * R; let n = null, ns = 0, nt = 0; for (const f of L) { if (n && f.z <= n.z) continue; const a = X - f.A[0], c = Y - f.A[1], s = (a * f.u[0] + c * f.u[1]) / f.lu, t = (a * f.v[0] + c * f.v[1]) / f.lv; if (s >= 0 && s <= 1 && t >= 0 && t <= 1) { n = f; ns = s; nt = t; } } if (!n) continue; const q = n.q, m = SW[naPietrze(q.g) ? 'pietro' : 'parter'], i = ((q.ly + Math.round(nt * (q.h - 1))) * m.w + q.lx + Math.round(ns * (q.w - 1))) * 4; for (let j = 0; j < 3; j++) k[j] += wa * (m.o[i + j] / 255) ** 2 * 4 * E; sl += wa * m.o[i + 3] / 255; w += wa; }
       if (w > 0) return {kolor: k.map(v => v / w), slonce: sl / w}; }
     return {kolor: slon ? [.5, .44, .4] : [.32, .22, .16], slonce: 0}; };
-
+   
   const KAM = KOL.filter(k => ['mur', 'komin', 'slup', 'skrzydlo'].includes(k[6]) || k[6] === 'mebel' && k[5] - (k[4] > P1 - .5 ? P1 : P0) > 1.5);
   for (const o of PRZEJSCIA) KAM.push([...o.r, o.g - o.st * .7, 4.6, 'nadproze']);
   for (const r of [[-12.9, -6.1, -7.6, 6], [-7.6, SCHODY.y0, -4.92, 6], [-4.92, -7.8, 13.2, 7.2]]) KAM.push([...r, S0 - .06, P1, 'strop']); KAM.push([-6.07, -7.8, -4.92, -5.93, P1 - .12, P1, 'strop']);
   KAM.push([3.95, .10, 13.03, .48, S0 - .46, S0, 'podciag'], [-7.6, -5.93, -4.92, SCHODY.y1, 2.48, 2.7, 'strop'], [-6.07, -7.62, -4.92, -5.93, 0, 2.7, 'strop']);
   { const {x0, x1, X0, X1, y0, y1, ya, zs} = SCHODY, m = 8; for (let i = 0; i < m; i++) { const f = i / m, g = (i + 1) / m; KAM.push([x0, ya + (y1 - ya) * g, x1, ya + (y1 - ya) * f, 0, P0 + (zs - P0) * f, 'bieg'], [X0, y1 + (y0 - y1) * f, X1, y1 + (y0 - y1) * g, zs + (P1 - zs) * f - .15, zs + (P1 - zs) * f, 'bieg']); } }
-
+   
   const wolne = (a, e, zapas) => { let t = 1; const d = [e[0] - a[0], e[1] - a[1], e[2] - a[2]]; for (const k of KAM) { let bl = 0; for (let i = 0; i < 3; i++) bl = Math.max(bl, k[i < 2 ? i : 4] - a[i], a[i] - k[i < 2 ? i + 2 : 5]); if (bl <= 0) continue; const s = Math.min(zapas, bl * .92); let lo = 0, hi = t; for (let i = 0; i < 3 && lo <= hi; i++) { const m = k[i < 2 ? i : 4] - s, M = k[i < 2 ? i + 2 : 5] + s; if (Math.abs(d[i]) < 1e-9) { if (a[i] < m || a[i] > M) lo = 9; continue; } const p = (m - a[i]) / d[i], q = (M - a[i]) / d[i]; lo = Math.max(lo, Math.min(p, q)); hi = Math.min(hi, Math.max(p, q)); } if (lo <= hi) t = Math.min(t, lo); }
     if (Math.max(a[2], e[2]) > P1) for (let i = 1; i <= 24 && i / 24 <= t; i++) { const f = i / 24, x = a[0] + d[0] * f, y = a[1] + d[1] * f; if (a[2] + d[2] * f > Math.min(polac(x, y) - .3, P1 + 2.9)) { t = (i - 1) / 24; break; } } return t; };
-
+   
   const wyjdz = a => { for (let n = 0; n < 4; n++) { const k = KAM.find(k => a[2] > k[4] && a[2] < k[5] && a[0] > k[0] - .1 && a[0] < k[2] + .1 && a[1] > k[1] - .1 && a[1] < k[3] + .1); if (!k) return; let m = 9, w = null; for (const [i, v] of [[0, k[0] - .16], [0, k[2] + .16], [1, k[1] - .16], [1, k[3] + .16]]) { const q = [...a]; q[i] = v; const d = Math.abs(v - a[i]) + (podloga(q[0], q[1], a[2] - 1.2, .6) === null || KOL.some(b => b[6] === 'mur' && q[0] > b[0] && q[0] < b[2] && q[1] > b[1] && q[1] < b[3] && a[2] > b[4] && a[2] < b[5]) ? 5 : 0); if (d < m) { m = d; w = q; } } if (!w) return; a[0] = w[0]; a[1] = w[1]; } };
   const stan = {odl: 0, ciasno: 0, ukryj: false};
   
@@ -102,22 +102,22 @@ export async function wnetrze({pora = 'dzien', jakosc = 'wysoka', postep = () =>
     if (c > 0) { const h = patrz ? .62 * Math.min(1, c * 1.4) : Math.min(.62 * c, .7 * Math.hypot(q[0] - a[0], q[1] - a[1])), u = [q[0], q[1], Math.max(q[2], a[2] + h)]; if (u[2] > q[2]) q[2] += (u[2] - q[2]) * wolne(q, u, zapas); }
     oko.copy(doSwiata(...q)); if (patrz) patrz.copy(doSwiata(a[0] + hx / hl * 2.2 * c, a[1] + hy / hl * 2.2 * c, a[2] - .25 * c)); stan.ciasno = c; stan.odl = oko.distanceTo(cel); { const g = [a[0] - q[0], a[1] - q[1], a[2] + .13 - q[2]], w = [a[0] + (patrz ? hx / hl * 2.2 * c : 0) - q[0], a[1] + (patrz ? hy / hl * 2.2 * c : 0) - q[1], a[2] - (patrz ? .25 * c : 0) - q[2]], m = Math.hypot(...g) * Math.hypot(...w) || 1; stan.ukryj = stan.odl < .4 || stan.odl < .8 && (g[0] * w[0] + g[1] * w[1] + g[2] * w[2]) / m > .8; } return oko; };
   const _o = new T.Vector3(), odw = gr.matrix.clone().invert(); let zyje = true; const pokoj = p => { const [x, y, z] = zSwiata(p); return pokojL(x, y, z); };
-
+   
   const REAKCJE = {zegar: 'wahadlo', kot: 'kot', globus: 'globus', kon_na_biegunach: 'kon', kufer: 'kufer', hustawka: 'hustawka'};
-  /** Wprawia rzecz w ruch: 'wahadlo' | 'kot' | 'globus' | 'kon' | 'kufer' (otwiera i zamyka) | 'hustawka' */
+   
   function porusz(n, moc = 1) { const q = RU[n]; if (!q) return false; q.e = moc; q.t = 0; if (n === 'kufer') q.cel = q.cel ? 0 : 1; return true; }
   const ozyw = (dt, c) => { for (const n in RU) { const q = RU[n]; if (!q.m.visible) continue; q.t += dt; let k = 0; const m = q.m;
     if (n === 'wahadlo') { q.e *= Math.exp(-dt / 5); k = Math.sin(c * Math.PI) * (.1 + .07 * q.e); } else if (n === 'kon') { q.e *= Math.exp(-dt / 2.6); k = Math.sin(q.t * 3.6) * .2 * q.e; } else if (n === 'hustawka') { q.e *= Math.exp(-dt / 5); k = Math.sin(q.t * 2.24) * .42 * q.e + Math.sin(c * .9) * .012; }
     else if (n === 'globus') { q.e *= Math.exp(-dt / 2); q.kat += q.e * 5 * dt; k = q.kat; } else if (n === 'kufer') { q.kat += (q.cel - q.kat) * Math.min(1, dt * 3.2); k = -1.45 * q.kat; } else if (n === 'kot') { q.e *= Math.exp(-dt / 1.6); const o = Math.sin(c * 1.9), p = q.e * Math.max(0, Math.sin(Math.min(1, q.t / 1.6) * Math.PI)); m.scale.set(1 + .012 * o + .1 * p, 1 + .02 * o, 1 + .035 * o + .16 * p); }
     m.quaternion.setFromAxisAngle(q.os, k); } };
-
+   
   const PIETRO = ['wnetrze_pietro'], PARTER = ['wnetrze_parter'], widac = v => { const [x, y, z] = [v.x, v.y, v.z], przy = y > -8 && y < .25 && x > -9.6 && x < -2.4, gora = z > P1 - .5, pie = gora || przy, par = !gora || przy; for (const o of gr.children) if (PIETRO.includes(o.name)) o.visible = pie; else if (PARTER.includes(o.name) || o.userData.drzwi) o.visible = par; for (const n in RU) RU[n].m.visible = RU[n].pi ? pie : par; };
   gr.updateMatrixWorld(true); postep(1);
   return {grupa: gr, pora, kolizje: KOL, powierzchnie: POWIERZCHNIE, znaleziska: ZN, drzwi: DR, pokoj, podloga, kolizja, rusz, swiatlo, kamera, stanKamery: stan, zaslony: KAM, porusz, doSwiata, zSwiata, naPlan,
-    
+     
     ruszSwiat(p, dx, dz, r) { const a = zSwiata(p), c = zSwiata(new T.Vector3(p.x + dx, p.y, p.z + dz)); rusz(a, c[0] - a[0], c[1] - a[1], r); return p.copy(doSwiata(...a)); },
     otworz(id, t = 1) { DR[id].cel = t; }, przyDrzwiach(p) { const [x, y, z] = zSwiata(p); for (const d of DRZWI) if (z < 2 && Math.hypot(x - d.wej[0], y - d.wej[1]) < 2.4 && Math.hypot(x - {H: d.o, P: d.o, W: d.o, N: -12.77}[d.sc], y - {H: 4.5, P: -7.62, W: -5.93, N: d.o}[d.sc]) < 1.15) return d.id; return null; },
-    obok(p) { const [x, y, z] = zSwiata(p); let n = null, m = 9; for (const q of ZN) { const d = Math.hypot(q.p[0] - x, q.p[1] - y); if (d < q.r && Math.abs(q.p[2] - 1 - z) < 1.2 && d < m) { m = d; n = q; } } return n; },  znajdz(id, ruch = true) { const q = ZN.find(z => z.id === id); if (q) { if (ruch) porusz(REAKCJE[id]); q.znalezione = true; fa.setX(q.i, -1); fa.needsUpdate = true; } return q; },
+    obok(p) { const [x, y, z] = zSwiata(p); let n = null, m = 9; for (const q of ZN) { const d = Math.hypot(q.p[0] - x, q.p[1] - y); if (d < q.r && Math.abs(q.p[2] - 1 - z) < 1.2 && d < m) { m = d; n = q; } } return n; },   znajdz(id, ruch = true) { const q = ZN.find(z => z.id === id); if (q) { if (ruch) porusz(REAKCJE[id]); q.znalezione = true; fa.setX(q.i, -1); fa.needsUpdate = true; } return q; },
     aktualizuj(dt, kam, gracz, wysPx = innerHeight) { U.uCzas.value += dt; U.uOko.value.copy(kam.getWorldPosition(_o)).applyMatrix4(odw); widac(U.uOko.value); ozyw(Math.min(dt, .1), U.uCzas.value); U.uPx.value = wysPx / Math.tan(kam.fov * Math.PI / 360) / 2 * (globalThis.devicePixelRatio > 2 ? 2 : globalThis.devicePixelRatio || 1); U.uGracz.value.copy(gracz ? _o.copy(gracz).applyMatrix4(odw) : U.uOko.value); U.uMigot.value = O.migot * (.93 + .07 * Math.sin(U.uCzas.value * 7) * Math.sin(U.uCzas.value * 4.3)); for (const k in DR) { const q = DR[k]; if (q.t !== q.cel) { q.t += Math.sign(q.cel - q.t) * Math.min(Math.abs(q.cel - q.t), dt * 1.6); const e = q.t * q.t * (3 - 2 * q.t); for (const m of q.S) m.rotation.z = m.userData.otwarte * e * Math.PI / 180; } } },
     zwolnij() { if (!zyje) return; zyje = false; gr.removeFromParent(); gr.traverse(o => o.geometry?.dispose()); for (const m of new Set(gr.children.map(o => o.material))) m.dispose(); for (const t of [Tx.warstwy, Tx.obrazy, pan, MT.parter.uniforms.uSw.value, MT.pietro.uniforms.uSw.value]) t.dispose(); void obrys; poZwolnieniu(); }};
 }

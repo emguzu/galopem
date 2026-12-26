@@ -1,4 +1,4 @@
-
+ 
 import * as T from '../lib/three.module.js';
 import {OX, OY} from '../swiat/kit.js';
 import * as S from '../swiat/styl.js';
@@ -6,14 +6,14 @@ const {sin, cos, PI, random, min, max, abs, floor, sqrt, hypot} = Math, kl = (v,
 const KOL = {kropla: ['#ff7a3c', '#ffd23e', '#f2a13a', '#e8527f', '#ffe9a8'], dobrze: '#ffd23e', zle: '#c4472d'}; export const KOLORY = KOL;
 const q0 = new T.Quaternion(), M4 = new T.Matrix4(), p1 = V(), s1 = V(), GORA = new T.Vector3(0, 1, 0), c1 = new T.Color();
 
-
+ 
 export class Czastki {
   constructor(n = 220) {
     this.n = n; this.L = Array.from({length: n}, () => ({z: 0})); this.i = 0; const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.a = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage); this.b = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage); g.setAttribute('gdzie', this.a); g.setAttribute('barwa', this.b); g.instanceCount = 0;
     this.siatka = new T.Mesh(g, new T.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {uPedzel: S.U.uPedzel, uSw: S.U.uSwiatlo, uPo: S.U.uPolcien}, vertexShader: 'attribute vec4 gdzie, barwa; varying vec2 vU; varying vec4 vB; varying float vZ; void main(){ vU=position.xy; vB=barwa; vZ=fract(gdzie.x*7.3+gdzie.z*3.1); vec4 p=viewMatrix*vec4(gdzie.xyz,1.); float a=vZ*6.28; p.xy+=mat2(cos(a),sin(a),-sin(a),cos(a))*position.xy*gdzie.w; gl_Position=projectionMatrix*p; }',
       fragmentShader: 'uniform sampler2D uPedzel; uniform vec3 uSw, uPo; varying vec2 vU; varying vec4 vB; varying float vZ; void main(){ float r=length(vU), n=texture2D(uPedzel,vU*.32+vZ*5.).r, e=r+(n-.5)*.75; if(e>.82+(vB.a-1.)*.75) discard; vec3 k=vB.rgb*(vU.y*.5+n*.7>.25?mix(uSw,vec3(1.),.35):mix(uPo,vec3(.8),.35)*.86); gl_FragColor=vec4(k,min(.8,vB.a));\n#include <colorspace_fragment>\n}'})); this.siatka.frustumCulled = false; this.siatka.renderOrder = 12; this.siatka.userData.styl = false; this.siatka.name = 'czastki';
   }
-  
+   
   daj(x, y, z, vx, vy, vz, {r = .16, dr = .5, t = .6, k = '#d8c49a', g = 0, op = 2, j = .12} = {}) { const q = this.L[this.i = (this.i + 1) % this.n]; c1.set(k).multiplyScalar(1 + (random() - .5) * j * 2); Object.assign(q, {x, y, z, vx, vy, vz, r: r * (.7 + random() * .6), dr, t: t * (.75 + random() * .5), T: t, g, op, R: c1.r, G: c1.g, B: c1.b, zy: 1}); q.T = q.t; }
   pyl(x, y, z, ile, sila, k, kat = 0, v = 0) { for (let i = 0; i < ile; i++) { const a = random() * 6.28, s = (.5 + random() * 1.3) * sila; this.daj(x + cos(a) * .28, y + sin(a) * .28, z + .06, cos(a) * s - cos(kat) * v * .12, sin(a) * s - sin(kat) * v * .12, .5 + random() * sila * .8, {r: .05 + .05 * sila, dr: .3 + sila * .2, t: .42 + random() * .3, k, op: 2.6}); } }
   bryzg(x, y, z, sila, kat = 0, v = 0) { for (let i = 0; i < 7 + sila * 16; i++) { const a = random() * 6.28, s = .6 + random() * 2.4 * sila; this.daj(x + cos(a) * .3, y + sin(a) * .3, z + .05, cos(a) * s + cos(kat) * v * .35, sin(a) * s + sin(kat) * v * .35, 1.5 + random() * 3.8 * sila, {r: .05 + random() * .08, dr: -.04, t: .75, k: i % 3 ? '#e8f6f2' : '#8fc9cf', g: 10, op: .5}); } }
@@ -25,28 +25,28 @@ export class Czastki {
 const polacz = (L) => { const p = [], c = [], i = [], n = []; for (const [g, k] of L) { const o = p.length / 3, q = new T.Color(k); g.computeVertexNormals(); const a = g.attributes.position, b = g.attributes.normal; for (let j = 0; j < a.count; j++) { p.push(a.getX(j), a.getY(j), a.getZ(j)); n.push(b.getX(j), b.getY(j), b.getZ(j)); c.push(q.r, q.g, q.b); } for (const j of g.index.array) i.push(j + o); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(i); return g; };
 const inst = (g, m, n, nazwa, cien = false) => { const q = new T.InstancedMesh(g, m, n); q.count = 0; q.frustumCulled = false; q.castShadow = cien; q.userData.styl = false; q.name = nazwa; return q; };
 
-
+ 
 export class Znaczniki {
   constructor(scena, sw) {
     this.sw = sw; this.g = new T.Group(); this.g.name = 'znaczniki'; scena.add(this.g);
     const kr = new T.LatheGeometry([[0, -.2], [.13, -.14], [.172, -.02], [.1, .13], [0, .3]].map(q => new T.Vector2(...q)), 7); this.mKr = S.malowany({color: '#ffffff', przestrzen: 'obiekt', rim: 1, emissive: '#3a2410', skala: 3}); this.krople = inst(kr, this.mKr, 160, 'krople'); S.kontur(this.krople, {grubosc: .02}); this.krKon = this.krople.children[0];
-
+     
     const L = []; for (let i = 0; i < 5; i++) L.push([new T.CylinderGeometry(.045, .05, .34, 5, 1, true).translate(0, .17 + i * .34, 0), i % 2 ? '#f7efdf' : '#c4472d']); L.push([new T.SphereGeometry(.085, 6, 4).translate(0, 1.77, 0), '#ffd23e']); const f = new T.BufferGeometry(); f.setAttribute('position', new T.Float32BufferAttribute([0, 1.62, .03, 0, 1.2, .03, .52, 1.42, .03, 0, 1.62, .0, 0, 1.2, .0, .52, 1.42, .0], 3)); f.setIndex([0, 1, 2, 3, 5, 4]); L.push([f, '#ffd23e']); this.tyczki = inst(polacz(L), S.malowany({vertexColors: true, rim: .5, przestrzen: 'obiekt'}), 40, 'bramki', true);
-
+     
     const st = new T.BufferGeometry(); st.setAttribute('position', new T.Float32BufferAttribute([.55, 0, 0, -.25, 0, .55, -.05, 0, .55, -.55, 0, .0, -.05, 0, -.55, -.25, 0, -.55, -.05, 0, 0], 3)); st.setAttribute('normal', new T.Float32BufferAttribute(Array(7).fill([0, 1, 0]).flat(), 3)); st.setIndex([0, 6, 2, 2, 6, 1, 0, 4, 6, 4, 5, 6]);
     this.mSt = new T.MeshBasicMaterial({forceSinglePass: true, color: '#fff4cf', transparent: true, opacity: .62, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4}); this.strz = inst(st, this.mSt, 12, 'strzalki'); this.strz.renderOrder = 3;
-    this.krople.setColorAt(0, c1.set('#fff'));  this.mLuk = S.malowany({vertexColors: true, rim: .4, przestrzen: 'obiekt', side: T.DoubleSide}); this.luk = null; this.g.add(this.krople, this.tyczki, this.strz); this.Z = null;
+    this.krople.setColorAt(0, c1.set('#fff'));   this.mLuk = S.malowany({vertexColors: true, rim: .4, przestrzen: 'obiekt', side: T.DoubleSide}); this.luk = null; this.g.add(this.krople, this.tyczki, this.strz); this.Z = null;
   }
   naZawody(Z) {
     this.Z = Z; this.czysc(); if (!Z) return; for (const k of Z.krop) k.kol = new T.Color(k.zloto ? '#ffc21f' : KOL.kropla[[0, 2, 3, 4][floor(k.s / 23) % 4]]); this.krople.setColorAt(0, c1.set('#fff')); let n = 0; for (const b of Z.bram) for (const s of [-1, 1]) { const x = b.x - sin(b.kat) * b.pol * s, y = b.y + cos(b.kat) * b.pol * s; this.tyczki.setMatrixAt(n++, M4.compose(W(x, y, this.sw.grunt(x, y), p1), q0.setFromAxisAngle(GORA, b.kat + (s > 0 ? PI : 0)), s1.set(1, 1, 1))); } this.tyczki.count = n; this.tyczki.instanceMatrix.needsUpdate = true;
     if (Z.sp) { const t = Z.trasa, a = Z.sp.w(t.petla ? 0 : Z.sp.dl - 1); this.g.add(this.luk = this.zrobLuk(a, t.szer / 2 + .75)); }
   }
   czysc() { this.krople.count = this.tyczki.count = this.strz.count = 0; if (this.luk) { this.luk.removeFromParent(); this.luk.traverse(q => q.geometry?.dispose()); this.luk = null; } }
-  zrobLuk(a, R) {
+  zrobLuk(a, R) {  
     const L = [], H = 4.9; for (const s of [-1, 1]) for (let i = 0; i < 8; i++) L.push([new T.CylinderGeometry(.09, .1, H / 8, 9).translate(0, H / 16 + i * H / 8, s * R), i % 2 ? '#f7efdf' : '#c4472d']); for (const s of [-1, 1]) L.push([new T.SphereGeometry(.17, 10, 8).translate(0, H + .1, s * R), '#ffd23e']); const n = 12, w = 2 * R / n, zw = q => -.28 * sin(PI * q); for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { const g = new T.BufferGeometry(), z0 = -R + i * w, z1 = z0 + w, y = u => H - .1 - j * .36 + zw(u), a0 = i / n, b0 = (i + 1) / n; g.setAttribute('position', new T.Float32BufferAttribute([0, y(a0), z0, 0, y(b0), z1, 0, y(b0) - .36, z1, 0, y(a0) - .36, z0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); L.push([g, (i + j) % 2 ? '#2b2036' : '#f7efdf']); }
     const m = new T.Mesh(polacz(L), this.mLuk); m.userData.styl = false; m.castShadow = true; m.name = 'meta'; W(a.x, a.y, this.sw.grunt(a.x, a.y) - .1, m.position); m.rotation.y = a.kat; return m;
   }
-  
+   
   pokazPelne() { this.krople.visible = this.krople.count > 0; this.tyczki.visible = this.tyczki.count > 0; this.strz.visible = this.strz.count > 0; }
   aktualizuj(dt, t, gdzie) { this.licz(dt, t, gdzie); this.pokazPelne(); }
   licz(dt, t, gdzie) {
@@ -56,17 +56,17 @@ export class Znaczniki {
 }
 const E = new T.Euler();
 
-
+ 
 export class Starty {
-  constructor(scena, sw, L) {
+  constructor(scena, sw, L) {  
     this.L = L; const kr = new T.RingGeometry(1.75, 2.15, 40).rotateX(-PI / 2), sl = new T.CylinderGeometry(1.95, 1.95, 3.2, 28, 1, true).translate(0, 1.6, 0); this.kr = new T.InstancedMesh(kr, new T.MeshBasicMaterial({forceSinglePass: true, color: '#ffe28a', transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: T.DoubleSide}), L.length);
     this.sl = new T.InstancedMesh(sl, new T.ShaderMaterial({transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: {uCzas: S.U.uCzas, uPedzel: S.U.uPedzel}, vertexShader: 'varying vec2 vU; varying float vB; void main(){ vU=uv; vec4 p=viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.); vec3 n=normalize(mat3(viewMatrix)*normal); vB=abs(dot(n,normalize(p.xyz)))*smoothstep(90.,35.,-p.z); gl_Position=projectionMatrix*p; }', fragmentShader: 'uniform float uCzas, uMoc; uniform sampler2D uPedzel; varying vec2 vU; varying float vB; void main(){ float n=texture2D(uPedzel,vec2(vU.x*2.,vU.y*.35-uCzas*.06)).r; float a=(1.-vU.y)*(1.-vU.y)*(.35+n*.9); gl_FragColor=vec4(mix(vec3(1.,.55,.08),vec3(1.,.82,.42),a),a*vB*.6*uMoc);\n#include <colorspace_fragment>\n}'}), L.length);
-    L.forEach((q, i) => { q.z = sw.grunt(q.x, q.y); const n = V().set(sw.grunt(q.x - 1, q.y) - sw.grunt(q.x + 1, q.y), 2, sw.grunt(q.x, q.y + 1) - sw.grunt(q.x, q.y - 1)).normalize(); this.kr.setMatrixAt(i, M4.compose(W(q.x, q.y, q.z + .12, p1), q0.setFromUnitVectors(GORA, n), s1.set(1, 1, 1))); this.sl.setMatrixAt(i, M4.compose(W(q.x, q.y, q.z - .1, p1), q0.identity(), s1)); }); this.sl.material.uniforms.uMoc = {value: 1}; this.kr.onBeforeRender = () => { const l = S.U.uSwiatlo.value, k = kl((l.r * .3 + l.g * .6 + l.b * .1) * 1.6, .3, 1); this.kr.material.color.set('#ffe28a').multiplyScalar(k); this.kr.material.opacity = .45 + .4 * k; this.sl.material.uniforms.uMoc.value = .3 + .7 * k; };  this.g = new T.Group(); this.g.name = 'starty'; for (const m of [this.kr, this.sl]) { m.userData.styl = false; m.frustumCulled = false; m.renderOrder = 14; this.g.add(m); } scena.add(this.g);
+    L.forEach((q, i) => { q.z = sw.grunt(q.x, q.y); const n = V().set(sw.grunt(q.x - 1, q.y) - sw.grunt(q.x + 1, q.y), 2, sw.grunt(q.x, q.y + 1) - sw.grunt(q.x, q.y - 1)).normalize(); this.kr.setMatrixAt(i, M4.compose(W(q.x, q.y, q.z + .12, p1), q0.setFromUnitVectors(GORA, n), s1.set(1, 1, 1))); this.sl.setMatrixAt(i, M4.compose(W(q.x, q.y, q.z - .1, p1), q0.identity(), s1)); }); this.sl.material.uniforms.uMoc = {value: 1}; this.kr.onBeforeRender = () => { const l = S.U.uSwiatlo.value, k = kl((l.r * .3 + l.g * .6 + l.b * .1) * 1.6, .3, 1); this.kr.material.color.set('#ffe28a').multiplyScalar(k); this.kr.material.opacity = .45 + .4 * k; this.sl.material.uniforms.uMoc.value = .3 + .7 * k; };   this.g = new T.Group(); this.g.name = 'starty'; for (const m of [this.kr, this.sl]) { m.userData.styl = false; m.frustumCulled = false; m.renderOrder = 14; this.g.add(m); } scena.add(this.g);
   }
   blisko(x, y, r = 3) { return this.L.find(q => hypot(q.x - x, q.y - y) < r) || null; }
 }
 
-
+ 
 export class Wodze {
   constructor(scena) { this.n = 9; const g = new T.BufferGeometry(), I = []; this.p = new T.BufferAttribute(new Float32Array(this.n * 2 * 2 * 3), 3).setUsage(T.DynamicDrawUsage); g.setAttribute('position', this.p); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(this.n * 12).fill(.577), 3)); for (let s = 0; s < 2; s++) for (let i = 0; i < this.n - 1; i++) { const a = (s * this.n + i) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(I); this.m = new T.Mesh(g, new T.MeshBasicMaterial({color: '#5c2d22', side: T.DoubleSide})); this.m.frustumCulled = false; this.m.userData.styl = false; this.m.name = 'wodze'; scena.add(this.m); this.a = V(); this.b = V(); this.s = V(); this.k = V(); }
   ustaw(pary, kam, skret, zwis = .1) { let v = 0; pary.forEach(([A, B], s) => { A.getWorldPosition(this.a); B.getWorldPosition(this.b); const bok = s ? 1 : -1, zw = zwis * (1 - max(0, skret * bok) * .9); this.s.subVectors(this.b, this.a).cross(this.k.copy(kam).sub(this.a)).normalize().multiplyScalar(.014); for (let i = 0; i < this.n; i++) { const t = i / (this.n - 1), x = this.a.x + (this.b.x - this.a.x) * t, y = this.a.y + (this.b.y - this.a.y) * t - sin(PI * t) * zw, z = this.a.z + (this.b.z - this.a.z) * t; this.p.setXYZ(v++, x + this.s.x, y + this.s.y, z + this.s.z); this.p.setXYZ(v++, x - this.s.x, y - this.s.y, z - this.s.z); } }); this.p.needsUpdate = true; }

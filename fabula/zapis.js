@@ -1,10 +1,10 @@
-
+ 
 export const WERSJA = 1, KLUCZ = 'mania3d.fabula';
 export const pusty = () => ({w: WERSJA, etap: null, krok: 0, zrobione: [], kolory: [], pora: 'wiosna', karty: {}, osada: {}, proby: {}, nieudane: {}, wyniki: {}, scenki: {}, rozkwit: '', imiona: {}, czas: 0});
-
+ 
 export const MIGRACJE = {0: s => ({...pusty(), etap: s.etap ?? null, zrobione: s.zrobione || [], kolory: s.kolory || []})};
 const obiekt = q => q && typeof q === 'object' && !Array.isArray(q);
-export function wczytajZapis(surowy) {
+export function wczytajZapis(surowy) {  
   if (!surowy) return {stan: pusty(), info: 'nowy'};
   try {
     let s = JSON.parse(surowy), info = 'ok'; if (!obiekt(s)) throw 0; s.w ??= 0; if (s.w > WERSJA) return {stan: pusty(), info: 'zNowszejWersji'};
@@ -15,7 +15,7 @@ export function wczytajZapis(surowy) {
 export class Zapis {
   constructor(profil = '') {
     this.klucz = KLUCZ + (profil ? '.' + profil : ''); try { this.ls = window.localStorage; this.ls.setItem(this.klucz + '.t', '1'); this.ls.removeItem(this.klucz + '.t'); } catch { this.ls = null; }
-    const sur = this.ls?.getItem(this.klucz), {stan, info} = wczytajZapis(sur); this.stan = stan; this.info = info; if (info === 'uszkodzony' || info === 'zNowszejWersji') try { this.ls.setItem(this.klucz + '.kopia', sur); } catch {  }
+    const sur = this.ls?.getItem(this.klucz), {stan, info} = wczytajZapis(sur); this.stan = stan; this.info = info; if (info === 'uszkodzony' || info === 'zNowszejWersji') try { this.ls.setItem(this.klucz + '.kopia', sur); } catch {   }
     this._natychmiast = () => { if (document.visibilityState === 'hidden') this.teraz(); }; document.addEventListener('visibilitychange', this._natychmiast); this._koniec = () => this.teraz(); addEventListener('pagehide', this._koniec);
   }
   zapisz() { this.brudny = true; this.t ??= setTimeout(() => this.teraz(), 600); }

@@ -1,8 +1,8 @@
-
+ 
 import {SR, TAU, kl, bufor, normuj, filtr, bialy, mtof, ziarno} from './synteza.js';
 function struna(d, n, f, {jasn = .5, poz = .15, tlum = .996, miekko = 0}) {
-  miekko *= Math.min(1, (330 / f) ** .8);
-
+  miekko *= Math.min(1, (330 / f) ** .8);  
+   
   const okr = SR / f - miekko, N = Math.max(2, Math.floor(okr - .3)), fr = okr - N, al = (1 - fr) / (1 + fr), b = new Float32Array(N), e = new Float32Array(N); let l = 0, sr = 0;
   for (let i = 0; i < N; i++) { l += ((Math.random() * 2 - 1) - l) * jasn; e[i] = l; sr += l / N; }
   const p = Math.max(1, N * poz | 0); for (let i = 0; i < N; i++) b[i] = e[i] - .9 * e[(i - p + N) % N] - .1 * sr;
@@ -23,7 +23,7 @@ export const INST = {
   kalimba: [1.5, (d, n, f) => { sumaSin([[1, 1, 3.4], [2.02, .12, 6], [5.42, .22, 16], [8.9, .08, 34]])(d, n, f); for (let i = 0; i < 200; i++) d[i] += (Math.random() - .5) * .25 * (1 - i / 200); }],
   flet: [2.6, flet(.16, 1, [1, .22, .1, .03], .012)], fujarka: [3.2, flet(.42, .8, [1, .1, .2, .04, .05], .05)], gwizd: [2, flet(.07, .6, [1, .06, .015], .02)],
   smyczki: [5, (d, n, f) => { for (let k = 0; k < 6; k++) { const g = f * (1 + (k - 2.5) * .0022); let p = Math.random(); for (let i = 0; i < n; i++) { p += g * (1 + .0016 * Math.sin(TAU * (4.3 + k * .27) * i / SR + k)) / SR; d[i] += (p % 1) * 2 - 1; } } filtr(d, 'lp', Math.min(1900, f * 4.5), .5); filtr(d, 'lp', 2600, .6); }],
-
+   
   mruk: [5, (d, n, f) => { const r = bialy(n); let p = 0, q = 0; for (let i = 0; i < n; i++) { const w = 1 + .003 * Math.sin(TAU * 4.6 * i / SR); p += f * w / SR; q += f * 1.004 * w / SR; d[i] = (p % 1) + (q % 1) - 1 + r[i] * .04; } const s = d.slice(), b = filtr(s.slice(), 'bp', 820, 4), c = filtr(s, 'lp', 210, .7); filtr(d, 'bp', 340, 2.2); for (let i = 0; i < n; i++) d[i] += b[i] * .3 + c[i] * .8; }],
   przester: [2.4, (d, n, f) => { const o = {jasn: .7, poz: .13, tlum: .9992, miekko: .22}, G = [1, 1.4983, 2.003].map(k => { const a = new Float32Array(n); struna(a, n, f * k, o); return normuj(a, 1); }); for (let i = 0; i < n; i++) d[i] = Math.tanh((G[0][i] + G[1][i] * .8 + G[2][i] * .6) * 4); filtr(d, 'lp', 3400, .7); filtr(d, 'hp', 90, .7); pudlo(d, [[1100, 1.2, .5]]); }],
   tlumik: [.35, (d, n, f) => { const o = {jasn: .55, poz: .1, tlum: .985, miekko: .35}, G = [1, 1.4983].map(k => { const a = new Float32Array(n); struna(a, n, f * k, o); return normuj(a, 1); }); for (let i = 0; i < n; i++) d[i] = Math.tanh((G[0][i] + G[1][i] * .8) * 4) * Math.exp(-i / SR * 11); filtr(d, 'lp', 2100, .8); filtr(d, 'hp', 80, .7); }],
@@ -41,7 +41,7 @@ export const PERK = {
   miotla: [.22, (d, n) => { const z = filtr(bialy(n), 'bp', 3600, .5); for (let i = 0; i < n; i++) d[i] = z[i] * Math.exp(-i / SR * 20) * Math.min(1, i / 250); }],
 };
 export const kluczNuty = (i, m) => PERK[i] ? 'p_' + i : i + Math.round(m / 4) * 4;
-
+ 
 export function nutaBufor(ctx, inst, m) {
   if (PERK[inst]) { const [s, f] = PERK[inst]; return [bufor(ctx, 'p_' + inst, s, (d, n) => { f(d, n); normuj(d); zanik(d, .02); }), 1]; }
   const [s, f] = INST[inst], b = Math.round(m / 4) * 4; return [bufor(ctx, inst + b, s, (d, n) => { f(d, n, mtof(b)); normuj(d); zanik(d, .12); }), 2 ** ((m - b) / 12)];

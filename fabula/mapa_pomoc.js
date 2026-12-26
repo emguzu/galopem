@@ -1,4 +1,4 @@
-
+ 
 export function gdzie(M, g, blisko, historia) {
   if (!g) return null; const m = o => !g.m || o.m === g.m, naj = L => !L.length ? null : !blisko ? L[0] : L.reduce((a, b) => Math.hypot(a.x - blisko.x, a.y - blisko.y) <= Math.hypot(b.x - blisko.x, b.y - blisko.y) ? a : b);
   const linia = (o, u) => { if (!o?.splajn) return null; const {x, y, kat} = o.splajn.w(o.splajn.dl * u); return {x, y, kat, h: o.h}; }, pkt = o => o && {x: o.x, y: o.y, kat: (o.kat || 0) * Math.PI / 180, wys: o.wys};
@@ -14,14 +14,14 @@ export function gdzie(M, g, blisko, historia) {
 const wOkolo = (x, y, r, z = 0) => x >= r[0] - z && x <= r[2] + z && y >= r[1] - z && y <= r[3] + z;
 function wsrod(x, y, W) { let w = false; for (let i = 0, j = W.length - 1; i < W.length; j = i++) { const [a, b] = W[i], [c, d] = W[j]; if ((b > y) !== (d > y) && x < (c - a) * (y - b) / (d - b) + a) w = !w; } return w; }
 const naPomoscie = (M, x, y) => { for (const o of M.pomosty) { if (!wOkolo(x, y, o.splajn.ramka, o.szer)) continue; const r = o.splajn.rzut(x, y); if (r.d <= o.szer / 2) return o.h + (o.luk || 0) * Math.sin(Math.PI * r.s / o.splajn.dl); } return null; };
-
+ 
 export const wolne = (M, x, y) => naPomoscie(M, x, y) != null || !(M.kolizje || []).some(o => o.id !== 'ruina_glazy' && wOkolo(x, y, o.ramka, .5) && [[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]].some(([a, b]) => wsrod(x + a, y + b, o.obrys))) && !M.wody.some(q => wOkolo(x, y, q.ramka) && wsrod(x, y, q.obrys));
-
+ 
 export function podKamera(M, wysokosc) { return (x, y) => { let h = Math.max(wysokosc(x, y), M.jezioro ?? -1e9, naPomoscie(M, x, y) ?? -1e9); for (const q of M.wody) if (q.lustro != null && q.lustro > h && wOkolo(x, y, q.ramka) && wsrod(x, y, q.obrys)) h = q.lustro; return h; }; }
-
+ 
 export class Rozkwit {
   constructor({x0 = -440, y0 = -190, d = 4, nx = 201, ny = 153, sekundy = 1.6} = {}) { Object.assign(this, {x0, y0, d, nx, ny, sekundy}); this.dane = new Uint8Array(nx * ny); this.cel = new Uint8Array(nx * ny); this.rosna = []; this.ile = 0; this.brudne = true; }
-
+   
   posiej(x, y, r = 7) { let n = 0; const i0 = Math.max(0, Math.floor((x - r - this.x0) / this.d)), i1 = Math.min(this.nx - 1, Math.ceil((x + r - this.x0) / this.d)), j0 = Math.max(0, Math.floor((y - r - this.y0) / this.d)), j1 = Math.min(this.ny - 1, Math.ceil((y + r - this.y0) / this.d)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * this.nx + i; if (!this.cel[k] && Math.hypot(this.x0 + i * this.d - x, this.y0 + j * this.d - y) <= r) { this.cel[k] = 1; this.rosna.push(k); n++; } } this.ile += n; return n; }
   aktualizuj(dt) { if (!this.rosna.length) return; const v = Math.max(1, 255 * dt / this.sekundy); this.rosna = this.rosna.filter(k => (this.dane[k] = Math.min(255, this.dane[k] + v)) < 255); this.brudne = true; }
   w(x, y) { const i = Math.round((x - this.x0) / this.d), j = Math.round((y - this.y0) / this.d); return i < 0 || j < 0 || i >= this.nx || j >= this.ny ? 0 : this.dane[j * this.nx + i] / 255; }

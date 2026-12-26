@@ -1,13 +1,13 @@
-
-
-
-
+ 
+ 
+ 
+ 
 import {Jazda, roznica, PUSTE_WE} from './fizyka.js';
 import {losy} from './owce.js';
 import {WEZLY, KRAWEDZIE} from './hubertus_trasy.js';
 const {sin, cos, abs, min, max, hypot, atan2, sqrt, floor, PI} = Math, kl = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
 
-
+ 
 export const HUB = {
   rzepy: 3, start: [122, 131], honor: 7.5, najdluzej: 90,
   latwo: {limit: 125, oddaje: true, obie: 70, strefa: [-3.4, 2.6, .2, 4.6], trzymaj: [.55, .65, .8], v: 1, wzgl: 1, za: .5, blisko: .84, zryw: 1.42, zrywS: 3.4, czeka: 26, daleko: 15, zmeczenie: .34, zmeczOd: 25, kluczy: 0, celCzas: 40, celUcieczka: 50, przewaga: 4, pv: [.88, 1.3], pT: 62, pTrzymaj: 1.2},
@@ -17,7 +17,7 @@ const sek = s => s >= 60 ? floor(s / 60) + ':' + String(Math.round(s % 60)).padS
 export const celeHubertusa = p => [{t: 'Zerwij choć jeden rzep'}, {t: 'Kita w ręku w ' + sek(HUB[p].celCzas)}, {t: 'Jako lis uciekaj ' + sek(HUB[p].celUcieczka)}];
 export const OPIS = {nazwa: 'Hubertus', jak: 'Lisem jest jeździec z pluszową kitą. Zrównaj się z nim z lewej strony i trzymaj się blisko. Potem uciekasz Ty!', kto: 'kon', start: HUB.start, wiecej: true, rekord: 'najdłuższa ucieczka', cele: celeHubertusa};
 
-
+ 
 export class Sciezki {
   constructor(sw) {
     this.sw = sw; this.W = WEZLY; this.K = KRAWEDZIE.map((k, nr) => {
@@ -27,11 +27,11 @@ export class Sciezki {
     });
     this.zW = {}; for (const k of this.K) if (!k.zle || !k.skrot) for (const n of [k.a, k.b]) (this.zW[n] ||= []).push(k);
   }
-  
+   
   blisko(x, y) { let n = null; for (const k of this.K) if (!k.zle || !k.skrot) for (let i = 0; i < k.P.length; i++) { const d = hypot(k.P[i][0] - x, k.P[i][1] - y); if (!n || d < n.d) n = {k, i, d}; } return n; }
 }
 
-
+ 
 export class Droga {
   constructor(siec, los) { this.siec = siec; this.los = los; this.P = []; this.i = 0; }
   zacznij(x, y, kat) {
@@ -51,15 +51,15 @@ export class Droga {
   }
   punkt(m) { return this.P[min(this.P.length - 1, floor(this.i + m))]; }
   kat(m = 0) { const a = this.punkt(m), b = this.punkt(m + 2); return atan2(b[1] - a[1], b[0] - a[0]); }
-  
+   
   promien(m) { let r = 99; for (let d = 1; d < m; d += 2) r = min(r, 4 / max(.02, abs(roznica(this.kat(d + 4), this.kat(d))))); return r; }
 }
 
-
+ 
 class Jezdny {
   constructor(J, kto, nazwa) { this.J = new Jazda(J.sw, J.S, {poziom: 'latwo'}); this.J.zawody = true; this.kto = kto; this.nazwa = nazwa; this.we = PUSTE_WE(); this.a = this.J[kto]; this.p = {}; this.zd = []; this.tMiejsce = 0; this.mx = this.my = 1e9; this.powroty = 0; this.patrz = 0; }
   ustaw(x, y, kat) { this.J.ustaw(x, y, kat, this.kto); this.a = this.J.a; this.a.vCel = 0; this.a.tempo = 3; this.tMiejsce = 0; this.skok = true; }
-  
+   
   krok(dt, cx, cy, v) {
     const a = this.a, e = roznica(atan2(cy - a.y, cx - a.x), a.kat), w = Object.assign(this.we, PUSTE_WE()); w.dotyk = true; w.skret = v > .1 ? kl(-e * 2.6 / a.omega(), -1, 1) : 0; a.vCel = v * (abs(e) > 1.3 ? .55 : 1); a.tempo = 3; w.hamuj = a.v > a.vCel + 2.2;
     this.J.krok(dt, w); this.zd = this.J.zabierz(); for (const q of this.zd) if (q.typ === 'zrzutka') q.o.lezy = false;
@@ -69,12 +69,12 @@ class Jezdny {
 
 export const zrobHubertusa = Baza => class Hubertus extends Baza {
   constructor(J, {kto = 'kon', ziarno, samaPogon = false} = {}) {
-    super(); this.start0(J, kto); this.samaPogon = samaPogon;
+    super(); this.start0(J, kto); this.samaPogon = samaPogon;  
     Object.assign(this, {id: 'hubertus', H: (H => ({...H, ...(H[kto] || {})}))(HUB[J.poziom] || HUB.srednio), faza: 'pogon', tempoStart: 3, stada: [], krop: [], bram: [], kropleWszystkie: 0, zloteWszystkie: 0, okr: 1, okrazenie: 0, post: 0, dlugosc: HUB.rzepy, ref: 60, rzepy: 0, chwyt: 0, tP: 0, tU: 0, tH: 0, zryw: 0, lezace: [], trop: [], odpocz: 6.5, czekaj: 0, oddana: false});
     this.los = losy(1 + floor((ziarno ?? Math.random()) * 99991)); for (let i = 0; i < 4; i++) this.los();
-    this.vb = kto === 'motor' ? J.pom.motorV : J.kon.P.predkosci[3]; this.vm = this.vb * (kto === 'motor' ? 1.35 : 1.49); this.vsr = this.vb; this.mk = kto === 'motor' ? .92 : 1;
+    this.vb = kto === 'motor' ? J.pom.motorV : J.kon.P.predkosci[3]; this.vm = this.vb * (kto === 'motor' ? 1.35 : 1.49); this.vsr = this.vb; this.mk = kto === 'motor' ? .92 : 1;  
     J.sw.odstawPrzeszkody(); this.zd('odstawWszystko'); this.siec = new Sciezki(J.sw); this.lis = new Jezdny(J, kto, 'lis'); this.druh = new Jezdny(J, kto, 'druh'); this.NPC = [this.lis, this.druh];
-
+     
     const kat = -1.95, [x, y] = HUB.start, c = cos(kat), s = sin(kat); J.ustaw(x, y, kat, kto); J.a.vCel = 0; J.a.zapal = 0;
     const wolne = (u, b) => { for (const q of [b, b * .6, b * 1.5, 0]) { const X = x + c * u - s * q, Y = y + s * u + c * q; if (J.sw.odSciany(X, Y).d > 1.1) return [X, Y]; } return [x + c * u, y + s * u]; };
     this.lis.ustaw(...wolne(11, -1.2), kat); this.druh.ustaw(...wolne(.5, -3.2), kat); this.lis.D = new Droga(this.siec, this.los).zacznij(this.lis.a.x, this.lis.a.y, kat); J.a.tor = q => this.prowadz(q); for (const n of this.NPC) this.zapamietaj(n);
@@ -84,9 +84,9 @@ export const zrobHubertusa = Baza => class Hubertus extends Baza {
   get cel() { if (this.faza !== 'pogon') return null; const a = this.lis.a; return {x: a.x, y: a.y, co: 'lis'}; }
   cele() { if (this.samaPogon) return [{t: 'Zerwij kitę', ok: !!this.zlapany}]; const H = this.H, zl = this.zlapany && !this.oddana, ok = [!!this.zlapany || this.zerwane > 0, !!zl && this.tP <= H.celCzas, this.tU >= H.celUcieczka]; return celeHubertusa(this.J.poziom).map((c, i) => ({...c, ok: ok[i]})); }
 
-  
+   
   wzgl(a, b) { const dx = b.x - a.x, dy = b.y - a.y, c = cos(a.kat), s = sin(a.kat); return {u: dx * c + dy * s, b: -dx * s + dy * c, d: hypot(dx, dy)}; }
-  
+   
   prowadz(a) {
     let kat; if (this.faza === 'pogon') {
       const T = this.trop, f = this.lis.a, q = this.wzgl(f, a); let j = -1, n = 1e9; for (let i = max(0, T.length - 90); i < T.length; i++) { const d = hypot(T[i][0] - a.x, T[i][1] - a.y); if (d < n) { n = d; j = i; } }
@@ -97,7 +97,7 @@ export const zrobHubertusa = Baza => class Hubertus extends Baza {
   }
 
   krok(dt, we) {
-    const J = this.J; this.hamuje = we.hamuj; if (this.czekaj > 0 && this.stan === 'odliczanie') { this.czekaj -= dt; this.stoja(dt); J.krok(dt, PUSTE_WE()); return; }
+    const J = this.J; this.hamuje = we.hamuj; if (this.czekaj > 0 && this.stan === 'odliczanie') { this.czekaj -= dt; this.stoja(dt); J.krok(dt, PUSTE_WE()); return; }  
     if (this.stan === 'odliczanie') { this.odliczaj(dt, we); if (this.stan === 'odliczanie') { J.krok(dt, {...we, skret: 0, gaz: 0, skokNac: false, skok: false}); this.stoja(dt); return; } }
     for (const n of this.NPC) this.zapamietaj(n); this.sterT = abs(we.skret) > .15 ? 1.4 : max(0, (this.sterT || 0) - dt); const a = J.a;
     if (this.stan === 'meta') { this.tMeta += dt; a.tempo = min(a.tempo, this.tMeta > .5 ? 1 : 3); if (this.tMeta > 1.4) a.vCel = 0; J.krok(dt, {...we, skret: 0, skokNac: false}); this.przyMecie(dt); return; }
@@ -108,42 +108,42 @@ export const zrobHubertusa = Baza => class Hubertus extends Baza {
   zapamietaj(n) { const a = n.a, p = n.p; for (const k of ['x', 'y', 'z', 'kat', 'pochyl', 'przechyl', 'faza', 'przysiad', 'miekko', 'kolo', 'skret', 'v', 'vz']) p[k] = a[k] ?? 0; }
   stoja(dt) { for (const n of this.NPC) { this.zapamietaj(n); n.krok(dt, n.a.x + cos(n.a.kat) * 5, n.a.y + sin(n.a.kat) * 5, 0); } }
 
-
+   
   pogon(dt, a) {
     const H = this.H, L = this.lis, f = L.a, D = L.D, q = this.wzgl(f, a), T = this.trop, o = T.at(-1), pow = min(1, .35 + this.t / 1.6); this.tP += dt; if (!o || hypot(o[0] - f.x, o[1] - f.y) > 1.1) { T.push([f.x, f.y]); if (T.length > 240) T.splice(0, 60); }
     D.krok(f.x, f.y, a); this.zryw = max(0, this.zryw - dt); this.odpocz = max(0, (this.odpocz || 0) - dt); const konczy = this.tP > H.limit;
-
-    let v = max(H.za * min(this.vsr, this.vm), min(H.v * this.vb, H.wzgl * this.vsr + .5)) * this.mk * (1 - H.zmeczenie * kl((this.tP - H.zmeczOd) / 50, 0, 1)); if (H.ustaje) v *= (1 - .3 * kl((this.tP - H.ustaje) / 12, 0, 1)) * (this.rzepy > 1 && this.zryw <= 0 ? .93 : 1); /* zmeczony lis: na '9 lat' po 70 s i po drugim rzepie wyraznie slabnie */ if (q.d < 7) v *= H.blisko * (1 + .03 * this.rzepy * (H.oddaje ? 0 : 1)); else if (q.d > H.daleko) v *= mix(1, .55, kl((q.d - H.daleko) / 12, 0, 1));
-    this.bezR = this.sterT > 0 ? 0 : (this.bezR || 0) + dt; if (this.bezR > 4 && q.d < 9 && this.tP < 95) v = max(v, a.v * 1.04);
+     
+    let v = max(H.za * min(this.vsr, this.vm), min(H.v * this.vb, H.wzgl * this.vsr + .5)) * this.mk * (1 - H.zmeczenie * kl((this.tP - H.zmeczOd) / 50, 0, 1)); if (H.ustaje) v *= (1 - .3 * kl((this.tP - H.ustaje) / 12, 0, 1)) * (this.rzepy > 1 && this.zryw <= 0 ? .93 : 1);   if (q.d < 7) v *= H.blisko * (1 + .03 * this.rzepy * (H.oddaje ? 0 : 1)); else if (q.d > H.daleko) v *= mix(1, .55, kl((q.d - H.daleko) / 12, 0, 1));
+    this.bezR = this.sterT > 0 ? 0 : (this.bezR || 0) + dt; if (this.bezR > 4 && q.d < 9 && this.tP < 95) v = max(v, a.v * 1.04);  
     if (this.zryw > 0) v = max(v, min(this.vm * 1.15, max(H.v * this.vb * H.zryw, H.oddaje ? 0 : this.vsr * 1.15)) * (.75 + .25 * min(1, this.zryw))); v = min(v, sqrt(f.P.przyspBoczne * .62 * D.promien(4 + f.v))) * pow;
     const stoi = this.czekaLis ? q.d > H.czeka * .5 : q.d > H.czeka; if (stoi && !this.czekaLis) this.zd('hubLisStoi', {x: f.x, y: f.y}); this.czekaLis = stoi; if (stoi) v = 0;
     if (konczy && H.oddaje) { v = 0; this.tOdd = (this.tOdd || 0) + dt; if (q.d < 14 || this.tOdd > 5) { this.oddana = true; this.rzepy = HUB.rzepy; this.zlap(a); return; } } else if (konczy) { this.nieudane = true; this.zd('hubUciekl'); this.koniecH(); return; }
-
-    let bok = -.8; if (H.kluczy) bok = q.d < 11 && q.u < 0 ? kl(q.b, -1, 1) * H.kluczy * (sin(this.tP * 1.3) > -.35 ? 1 : -1) : sin(this.tP * .9) * H.kluczy; const m = 2.4 + f.v * .42; if (D.od > 2.5 || this.J.sw.przyPrzeszkodach(f.x, f.y).some(p => hypot(p.x - f.x, p.y - f.y) < 10)) bok *= .2; if (this.tP > H.obie) bok *= .25; 
+     
+    let bok = -.8; if (H.kluczy) bok = q.d < 11 && q.u < 0 ? kl(q.b, -1, 1) * H.kluczy * (sin(this.tP * 1.3) > -.35 ? 1 : -1) : sin(this.tP * .9) * H.kluczy; const m = 2.4 + f.v * .42; if (D.od > 2.5 || this.J.sw.przyPrzeszkodach(f.x, f.y).some(p => hypot(p.x - f.x, p.y - f.y) < 10)) bok *= .2; if (this.tP > H.obie) bok *= .25;  
     this.bokL = (this.bokL || 0) + (bok - (this.bokL || 0)) * min(1, dt * 1.7); const p = D.punkt(m), k = D.kat(m); L.krok(dt, p[0] - sin(k) * this.bokL, p[1] + cos(k) * this.bokL, v); L.patrz = q.d < 24 && sin(this.tP * .8) > .35 || stoi ? (q.b >= 0 ? -1 : 1) * 1.1 : 0; this.odblokuj(L, D); this.towarzysz(dt, this.druh, a, 7, -3.2);
-
+     
     const [t, pr, od, d0] = H.strefa, dowolna = this.tP > H.obie, b = dowolna ? abs(q.b) : q.b, s = 1 / this.mk ** 3, w = this.odpocz <= 0 && (this.bezR < 5 || this.tP > 95) && abs(a.z - f.z) < 1.7 && q.u > t * s && q.u < pr * s && b > od && b < d0 * s; this.wStrefie = w;
     this.tPrawa = !w && q.d < 4.5 && q.b < -.3 && q.u > -3 && !dowolna ? (this.tPrawa || 0) + dt : min(0, this.tPrawa || 0); if (this.tPrawa > .9) { this.tPrawa = -5; this.zd('hubLewa'); } this.trzymanie(dt, w, H.trzymaj[this.rzepy] * this.mk, true);
   }
-  /** wspolne dla obu rol: pasek chwytu, trzy rzepy, "prawie" */
+   
   trzymanie(dt, w, ile, ja) {
     this.chwyt = kl(this.chwyt + (w ? dt / ile : -dt * .9), 0, 1); if (w) this.naj = max(this.naj || 0, this.chwyt); if (!w && this.chwyt <= 0) { if (this.naj > .45) { this.zd('hubPrawie', {ja}); if (ja) this.zryw = max(this.zryw, .8); } this.naj = 0; } if (this.chwyt < 1) return;
     this.chwyt = this.naj = 0; this.rzepy++; if (ja) this.zerwane = (this.zerwane || 0) + 1; const f = ja ? this.lis.a : this.J.a; this.post = this.rzepy; this.zd('hubChwyt', {nr: this.rzepy, ja, x: f.x, y: f.y, z: f.z + 2}); if (ja) { this.zryw = this.H.zrywS; this.odpocz = this.H.zrywS + 2.6; if (this.rzepy >= HUB.rzepy) this.zlap(this.J.a); } else { this.ogl = 3.4; if (this.rzepy >= HUB.rzepy) this.koniecH(); }
   }
   zlap(a) { this.zlapany = true; this.faza = 'honor'; this.tH = 0; this.chwyt = 0; this.D = new Droga(this.siec, this.los).zacznij(a.x, a.y, a.kat); this.zd('hubZlapany', {oddana: this.oddana, x: a.x, y: a.y, z: a.z + 2.4}); if (this.samaPogon) this.koniecH(); }
-
+   
   honor(dt, a, we) {
     this.tH += dt; a.vCel = min(this.vb * .8, 7, sqrt(a.P.przyspBoczne * .6 * this.D.promien(4 + a.v))); this.towarzysz(dt, this.lis, a, .6, 2.7); this.towarzysz(dt, this.druh, a, .9, -2.7); if (this.tH < HUB.honor && !(we.skokNac && this.tH > 2)) return;
     this.faza = 'ucieczka'; this.rzepy = this.post = 0; this.trop = []; this.tU = 0; this.ogl = 0; this.gonia = false; a.vCel = null; a.tempo = this.tempoStart; this.zd('hubUciekaj', {s: this.H.przewaga});
   }
-
+   
   ucieczka(dt, a) {
     const H = this.H, T = this.trop, o = T.at(-1); this.tU += dt; if (!o || hypot(o[0] - a.x, o[1] - a.y) > 1.1) { T.push([a.x, a.y]); if (T.length > 400) { T.splice(0, 100); } }
     if (this.tU < H.przewaga) { for (const n of this.NPC) n.krok(dt, a.x, a.y, 0); return; } if (!this.gonia) { this.gonia = true; this.zd('hubGonia'); }
     this.ogl = max(0, this.ogl - dt); const sw = this.J.sw, vv = min(this.vm * 1.15, mix(...H.pv, kl(this.tU / H.pT, 0, 1)) * this.vb), [A, B] = this.NPC, qa = this.wzgl(a, A.a), qb = this.wzgl(a, B.a), dal = this.pierwszy === A ? qb.d < qa.d - 3 : qa.d < qb.d - 3; this.tRola = (this.tRola || 0) + dt; if (!this.pierwszy || this.tRola > 5 && dal) { this.pierwszy = qb.d < qa.d ? B : A; this.tRola = 0; }
     let w = false; for (const n of this.NPC) {
-      const f = n.a, q = this.wzgl(a, f), pier = n === this.pierwszy; let v = q.d > 26 ? max(vv * 1.12, min(this.vm, a.v + 2)) : vv, bx = pier ? 1.75 : -2.6, ux = pier ? .3 : -5, cx, cy; if (this.ogl > 0) v *= .55; if (pier && q.b < 0 && q.u > -3.5) ux = -3.8;
-      let mokro = 99; for (let m = 2; m <= 5 + f.v * 1.3; m += 2) { const lx = f.x + cos(f.kat) * m, ly = f.y + sin(f.kat) * m; if (sw.woda(lx, ly) > sw.grunt(lx, ly) + .35) { mokro = m; break; } } if (mokro < 99) v = min(v, sqrt(8 * max(0, mokro - 4))); n.tWoda = f.gleb > .55 || mokro <= 6 && f.v < 2 ? (n.tWoda || 0) + dt : 0;
+      const f = n.a, q = this.wzgl(a, f), pier = n === this.pierwszy; let v = q.d > 26 ? max(vv * 1.12, min(this.vm, a.v + 2)) : vv, bx = pier ? 1.75 : -2.6, ux = pier ? .3 : -5, cx, cy; if (this.ogl > 0) v *= .55; if (pier && q.b < 0 && q.u > -3.5) ux = -3.8;  
+      let mokro = 99; for (let m = 2; m <= 5 + f.v * 1.3; m += 2) { const lx = f.x + cos(f.kat) * m, ly = f.y + sin(f.kat) * m; if (sw.woda(lx, ly) > sw.grunt(lx, ly) + .35) { mokro = m; break; } } if (mokro < 99) v = min(v, sqrt(8 * max(0, mokro - 4))); n.tWoda = f.gleb > .55 || mokro <= 6 && f.v < 2 ? (n.tWoda || 0) + dt : 0;  
       if (mokro > 90 && q.d < 16 && this.wolna(f, a)) { const pr = 1.5 + f.v * .28; cx = a.x + cos(a.kat) * (ux + pr) - sin(a.kat) * bx; cy = a.y + sin(a.kat) * (ux + pr) + cos(a.kat) * bx; if (q.u > ux - 2.5) v = min(v, max(1.2, a.v + (ux - q.u) * 1.3)); }
       else { let j = 0, m = 1e9; for (let i = max(0, T.length - 120); i < T.length; i++) { const d = hypot(T[i][0] - f.x, T[i][1] - f.y); if (d < m) { m = d; j = i; } } [cx, cy] = T[min(T.length - 1, j + 3 + floor(f.v * .4))]; }
       n.krok(dt, cx, cy, v); n.patrz = 0; if (n.tMiejsce > 2.2 && a.gleb < .3 || q.d > 75 || n.tWoda > .8 && a.gleb < .3) this.dogon(n, a); if (this.ogl <= 0 && q.u > -2.2 / this.mk ** 3 && q.u < 1.9 / this.mk ** 3 && q.b > .5 && q.b < 3 / this.mk ** 2 && abs(f.z - a.z) < 1.5) { w = true; this.lapie = n; }
@@ -151,34 +151,34 @@ export const zrobHubertusa = Baza => class Hubertus extends Baza {
     this.wStrefie = w; this.trzymanie(dt, w, H.pTrzymaj * (this.mk < 1 ? .75 : 1), false); if (this.stan === 'jazda' && this.tU >= HUB.najdluzej) { this.wytrwane = true; this.koniecH(); }
   }
   wolna(f, a) { const n = Math.ceil(hypot(a.x - f.x, a.y - f.y)); for (let i = 2; i < n - 1; i++) if (this.J.sw.odSciany(mix(f.x, a.x, i / n), mix(f.y, a.y, i / n)).d < .6) return false; return true; }
-  
+   
   dogon(n, a) { const T = this.trop, sw = this.J.sw, mokro = p => sw.woda(p[0], p[1]) > sw.grunt(p[0], p[1]) + .2; let j = T.length - 1, s = 0; n.tMiejsce = 0; if (n.tWoda > .3) { n.tWoda = 0; this.zaPlecy(a, n); return; } while (j > 0 && (s < 24 || mokro(T[j]) && s < 60)) { s += hypot(T[j][0] - T[j - 1][0], T[j][1] - T[j - 1][1]); j--; } const p = T[j], q = T[min(T.length - 1, j + 2)]; if (!p || hypot(p[0] - a.x, p[1] - a.y) < 11) { n.a.uwolnij?.(); return; } n.ustaw(p[0], p[1], atan2(q[1] - p[1], q[0] - p[0])); n.a.v = min(6, a.v); n.powroty++; }
-  
+   
   zaPlecy(a, tylko) { const D = new Droga(this.siec, this.los).zacznij(a.x, a.y, a.kat + PI); D.krok(a.x, a.y, null); this.ogl = max(this.ogl || 0, 1.5); this.NPC.forEach((n, i) => { if (tylko && n !== tylko) return; n.powroty++; const p = D.punkt(17 + i * 4), q = D.punkt(14 + i * 4); n.ustaw(p[0], p[1], atan2(q[1] - p[1], q[0] - p[0])); }); }
-  
+   
   towarzysz(dt, n, a, za, bok) {
     const f = n.a, q = this.wzgl(a, f), c = cos(a.kat), s = sin(a.kat), sw = this.J.sw, m = (u, b) => [a.x + c * u - s * b, a.y + s * u + c * b], pr = 2 + f.v * .35; if (sw.odSciany(...m(-za, bok)).d < 1.2 || sw.odSciany(...m(3, bok)).d < 1) { bok *= .35; za += 4.5; }
     n.patrz = 0; n.krok(dt, ...m(pr - za, bok), a.v < .5 && q.d < 6 ? 0 : kl(a.v + (-za - q.u) * .9, 0, this.vm)); if (n.tMiejsce <= 2.5 && q.d <= 38) return;
     n.tMiejsce = 0; for (const [u, b] of [[-15, -2], [-13, 2], [-17, 0], [-10, 0]]) { const [x, y] = m(u, b); if (sw.odSciany(x, y).d > 1.2 && sw.woda(x, y) < sw.grunt(x, y) && this.wolna({x, y}, a)) { n.ustaw(x, y, a.kat); n.a.v = min(6, a.v); n.powroty++; break; } }
   }
-  
+   
   odblokuj(L, D) { if (L.tMiejsce < 1.6) return; const p = D.punkt(3), q = D.punkt(5), v = L.a.v; L.powroty++; L.ustaw(p[0], p[1], atan2(q[1] - p[1], q[0] - p[0])); L.a.v = max(3, v); }
-  
+   
   rozepchnij(dt) {
     const L = [this.J.a, this.lis.a, this.druh.a]; for (const [i, j] of [[0, 1], [0, 2], [1, 2]]) { const p = L[i], n = L[j], q = this.wzgl(p, n); if (abs(q.u) > 2.05 || abs(q.b) > 1.2) continue; const s = q.b >= 0 ? 1 : -1, e = (1.2 - abs(q.b)) * min(1, dt * 9), x = n.x - sin(p.kat) * s * e, y = n.y + cos(p.kat) * s * e; if (this.J.sw.odSciany(x, y).d > .6) { n.x = x; n.y = y; } else if (q.u < 0) n.v *= 1 - min(1, dt * 3); }
   }
   przyMecie(dt) {
-    const a = this.J.a, c = cos(a.kat), s = sin(a.kat), sw = this.J.sw; if (!this.ciecie && this.tMeta > .8) {
+    const a = this.J.a, c = cos(a.kat), s = sin(a.kat), sw = this.J.sw; if (!this.ciecie && this.tMeta > .8) {  
       this.ciecie = true; for (const [n, z] of [[this.lis, 1], [this.druh, -1]]) for (const [u, b] of [[-2.8, 2.3], [-3.4, 1.5], [-5, 1.6 * z], [-6 - 2 * z, 0], [-9 - 3 * z, 0]]) { const x = a.x + c * u - s * b * z, y = a.y + s * u + c * b * z; if (sw.odSciany(x, y).d < .9 || sw.woda(x, y) > sw.grunt(x, y) + .2 || !this.wolna({x, y}, a)) continue; n.ustaw(x, y, a.kat); n.a.v = max(0, a.v); break; }
       this.zd('hubCiecie');
     }
-    for (const [n, b] of [[this.lis, 2.3], [this.druh, -2.3]]) { if (this.ciecie) { const f = n.a, v = this.wzgl(a, f).u > -2.2 ? 0 : max(0, a.v); f.v = min(f.v, v); n.krok(dt, f.x + c * 6, f.y + s * 6, v);  n.radosc = true; n.patrz = 0; continue; } n.krok(dt, a.x - s * b - c * 2.8, a.y + c * b - s * 2.8, max(0, a.v - 1)); n.radosc = true; n.patrz = 0; }
+    for (const [n, b] of [[this.lis, 2.3], [this.druh, -2.3]]) { if (this.ciecie) { const f = n.a, v = this.wzgl(a, f).u > -2.2 ? 0 : max(0, a.v); f.v = min(f.v, v); n.krok(dt, f.x + c * 6, f.y + s * 6, v);   n.radosc = true; n.patrz = 0; continue; } n.krok(dt, a.x - s * b - c * 2.8, a.y + c * b - s * 2.8, max(0, a.v - 1)); n.radosc = true; n.patrz = 0; }
     this.rozepchnij(dt);
   }
 
   pilnuj(dt, a) {
     this.tStoi = (a.tempo > 0 || a.vCel > 0) && !this.hamuje && a.v < .6 && a.deba <= 0 ? (this.tStoi || 0) + dt : 0; const d = this.faza === 'pogon' ? hypot(a.x - this.lis.a.x, a.y - this.lis.a.y) : 0; this.tDal = d > (this.H.oddaje ? 48 : 78) ? (this.tDal || 0) + dt : 0; this.tWoda = a.plywa ? (this.tWoda || 0) + dt : 0;
-    if (hypot(a.x - (this.gx ?? 1e9), a.y - (this.gy ?? 1e9)) > 2 || this.hamuje || !(a.tempo > 0 || a.vCel > 0)) { this.gx = a.x; this.gy = a.y; this.tTu = 0; } else this.tTu += dt;
+    if (hypot(a.x - (this.gx ?? 1e9), a.y - (this.gy ?? 1e9)) > 2 || this.hamuje || !(a.tempo > 0 || a.vCel > 0)) { this.gx = a.x; this.gy = a.y; this.tTu = 0; } else this.tTu += dt;  
     if (this.tStoi > 5 || this.tTu > 6 || a.blok > this.S.utknalPo || this.tDal > (this.H.oddaje ? 4 : 7) || this.tWoda > 3) this.wroc();
   }
   wroc() {
@@ -193,14 +193,14 @@ export const zrobHubertusa = Baza => class Hubertus extends Baza {
   }
   zakoncz() { super.zakoncz(); this.J.sw.odstawPrzeszkody(); this.widok?.koniec(); this.widok = null; }
 
-
+   
   wlasnyBot(B, w, dt) {
     const c = B.c, a = this.J.a; if (this.faza === 'honor') return w;
     if (B.t > B.nast) {
       B.nast = B.t + c.reakcja * (.6 + .8 * B.los()); let cx, cy, tempo = c.tempo; if (this.faza === 'pogon') {
         const f = this.lis.a, q = this.wzgl(f, a); if (q.d < 15 && this.wolna(a, f) || q.d < 6) { const b = q.b < .4 && q.u > -3 ? 3 : 2, u = (q.u > -2.5 ? 1.5 : -1.5) + a.v * .48; cx = f.x + cos(f.kat) * u - sin(f.kat) * b; cy = f.y + sin(f.kat) * u + cos(f.kat) * b; tempo = q.u > 1.2 ? 2 : q.u > -1.5 && a.v > f.v + 1 ? 3 : q.u < -2.5 ? 4 : c.tempo; if (c.tempo === 3) tempo = min(tempo, 3); }
         else { const T = this.trop; let j = 0, n = 1e9; for (let i = max(0, T.length - 100); i < T.length; i++) { const d = hypot(T[i][0] - a.x, T[i][1] - a.y); if (d < n) { n = d; j = i; } } const la = 4 + floor(a.v * .55); let p = T[min(T.length - 1, j + la)] || [f.x, f.y]; if (c.tempo === 4) for (let k = 26; k > la; k -= 5) { const s = T[j + k]; if (s && this.wolna(a, {x: s[0], y: s[1]})) { p = s; break; } } [cx, cy] = p; }
-      } else { [cx, cy] = this.D.punkt(4 + a.v * .55); if (this.chwyt > .3 && c.tempo === 4) { cx += sin(a.kat) * 4; cy -= cos(a.kat) * 4; } }
+      } else { [cx, cy] = this.D.punkt(4 + a.v * .55); if (this.chwyt > .3 && c.tempo === 4) { cx += sin(a.kat) * 4; cy -= cos(a.kat) * 4; } }  
       const e = roznica(atan2(cy - a.y, cx - a.x), a.kat); B.cel = B.los() < c.puszcza * .6 ? 0 : kl(-e * 2.4 / a.omega() * .9 + B.gauss() * c.drzenie, -1, 1); B.tc = tempo; B.ham = c.tempo === 4 && abs(e) > 1.1 && a.v > 8;
     }
     B.kciuk(w, dt, B.tc >= 4 ? 1 : B.tc === 2 ? -.35 : c.tempo === 4 ? .5 : c.gaz * .7); w.dotyk = true; B.skret += (B.cel - B.skret || 0) * min(1, dt * 9); w.skret = B.skret; w.hamuj = !!B.ham;

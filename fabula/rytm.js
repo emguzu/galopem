@@ -1,5 +1,5 @@
-
-
+ 
+ 
 import {el, guzik, kopia} from './dymki.js';
 import {rzecz} from './rysunki2.js';
 import {rozpisz, ocen} from './rytm_takt.js';

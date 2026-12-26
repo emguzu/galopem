@@ -1,8 +1,8 @@
-
+ 
 import * as T from '../../../lib/three.module.js';
 export const los = z => () => (z = Math.imul(z, 48271) % 2147483647, (z & 0x7fffffff) / 2147483647);
-const PX = 256, ZP = 16;
-
+const PX = 256, ZP = 16;  
+ 
 export const PASY = {cegla: 1.155, bruk: .875, deski: .5, sloma: .625, gladki: .12}, OD = {}; { let y = 0; for (const k in PASY) { OD[k] = y + ZP; y += Math.round(PASY[k] * PX) + 2 * ZP; } }
 const rgb = (c, k = 1) => `rgb(${c.map(v => Math.round(Math.max(0, Math.min(255, v * k)))).join()})`;
 export function tekstura() {
@@ -20,10 +20,10 @@ export function tekstura() {
 const M4 = T.Matrix4, KOL = new Map(), barwa = c => { let q = KOL.get(c); if (!q) KOL.set(c, q = new T.Color(c)); return q; };
 export class Bryly {
   constructor(swiatlo = () => 1) { Object.assign(this, {p: [], n: [], t: [], c: [], st: [new M4()], swiatlo, r: los(5), kol: []}); this._a = new T.Vector3(); this._n = new T.Vector3(); }
-  
+   
   w(x, y, z, k, f, {sk = 1, pu = 0, pv = 0} = {}) { const R = Math.PI / 180; this.st.push(this.st.at(-1).clone().multiply(new M4().makeTranslation(x, y, z)).multiply(new M4().makeRotationZ(k * R)).multiply(new M4().makeRotationY(pv * R)).multiply(new M4().makeRotationX(pu * R)).multiply(new M4().makeScale(sk, sk, sk))); f(this); this.st.pop(); return this; }
   pkt(p, n, u, v, k, ton) { const M = this.st.at(-1), a = this._a.set(...p).applyMatrix4(M), b = this._n.set(...n).transformDirection(M), s = this.swiatlo(a.x, a.y, a.z, b) * ton; this.p.push(a.x, a.z, -a.y); this.n.push(b.x, b.z, -b.y); this.t.push(u, v); this.c.push(k.r * s, k.g * s, k.b * s); }
-  
+   
   q(a, b, c, d, pas, kolor = '#fff', {l, h, ou, ov, N, ton = 1, obr} = {}) {
     const od = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); l ??= Math.max(od(a, b), od(c, d)); h ??= Math.max(od(a, d), od(b, c)); if (obr) return this.q(b, c, d, a, pas, kolor, {l: h, h: l, ou, ov, N: N && [N[1], N[2], N[3], N[0]], ton});
     const H = PASY[pas], hh = Math.min(h, H); ou ??= this.r() * 4; ov ??= this.r() * (H - hh); const k = barwa(kolor), x = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], y = [d[0] - a[0], d[1] - a[1], d[2] - a[2]]; if (Math.hypot(...y) < 1e-6) { y[0] = c[0] - a[0]; y[1] = c[1] - a[1]; y[2] = c[2] - a[2]; } let n = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]; const w = Math.hypot(...n) || 1; n = n.map(v => v / w); N ??= [n, n, n, n];
@@ -31,18 +31,18 @@ export class Bryly {
     if (!zd(0, 1) && !zd(1, 2)) for (const i of [0, 1, 2]) this.pkt(...R[i], k, ton); if (!zd(2, 3) && !zd(3, 0)) for (const i of [0, 2, 3]) this.pkt(...R[i], k, ton); return this;
   }
   tr(a, b, c, pas, kolor, o) { return this.q(a, b, c, c, pas, kolor, o); }
-  /** prostopadloscian; bez = pomijane sciany: 'd' dol 'g' gora 'z' u- 'w' u+ 's' v- 'n' v+; sloje wzdluz najdluzszego boku */
+   
   kl(u0, u1, v0, v1, z0, z1, pas = 'deski', kolor, {bez = 'd', ton} = {}) {
     const f = (k, a, b, c, d) => { if (bez.includes(k)) return; const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), h = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]); this.q(a, b, c, d, pas, kolor, {ton, obr: h > l && pas !== 'cegla'}); };
     f('s', [u0, v0, z0], [u1, v0, z0], [u1, v0, z1], [u0, v0, z1]); f('n', [u1, v1, z0], [u0, v1, z0], [u0, v1, z1], [u1, v1, z1]); f('z', [u0, v1, z0], [u0, v0, z0], [u0, v0, z1], [u0, v1, z1]); f('w', [u1, v0, z0], [u1, v1, z0], [u1, v1, z1], [u1, v0, z1]); f('g', [u0, v0, z1], [u1, v0, z1], [u1, v1, z1], [u0, v1, z1]); f('d', [u0, v1, z0], [u1, v1, z0], [u1, v0, z0], [u0, v0, z0]); return this;
   }
-  
+   
   rura(P, r, n = 5, pas = 'gladki', kolor, {kon = false, ton} = {}) {
     const V = P.map(p => new T.Vector3(...p)), R = [], up = new T.Vector3(.13, .21, .97); let x0 = null; V.forEach((p, i) => { const d = (V[i + 1] || p).clone().sub(V[i - 1] || p).normalize(), x = x0 ? x0.clone().addScaledVector(d, -x0.dot(d)).normalize() : new T.Vector3().crossVectors(Math.abs(d.dot(up)) > .95 ? new T.Vector3(1, 0, 0) : up, d).normalize(), y = new T.Vector3().crossVectors(d, x); x0 = x; const q = Array.isArray(r) ? r[i] : r; R.push(Array.from({length: n + 1}, (_, j) => { const f = j / n * 6.2832, m = x.clone().multiplyScalar(Math.cos(f)).addScaledVector(y, Math.sin(f)); return [p.clone().addScaledVector(m, q).toArray(), m.toArray()]; })); });
     const sr = (Array.isArray(r) ? Math.max(...r) : r) * 6.28 / n; for (let i = 0; i < R.length - 1; i++) { const l = V[i].distanceTo(V[i + 1]); for (let j = 0; j < n; j++) { const a = R[i][j], b = R[i + 1][j], c = R[i + 1][j + 1], d = R[i][j + 1]; this.q(a[0], b[0], c[0], d[0], pas, kolor, {N: [a[1], b[1], c[1], d[1]], l, h: sr, ton}); } }
     if (kon) for (const [E, p] of [[R[0], P[0]], [R.at(-1), P.at(-1)]]) for (let j = 0; j < n; j++) this.tr(p, E[j][0], E[j + 1][0], pas, kolor, {ton}); return this;
   }
-  /** naczynie albo walec: r dol, r2 gora; 'g' wieko, 'w' widoczne wnetrze */
+   
   walec(x, y, z, r, h, r2 = r, n = 8, pas = 'gladki', kolor, {g = '', wn = '#444', ton} = {}) {
     const k = (i, R, Z) => { const f = i / n * 6.2832; return [x + Math.cos(f) * R, y + Math.sin(f) * R, Z]; }, m = i => [Math.cos(i / n * 6.2832), Math.sin(i / n * 6.2832), 0], ob = 6.2832 * r / n; for (let i = 0; i < n; i++) { this.q(k(i, r, z), k(i + 1, r, z), k(i + 1, r2, z + h), k(i, r2, z + h), pas, kolor, {N: [m(i), m(i + 1), m(i + 1), m(i)], l: ob, h, ou: pas === 'gladki' ? undefined : i * ob, ton}); if (g.includes('g')) this.tr(k(i, r2, z + h), k(i + 1, r2, z + h), [x, y, z + h], pas, kolor, {ton}); if (g.includes('w')) this.tr(k(i, r2 * .93, z + h * .8), k(i + 1, r2 * .93, z + h * .8), [x, y, z + h * .8], pas, wn); } return this;
   }

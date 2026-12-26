@@ -1,7 +1,7 @@
-
-
-
-
+ 
+ 
+ 
+ 
 import {Vector3} from '../../lib/three.module.js';
 import {OX, OY} from '../kit.js';
 import {naPlan, naSzk, zPlanu, zSzk, DACH, podloga, woda, BASEN as B, KAT, KAT_LEZ, LEZANKI, FOTELE, STOL, PRYSZNIC, TRUSKAWKI, ZT, ZP, ZW, SZK} from './uklad.js';
@@ -13,11 +13,11 @@ const SMAK = ['Słodki jak słońce.', 'Ciepły od szyby. Pycha!', 'Jeszcze jede
 
 export class Pobyt {
   constructor(gra, o = {}) { Object.assign(this, {gra, graj: () => 0, ...o, siad: null, plywa: false, t: 0, tP: 0, nr: 0, lot: null, ruch: 0, kadr: null, plyw: new Plywak()}); this.szkl = new Szklarnia(this); const h = this.hud, f = h?.ustawAkcje; if (f && !h.ogrod) { h.ogrod = true; h.ustawAkcje = L => f.call(h, L.some(q => /^ogrod_/.test(q[0])) ? L.filter(q => !/^(prowadz|zmien)$/.test(q[0])) : L); }
-    const sw = this.gra.sw, d0 = sw?.niskiDach; if (sw && !sw.ogrodDach) { sw.ogrodDach = true; sw.niskiDach = (x, y) => { const q = d0?.(x, y) || 0; if (abs(x - 115.3) > 9 || abs(y - 194.8) > 9) return q; const [u, v] = zPlanu(x, y); return max(q, ogr(1 - hypot(max(0, -u, u - 11), max(0, .3 - v, v - 8.5)) / 1.4, 0, 1)); }; } }
+    const sw = this.gra.sw, d0 = sw?.niskiDach; if (sw && !sw.ogrodDach) { sw.ogrodDach = true; sw.niskiDach = (x, y) => { const q = d0?.(x, y) || 0; if (abs(x - 115.3) > 9 || abs(y - 194.8) > 9) return q; const [u, v] = zPlanu(x, y); return max(q, ogr(1 - hypot(max(0, -u, u - 11), max(0, .3 - v, v - 8.5)) / 1.4, 0, 1)); }; } }  
   get siedzi() { return this.siad ? this.siad.sie : null; }
   get wolno() { const g = this.gra; return g.stan === 'jazda' && !g.Z && !g.dom?.wl && !g.op?.zajeta && !g.zero?.zajeta && !g.zajeta && !g.J.przej; }
   get blisko() { const a = this.gra.J.a; return abs(a.x - 122) < 30 && abs(a.y - 202) < 28; }
-  
+   
   siedziska(x, y) {
     const [u, v] = zPlanu(x, y), L = [], d = (id, nazwa, su, sv, kat, sie, z, r = 1.15) => { const e = hypot(u - su, v - sv); if (e < r) L.push({id, nazwa, u: su, v: sv, kat: kat * RAD, sie, z, e}); };
     const bu = ogr(u, B.u0 + 1.9, B.u1 - .5); d('brzeg', 'Usiądź', bu, B.v0 - .17, KAT + 90, .5, ZT - .5, .75); d('brzeg2', 'Usiądź', bu, B.v1 + .17, KAT - 90, .5, ZT - .5, .7);
@@ -43,7 +43,7 @@ export class Pobyt {
   wstan() { const p = this.gra.J.pieszy, s = this.siad; if (!s) return; this.siad = null; const [x, y] = this.skad; p.x = x; p.y = y; p.v = p.vx = p.vy = 0; p.z = this.gra.sw.grunt(x, y, ZT + .3); this.kamera(0); }
   przerwij() { this.siad = this.lot = null; this.prysznic = 0; this.kamera(0); }
   get wSzklarni() { const a = this.gra.J.a, [p, q] = zSzk(a.x, a.y), z = this.kadr === 'szk' ? .55 : 0; return p > -SZK.dl / 2 - z && p < SZK.dl / 2 && abs(q) < SZK.szer / 2; }
-  /** 'siad': zza plecow, woda i sufit z tanczacym swiatlem; 'woda': nisko nad lustrem, zawsze nad tarasem, nigdy za slupem; 'szk': wzdluz sciezki szklarni, wiec zaden krzak nie wchodzi przed gracza */
+   
   kamera(dt) {
     const g = this.gra, s = this.siad, c = g.kam, a = g.J.a, co = s ? 'siad' : (this.plywa || this.lot) && this.blisko ? 'woda' : g.J.tryb === 'pieszo' && this.blisko && this.wolno && (this.wSzklarni || this.szkl.przyBeczce) ? 'szk' : null;
     if (!co) { if (this.moja) { this.moja = false; this.kadr = null; g.obcaKamera = false; g.kamera?.skocz?.(g.J.a); g.nowyCien?.(); } return; } if (g.obcaKamera && !this.moja) return; const pion = innerHeight > innerWidth, cel = this.cel ||= new Vector3(), na = this.na ||= new Vector3(), pat = this.pat ||= new Vector3(); let f, tn = 3;
@@ -55,9 +55,9 @@ export class Pobyt {
   }
   klatka(dt) {
     this.szkl.klatka(dt); const g = this.gra, J = g.J, p = J.pieszy; if (J.tryb !== 'pieszo' || !this.blisko) { this.plywa = false; if (this.siad || this.lot || this.moja) this.przerwij(); if (this.plyw.wl) this.plyw.schowaj(); return; } this.t += dt; const [gu, gv] = zPlanu(p.x, p.y), stroj = (co, o) => { try { this.plyw.klatka(dt, g.G.jezdziec, {co, ...o}); return true; } catch (e) { if (!this.zlyStroj) console.warn('ogrod: stroj', e); this.zlyStroj = true; this.plyw.schowaj(); return false; } }; const m = g.G.jezdziec.grupa, ustaw = (x, y, z, kat) => { m.position.set(x - OX, z, OY - y); m.rotation.set(0, kat, 0); };
-    { const o = J.obok; if (o && podloga(o.x, o.y) != null) { const [x, y] = naPlan(-1.2, -3.4); o.x = x; o.y = y; o.z = g.sw.grunt(x, y); o.v = 0; } if (o && this.wSzklarni) { const [e, f] = zSzk(o.x, o.y); if (e > -8 && e < -1.8 && abs(f) < 2.3) { o.ustaw(...naSzk(-3.7, -3.5), (SZK.kat + 30) * RAD); J.jakWolny = 'stoi'; } } }
+    { const o = J.obok; if (o && podloga(o.x, o.y) != null) { const [x, y] = naPlan(-1.2, -3.4); o.x = x; o.y = y; o.z = g.sw.grunt(x, y); o.v = 0; } if (o && this.wSzklarni) { const [e, f] = zSzk(o.x, o.y); if (e > -8 && e < -1.8 && abs(f) < 2.3) { o.ustaw(...naSzk(-3.7, -3.5), (SZK.kat + 30) * RAD); J.jakWolny = 'stoi'; } } }  
     if (this.lot) { this.kamera(dt); const l = this.lot; l.t += dt; const q = min(1, l.t / l.T); p.x = l.a[0] + (l.b[0] - l.a[0]) * q; p.y = l.a[1] + (l.b[1] - l.a[1]) * q; p.v = p.vx = p.vy = p.vz = 0; p.wPow = false; p.z = l.a[2] + (l.b[2] - l.a[2]) * q + sin(q * PI) * l.w; ustaw(p.x, p.y, p.z, p.kat); this.mokry = 1.2; stroj('stoi', {v: 0}); if (q === 1) { this.lot = null; if (l.plum) plusk(p.x, p.y, 1); } return; }
-    if (this.siad) {
+    if (this.siad) {  
       const s = this.siad, [x, y] = naPlan(s.u, s.v); if (hypot(p.x - x, p.y - y) > 1.6) { this.siad = null; return; } this.ruch = p.v > .5 ? this.ruch + dt : 0; if (this.ruch > .18 || !this.wolno) { this.wstan(); return; } p.x = x; p.y = y; p.kat = s.kat; p.vx *= .5; p.vy *= .5; ustaw(x, y, s.z, s.kat); if (s.id.startsWith('lez')) { const k = s.kat; m.position.x -= cos(k) * .2; m.position.z += sin(k) * .2; stroj('lezy', {sie: s.sie}); } else if (s.id.startsWith('brzeg')) stroj('brzeg', {sie: s.sie}); else if (this.plyw.wl) this.plyw.schowaj(); this.kamera(dt); if (s.id.startsWith('brzeg') && (this.tP -= dt) < 0) { this.tP = 1.1; fala(...naPlan(s.u + sin(this.t * 3) * .14, s.v < B.v0 ? B.v0 + .28 : B.v1 - .28), .55); } return; }
     if (this.prysznic > 0) { this.prysznic -= dt; p.vx = p.vy = p.v = 0; if ((this.tP -= dt) < 0) { this.tP = .55; plusk(p.x, p.y, .35, ZT + 2.1); } }
     const l = woda(p.x, p.y); this.plywa = l > -90 && l - p.z > .75; if (this.plywa) { const v = min(1, p.v / 1.2); this.mokry = 6; m.rotation.set(0, p.kat, 0); m.position.y = ZW; if (!stroj('plynie', {v: p.v})) { m.position.y = ZW - 1.05 + v * .62; m.rotation.set(0, p.kat, -v * 1.12, 'YXZ'); } if ((this.tP -= dt * (1 + v)) < 0) { this.tP = .75; fala(p.x + cos(p.kat) * v * .5, p.y + sin(p.kat) * v * .5, .35 + v * .5); if (v > .5) zdarzenie('plynie', 'chlup_basen', p.x, p.y, .25); } } else { m.rotation.order = 'XYZ'; this.mokry = max(0, (this.mokry || 0) - dt); if ((this.mokry > 0 || this.prysznic > 0) && gu > -.3 && gu < 11.3 && gv > -.3 && gv < 8.6) stroj('stoi', {v: p.v}); else if (this.plyw.wl) this.plyw.schowaj(); }

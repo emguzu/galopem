@@ -1,4 +1,5 @@
-
+ 
+import {rysujGrzebien} from '../swiat/zatoka_syren/album.js';
 import {chlopak, plama, kreska, gladka, elipsa, plotno, portret, obrazek, naczynie, TUSZ, PAPIER} from './rysunki.js';
 const linia = (g, P, gr, kol = TUSZ) => { g.save(); g.strokeStyle = kol; g.lineWidth = gr; g.lineCap = g.lineJoin = 'round'; g.stroke(gladka(P, false)); g.restore(); };
 const kropka = (g, x, y, a, b, kol, o = 0) => { g.fillStyle = kol; g.fill(elipsa(x, y, a, b, o)); };
@@ -15,45 +16,45 @@ function usta(g, x, y, w, mina, szczerba) {
 }
 const rumien = (g, x, y, k = '#e8705e') => { g.save(); g.globalAlpha = .42; kropka(g, 100 - x, y, 11, 7, k); kropka(g, 100 + x, y, 11, 7, k); g.restore(); };
 const POSTACIE = {
-  gutek(g, m) { chlopak(g, m); },
-  witek(g, m) {
+  gutek(g, m) { chlopak(g, m); },  
+  witek(g, m) {  
     plama(g, gladka([[44, 212], [56, 182], [86, 170], [114, 170], [144, 182], [156, 212]]), '#e6d6b4', [44, 170, 112, 42], {z: 5}); plama(g, gladka([[62, 176], [100, 190], [138, 176], [136, 188], [100, 202], [64, 188]]), '#f0c02c', [62, 176, 76, 26], {z: 3});
     for (const s of [-1, 1]) plama(g, elipsa(100 + s * 62, 116, 11, 13), '#f4c6a4', [100 + s * 62 - 11, 103, 22, 26], {z: 4, cienK: '#c87a6a'});
     plama(g, gladka([[100, 44], [148, 60], [164, 106], [146, 154], [100, 174], [54, 154], [36, 106], [52, 60]]), '#f8d0b0', [36, 44, 128, 130], {z: 2, cienK: '#cc7a6c'}); rumien(g, 46, 134, '#ee7a6a');
     oczy(g, [[76, 114], [124, 114]], 15, m, '#5b7a9a', '#c89a54'); kropka(g, 100, 130, 5, 3.6, '#e09a86'); usta(g, 100, 148, 9, m);
     plama(g, gladka([[50, 82], [54, 54], [80, 36], [96, 40], [98, 18, 1], [112, 36], [130, 38], [148, 58], [150, 82], [126, 64], [100, 70], [74, 64]]), '#f0d48a', [50, 18, 100, 64], {z: 9, tusz: 2.2, cienK: '#b98a4a'});
   },
-  kowal(g, m) {
+  kowal(g, m) {  
     plama(g, gladka([[14, 212], [28, 168], [74, 152], [126, 152], [172, 168], [186, 212]]), '#a3946f', [14, 150, 172, 62], {z: 5}); plama(g, gladka([[64, 160, 1], [136, 160, 1], [146, 212, 1], [54, 212, 1]]), '#8a5a38', [54, 160, 92, 52], {z: 7}); linia(g, [[66, 162], [58, 150]], 6, '#6b4228'); linia(g, [[134, 162], [142, 150]], 6, '#6b4228');
     plama(g, gladka([[100, 50], [142, 64], [150, 100], [134, 140], [100, 152], [66, 140], [50, 100], [58, 64]]), '#dc9f78', [50, 50, 100, 102], {z: 2, cienK: '#96484a'}); rumien(g, 38, 116, '#c8503c');
     plama(g, gladka([[50, 104], [64, 122], [86, 118], [100, 124], [114, 118], [136, 122], [150, 104], [152, 140], [130, 174], [100, 186], [70, 174], [48, 140]]), '#a9a39a', [48, 104, 104, 82], {z: 8, tusz: 2.4, cienK: '#7d7680'}); oczy(g, [[80, 94], [120, 94]], 11.5, m, '#4a5a3a', '#6d665f'); plama(g, elipsa(100, 110, 11, 9), '#d88a6a', [89, 101, 22, 18], {z: 3});
     if (m === 'radosc') { const s = gladka([[84, 134, 1], [100, 138], [116, 134, 1], [108, 147], [92, 147]]); g.fillStyle = '#fffaf0'; g.fill(s); kreska(g, s, 1.6); } else linia(g, m === 'zdziwienie' ? [[95, 138], [100, 135], [105, 138], [100, 142], [95, 138]] : [[88, 137], [100, 141], [112, 137]], 2.8, '#6a3a38');
     plama(g, gladka([[48, 92], [46, 62], [58, 42, 1], [70, 44], [82, 30, 1], [94, 36], [108, 27, 1], [118, 36], [134, 33, 1], [140, 46], [153, 60], [152, 92], [140, 70], [118, 62], [84, 62], [60, 72]]), '#b5afa6', [46, 27, 107, 65], {z: 9, tusz: 2.6, cienK: '#7d7680'}); g.save(); g.globalAlpha = .5; kropka(g, 134, 112, 9, 4, '#2b2430', .5); g.restore();
   },
-  straznik(g, m) {
+  straznik(g, m) {  
     plama(g, gladka([[24, 212], [40, 170], [78, 154], [122, 154], [160, 170], [176, 212]]), '#5b6b78', [24, 152, 152, 60], {z: 5}); plama(g, gladka([[46, 120], [38, 84], [48, 48], [76, 26], [100, 20], [124, 26], [152, 48], [162, 84], [154, 120], [130, 130], [70, 130]]), '#e2ddd0', [38, 20, 124, 110], {z: 8, tusz: 2.6, cienK: '#8f8a9a'});
     plama(g, gladka([[100, 52], [134, 66], [142, 102], [128, 138], [100, 150], [72, 138], [58, 102], [66, 66]]), '#e6b894', [58, 52, 84, 98], {z: 2, cienK: '#a8604e'}); rumien(g, 32, 118); plama(g, gladka([[60, 80], [66, 58], [100, 48], [134, 58], [140, 80], [118, 68], [82, 68]]), '#e2ddd0', [60, 48, 80, 32], {z: 9, tusz: 1.8});
     oczy(g, [[82, 98], [118, 98]], 11.5, m, '#4d6b7a', '#e8e3d6'); linia(g, [[100, 100], [106, 116], [98, 119]], 2.4, '#9a5a4a');
     plama(g, gladka([[58, 112], [74, 126], [100, 122], [126, 126], [142, 112], [138, 156], [118, 188], [100, 200], [82, 188], [62, 156]]), '#ece7da', [58, 112, 84, 88], {z: 7, tusz: 2.4, cienK: '#8f8a9a'}); usta(g, 100, 138, 11, m); linia(g, [[70, 128], [86, 122], [100, 128], [114, 122], [130, 128]], 5, '#f8f5ec');
   },
-  kura(g, m) {
+  kura(g, m) {  
     plama(g, gladka([[40, 212], [50, 160], [76, 130], [124, 130], [150, 160], [160, 212]]), '#d8894a', [40, 130, 120, 82], {z: 5}); plama(g, gladka([[100, 44], [138, 60], [146, 100], [130, 140], [100, 150], [70, 140], [54, 100], [62, 60]]), '#d8894a', [54, 44, 92, 106], {z: 6, tusz: 2.6, cienK: '#8a4232'});
     plama(g, gladka([[76, 54], [74, 26, 1], [88, 38], [98, 14, 1], [108, 36], [124, 22, 1], [126, 54], [100, 46]]), '#d0382c', [74, 14, 52, 42], {z: 9}); for (const s of [-1, 1]) plama(g, elipsa(100 + s * 11, 140, 9, 14), '#d0382c', [100 + s * 11 - 9, 126, 18, 28], {z: 3, tusz: 1.8});
     oczy(g, [[78, 88], [122, 88]], 13, m, '#e0a12a', '#6a3422'); plama(g, gladka([[84, 108, 1], [100, 100], [116, 108, 1], [100, m === 'zdziwienie' ? 140 : 128, 1]]), '#f2b134', [84, 100, 32, 40], {z: 4}); linia(g, m === 'zdziwienie' ? [[88, 112], [100, 120], [112, 112]] : [[87, 111], [100, 115], [113, 111]], 2.2);
   },
-  nieznajomy(g, m) {
+  nieznajomy(g, m) {  
     plama(g, gladka([[28, 212], [44, 172], [80, 156], [120, 156], [156, 172], [172, 212]]), '#4a5a4e', [28, 154, 144, 58], {z: 5}); plama(g, gladka([[84, 158, 1], [116, 158, 1], [102, 196, 1]]), '#f0e6cc', [84, 158, 32, 38], {z: 3}); plama(g, gladka([[90, 164, 1], [110, 164, 1], [104, 174], [110, 184, 1], [90, 184, 1], [96, 174]]), '#a83a3a', [90, 164, 20, 20], {z: 3, tusz: 1.6});
     plama(g, gladka([[132, 178, 1], [148, 174, 1], [153, 196, 1], [137, 200, 1]]), PAPIER, [132, 174, 21, 26], {z: 2, tusz: 1.6}); kropka(g, 143, 187, 3, 4, '#c4472d');
     plama(g, gladka([[100, 58], [132, 70], [138, 106], [124, 142], [100, 158], [76, 142], [62, 106], [68, 70]]), '#e8b896', [62, 58, 76, 100], {z: 2, cienK: '#8a5a6a'}); oczy(g, [[84, 104], [116, 104]], 11.5, m, '#7a6a2a', '#3a3040'); linia(g, [[100, 106], [106, 122], [98, 126]], 2.4, '#9a5a54'); linia(g, [[80, 134], [92, 129], [100, 132], [108, 129], [120, 134]], 3.4, '#3a3040'); usta(g, 100, 142, 9, m);
     plama(g, gladka([[24, 78], [62, 68], [138, 68], [176, 78], [140, 90], [60, 90]]), '#5a3f5c', [24, 66, 152, 26], {z: 9, tusz: 2.6}); plama(g, gladka([[62, 74, 1], [66, 32], [92, 24], [100, 30], [108, 24], [134, 32], [138, 74, 1]]), '#5a3f5c', [62, 24, 76, 50], {z: 11, tusz: 2.6}); linia(g, [[64, 68], [100, 73], [136, 68]], 7, '#c98a45');
   },
 };
-
+ 
 const gwizdek = (g, x, y, s) => { plama(g, elipsa(x, y, 11 * s, 10 * s), '#e0b04a', [x - 11 * s, y - 10 * s, 22 * s, 20 * s], {z: 3}); plama(g, gladka([[x - 2 * s, y - 10 * s, 1], [x + 24 * s, y - 10 * s, 1], [x + 24 * s, y - 2 * s, 1], [x + 6 * s, y - 1 * s, 1]]), '#e0b04a', [x - 2 * s, y - 10 * s, 26 * s, 9 * s], {z: 5}); kropka(g, x, y, 3.4 * s, 3.4 * s, TUSZ); };
 const mysz = m => pam('p_mysz' + m, 256, 256, g => { g.drawImage(portret('mysz', m, {}), 0, 0); g.scale(1.28, 1.28); linia(g, [[70, 164], [96, 184], [132, 162]], 3.4, '#a83a3a'); gwizdek(g, 96, 190, .95); plama(g, gladka([[76, 50], [82, 26], [118, 26], [124, 50], [100, 44]]), '#c4472d', [76, 24, 48, 26], {z: 5}); plama(g, elipsa(100, 25, 6), '#f0e2c4', [94, 19, 12, 12], {z: 2, tusz: 1.6}); });
 export const PORTRETY = {mysz, ...Object.fromEntries(Object.entries(POSTACIE).map(([k, f]) => [k, m => pam('p_' + k + m, 256, 256, g => { g.scale(1.28, 1.28); f(g, m || 'spokoj'); })]))};
 
-
+ 
 const RZECZY = {
   podkowa(g) { const P = gladka([[50, 12], [80, 28], [86, 58], [74, 88, 1], [62, 84, 1], [68, 56], [62, 38], [50, 32], [38, 38], [32, 56], [38, 84, 1], [26, 88, 1], [14, 58], [20, 28]]); plama(g, P, '#9aa3b2', [14, 12, 72, 76], {z: 6}); for (const [x, y] of [[25, 60], [28, 40], [41, 24], [59, 24], [72, 40], [75, 60]]) kropka(g, x, y, 2.6, 2.6, TUSZ); },
   worek(g) { plama(g, gladka([[36, 28], [22, 54], [18, 82], [50, 92], [82, 82], [78, 54], [64, 28]]), '#d9b47a', [18, 28, 64, 64], {z: 5}); plama(g, gladka([[34, 16, 1], [50, 22], [66, 16, 1], [64, 30], [36, 30]]), '#d9b47a', [34, 16, 32, 14], {z: 3}); linia(g, [[35, 29], [50, 32], [65, 29]], 4, '#a83a3a'); linia(g, [[50, 80], [50, 46]], 2.6, '#8a5e2c'); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) kropka(g, 50 + s * 6, 50 + i * 8, 3, 5.4, '#e0a12a', s * .6); },
@@ -73,13 +74,14 @@ const RZECZY = {
 export const rzecz = (id, N = 128, wl = true) => pam('r_' + id + N + wl, N, N, g => { g.scale(N / 100, N / 100); if (!wl) g.globalAlpha = .28; RZECZY[id]?.(g); });
 export const CIEPLA = {podkowa: 'podkowa', lampa: 'lampa', garnek: 'garnek_pusty', ognisko: 'ognisko', podkowy: 'podkowa', ziarno: 'worek', drewno: 'polano', woda: 'wiadro', zar: 'garnek', chleb: 'bochen'};
 
-
+ 
 const W = 320, H = 200, pap = g => { g.fillStyle = '#e2cda4'; g.fillRect(0, 0, W, H); g.globalAlpha = .5; for (let i = 0; i < 9; i++) kropka(g, (i * 97) % W, (i * 53) % H, 46, 15, i % 2 ? '#f0dfba' : '#d3b987', .4); g.globalAlpha = 1; };
 const niebo = (g, a, b) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, 0, W, H); };
 const trawa = (g, y, k = '#7f9a58') => plama(g, gladka([[-10, y, 1], [90, y - 6], [210, y + 4], [330, y - 4, 1], [330, 210, 1], [-10, 210, 1]]), k, [0, y - 6, W, H - y + 10], {z: 4, cienK: '#3d5a6a', tusz: 1.8});
 const daj = (g, id, x, y, s) => { g.save(); g.translate(x - 50 * s, y - 50 * s); g.scale(s, s); RZECZY[id](g); g.restore(); };
 const plomyk = (g, x, y, s) => { const q = g.createRadialGradient(x, y, 0, x, y, 44 * s); q.addColorStop(0, '#ffcf6ad0'); q.addColorStop(1, '#ffcf6a00'); g.fillStyle = q; g.fillRect(0, 0, W, H); for (const [k, r] of [['#e2622a', 1], ['#f5a637', .66], ['#ffe79a', .34]]) { g.fillStyle = k; g.fill(gladka([[x, y - 26 * s * r, 1], [x + 9 * s * r, y - 6 * s * r], [x + 5 * s * r, y + 4], [x - 5 * s * r, y + 4], [x - 9 * s * r, y - 6 * s * r]])); } };
 const OBRAZKI = {
+  grzebien: rysujGrzebien,  
   hubertus(g) { niebo(g, '#7fa8c0', '#f0d8a0'); trawa(g, 150, '#b08a48'); for (let i = 0; i < 12; i++) kropka(g, (i * 67) % W, 152 + (i * 23) % 44, 7, 4, ['#c8562c', '#d9922e', '#b03a2c'][i % 3], i); plama(g, gladka([[70, 60], [96, 40], [150, 44], [206, 66], [246, 104], [258, 138, 1], [214, 134], [150, 116], [96, 96]]), '#e2702a', [70, 40, 188, 98], {z: 7, tusz: 2.8, cienK: '#9a3a2a'}); plama(g, gladka([[218, 82], [246, 104], [258, 138, 1], [214, 134], [204, 108]]), '#f6ead6', [204, 82, 54, 56], {z: 4, tusz: 2}); linia(g, [[70, 58], [52, 44]], 8, '#f4c95d'); for (const s of [-1, 1]) plama(g, elipsa(56 + s * 4, 46 + s * 13, 14, 8, s * .7), '#c0342c', [38, 24, 36, 44], {z: 3}); daj(g, 'podkowa', 84, 150, .5); },
   dwa_mosty(g) { niebo(g, '#6f8fb0', '#f0cfa6'); trawa(g, 104); for (const x of [92, 226]) { plama(g, gladka([[x - 26, 100, 1], [x + 26, 100, 1], [x + 46, 206, 1], [x - 46, 206, 1]]), '#5b8a8a', [x - 46, 100, 92, 104], {cienK: '#2f4a6a'}); plama(g, gladka([[x - 48, 146, 1], [x, 134], [x + 48, 146, 1], [x + 48, 158, 1], [x, 146], [x - 48, 158, 1]]), '#a8744a', [x - 48, 134, 96, 24]); for (const s of [-34, 34]) linia(g, [[x + s, 146], [x + s, 126]], 4, '#6b4630'); } },
   dwa_ognie(g) { niebo(g, '#1f2a55', '#46568a'); trawa(g, 84, '#2f4a4e'); g.fillStyle = '#3a5a86'; g.fillRect(0, 96, W, 66); for (let i = 0; i < 9; i++) linia(g, [[(i * 71) % 300, 104 + (i * 19) % 50], [(i * 71) % 300 + 24, 103 + (i * 19) % 50]], 1.5, '#9ab4d8'); trawa(g, 166, '#2f4a3e'); plomyk(g, 232, 86, .8); plomyk(g, 84, 168, 1.7); },

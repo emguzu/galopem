@@ -1,21 +1,21 @@
-
-
-
-
-
-
-
-
-
-
-
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 import * as T from '../lib/three.module.js';
 import {U} from './styl.js';
 const OX = 205, OY = 195, {sin, cos, PI, random, min, max, hypot, floor} = Math, los = (a, b) => a + random() * (b - a), kl = (v, a, b) => v < a ? a : v > b ? b : v;
 const PYL = 0, GRUDKA = 1, KRESKA = 2, ISKRA = 3, LISC = 4, BLYSK = 5, KRAG = 6, ZIEMIA = 7, WACHLARZ = 8, KOL = new Map(), barwa = k => { let q = KOL.get(k); if (!q) KOL.set(k, q = new T.Color(k)); return q; };
 
-
-const V_CZ = `attribute vec4 aP, aV, aR, aK; uniform float uT, uWys; uniform vec3 uSlonce; varying vec2 vU, vS; varying vec4 vK; varying vec3 vI;
+ 
+const V_CZ =  `attribute vec4 aP, aV, aR, aK; uniform float uT, uWys; uniform vec3 uSlonce; varying vec2 vU, vS; varying vec4 vK; varying vec3 vI;
 void main(){
   float t=uT-aP.w, f=t/max(aR.z,.001), typ=aR.w; gl_Position=vec4(2.,2.,2.,1.); if(t<0.||f>=1.||aR.z<=0.) return;
   float q=aK.w, zn=exp(-q*t), e=(1.-zn)/q, s=fract(sin(dot(aP.xzw,vec3(12.99,78.23,37.7)))*43758.5), r=max(0.,aR.x+aR.y*e); vec3 p=aP.xyz+aV.xyz*e, w=aV.xyz*zn; p.y-=aV.w*(t-e)/q; w.y-=aV.w*(1.-zn)/q;
@@ -31,7 +31,7 @@ void main(){
   }
   vU=u; vK=vec4(aK.rgb,f); vI=vec3(typ,s,smoothstep(1.3,2.5,-m.z)); gl_Position=projectionMatrix*m;
 }`;
-const F_CZ = `uniform sampler2D uPedzel; uniform vec3 uSwiatlo,uPolcien,uMgla,uEfB,uEfT,uEfG,uOpA,uOpB; varying vec2 vU, vS; varying vec4 vK; varying vec3 vI;
+const F_CZ =  `uniform sampler2D uPedzel; uniform vec3 uSwiatlo,uPolcien,uMgla,uEfB,uEfT,uEfG,uOpA,uOpB; varying vec2 vU, vS; varying vec4 vK; varying vec3 vI;
 void main(){
   float typ=vI.x, s=vI.y, f=vK.w, a=0., dod=0.; vec3 k=vec3(0.); vec2 u=vU; float d=length(u);
   if(typ>7.5){
@@ -58,8 +58,8 @@ void main(){
   gl_FragColor=vec4(gl_FragColor.rgb*a,a*(1.-dod));
 }`;
 
-
-
+ 
+ 
 class Gniazda {
   constructor(n, komorka, zasieg, blisko, ziarno) { Object.assign(this, {n, komorka, zasieg, blisko, ziarno, czas: 0}); this.G = Array.from({length: n}, () => ({k: null, a: 0, cel: 0})); }
   los(i, j, q) { const s = sin(i * 127.1 + j * 311.7 + q * 74.7 + this.ziarno) * 43758.5453; return s - floor(s); }
@@ -83,9 +83,9 @@ void main(){ vec3 c=gdzie.xyz+vec3(sin(uCzas*.05+los.x*30.)*3.,0.,cos(uCzas*.04+
 const F_PA = `uniform vec3 uMgla,uNDol; uniform float uPasma,uCzas; uniform sampler2D uPedzel; varying vec2 vU; varying float vA,vL;
 void main(){ vec4 n=texture2D(uPedzel,vec2(vU.x*.55+vL+uCzas*.0025,vU.y*.13+vL*3.)); float g=4.*vU.y*(1.-vU.y), b=smoothstep(0.,.3,vU.x)*smoothstep(1.,.7,vU.x), a=smoothstep(.45,1.1,n.a*.6+n.b*.45+g*.42)*smoothstep(0.,.35,vU.y)*smoothstep(1.,.5,vU.y+n.g*.18)*b*vA*uPasma*.85; if(a<.01) discard; gl_FragColor=vec4(mix(uMgla,uNDol,.3+.25*vU.y),1.);\n#include <colorspace_fragment>\ngl_FragColor.a=a; }`;
 
-const ILE = [{cz: .5, sn: 0, pa: 0, paOd: 9}, {cz: .75, sn: 3, pa: 4, paOd: .6}, {cz: 1, sn: 5, pa: 7, paOd: .05}];
+const ILE = [{cz: .5, sn: 0, pa: 0, paOd: 9}, {cz: .75, sn: 3, pa: 4, paOd: .6}, {cz: 1, sn: 5, pa: 7, paOd: .05}];  
 export class Klimat {
-  
+   
   constructor(scena, {grunt = () => 0, korony = null, jakosc = 1, n = 320} = {}) {
     Object.assign(this, {grunt, korony, n, i: 0, koniec: 0, brudne: false, O: [], oIsk: 0, oDr: 0, oSm: 0, oLi: 0, ile: 6, pal: null}); this.uT = {value: 0};
     const g = plyta(n), at = this.D = {}; for (const k of ['aP', 'aV', 'aR', 'aK']) { at[k] = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage); g.setAttribute(k, at[k]); }
@@ -97,36 +97,36 @@ export class Klimat {
     this.ustawJakosc(jakosc);
   }
   ustawJakosc(j) { this.J = ILE[kl(j | 0, 0, 2)]; }
-  
+   
   daj(typ, x, y, z, vx, vy, vz, {r = .15, dr = 0, t = .8, k = '#ffffff', g = 0, op = 2, j = 0} = {}) {
     const i = this.i = (this.i + 1) % this.n, D = this.D, c = barwa(k), q = 1 + (random() - .5) * j, T0 = this.uT.value; t *= los(.8, 1.2); D.aP.setXYZW(i, x - OX, z, OY - y, T0); D.aV.setXYZW(i, vx, vz, -vy, g); D.aR.setXYZW(i, r, dr, t, typ); D.aK.setXYZW(i, c.r * q, c.g * q, c.b * q, op); this.koniec = max(this.koniec, T0 + t); this.brudne = true;
   }
   _ile(n) { const v = n * this.J.cz; return floor(v) + (random() < v % 1 ? 1 : 0); }
-
-  
+   
+   
   blysk({x, y, z, sila = 1}, r = 1.2) { this.daj(BLYSK, x, y, z, 0, 0, 0, {r: r * (.7 + .5 * sila), t: .17}); }
-  
+   
   kreski({x, y, z, kat = 0, sila = 1, kolor = '#8a6a4a'}, ile = 6, tyl = false, jasne = false) { for (let i = this._ile(ile); i--;) { const a = tyl ? kat + PI + los(-.35, .35) : random() * 2 * PI, v = los(3, 6) * (.6 + sila * .6), w = tyl ? los(.1, .5) : los(.35, 1.1); this.daj(KRESKA, x + cos(a) * .5, y + sin(a) * .5, z + los(.1, .4), cos(a) * v * cos(w), sin(a) * v * cos(w), v * sin(w), {r: los(.35, .8) * (.6 + sila * .5), dr: .5, t: los(.2, .34), op: 5, k: jasne ? '#ffffff' : kolor}); } }
   grudki({x, y, z, kat = 0, v = 0, sila = 1}, ile = 10, tyl = 1) { for (let i = this._ile(ile); i--;) { const a = tyl ? kat + PI + los(-.8, .8) : random() * 2 * PI, s = los(.6, 3.2) * (.5 + sila * .7); this.daj(GRUDKA, x + los(-.2, .2), y + los(-.2, .2), z + .05, cos(a) * s + cos(kat) * v * .25, sin(a) * s + sin(kat) * v * .25, los(1.6, 5.6) * (.55 + sila * .5), {r: .026 + .085 * random() ** 2.4, t: los(.7, 1.1), g: 9.8, op: .35}); } }
   pyl({x, y, z, kat = 0, v = 0, sila = 1, kolor = '#c9b58c'}, ile = 8, tyl = 0, ziemi = 0, m = 1) { for (let i = this._ile(ile); i--;) { const a = tyl ? kat + PI + los(-.7, .7) : random() * 2 * PI, s = los(.6, 2.6) * (.5 + sila * .7) * m, zi = i < ile * ziemi; this.daj(zi ? ZIEMIA : PYL, x + cos(a) * .25, y + sin(a) * .25, z + .03, cos(a) * s + cos(kat) * v * .12, sin(a) * s + sin(kat) * v * .12, los(.2, 1.3) * sila * (zi ? 1.9 : 1) * (tyl ? m : 1), {r: los(.16, .27) * m, dr: los(.8, 1.4) * (.6 + sila * .4) * m, t: los(.7, 1.15) * (zi ? .65 : 1), k: kolor, op: 2.1, g: zi ? 3 : -.12, j: .25}); } }
   iskry({x, y, z}, ile = 6, sila = 1) { for (let i = 0; i < ile; i++) { const a = random() * 2 * PI, s = los(.05, .4) * sila; this.daj(ISKRA, x + cos(a) * .18, y + sin(a) * .18, z + los(0, .3), cos(a) * s, sin(a) * s, los(1.1, 2.1) * sila, {r: los(.016, .034), t: los(1.3, 2.3), k: random() < .3 ? '#ffd890' : '#ff8a30', g: -.25, op: .7}); } }
   liscie({x, y, z, kat = 0, v = 0}, ile = 2) { for (let i = this._ile(ile); i--;) { const b = random() < .5 ? -1 : 1, s = los(.6, 2.2); this.daj(LISC, x + los(-.4, .4), y + los(-.4, .4), z + .06, cos(kat) * v * .38 - sin(kat) * b * s, sin(kat) * v * .38 + cos(kat) * b * s, los(1.2, 3), {r: .06 + .12 * random() ** 3, t: los(1.3, 2.3), g: 2.6, op: 1.7}); } }
-
-  
+   
+   
   wachlarz({x, y, z, kat = 0, v = 0, kolor = '#8a6a4a'}, szer = 1.6, t = .5, strona = random() < .5 ? -1 : 1) { this.daj(WACHLARZ, x, y, z - .04, cos(kat) * v * .4, sin(kat) * v * .4, 0, {r: szer, dr: strona, t, k: kolor, op: 3}); }
-  
+   
   _mocny(e, r) { const t = this.uT.value; if ((e.sila ?? 0) < .7 || t - (this.tBl ?? -9) < 1.5) return; this.tBl = t; this.blysk(e, r); }
   wybicie(e) { const s = e.sila ?? .8, c = cos(e.kat || 0), n = sin(e.kat || 0), q = {...e, sila: s, x: e.x - c * .7, y: e.y - n * .7}; this._mocny({...q, z: q.z + .35}, 1.2); this.wachlarz({...q, x: e.x - c * .4, y: e.y - n * .4}, 1.15 + .5 * s, .46); this.pyl(q, 5 + 5 * s, 1, .3, 1.25); this.grudki(q, 9 + 8 * s, 1); this.kreski(q, 5 + 4 * s, true); if (this.lisciaste()) this.liscie(e, 3); }
   ladowanie(e) { const s = e.sila ?? .6, c = cos(e.kat || 0), n = sin(e.kat || 0), v = e.v || 0; this._mocny({...e, z: e.z + .2}, 1.35); this.daj(KRAG, e.x, e.y, e.z + .07, c * v * .3, n * v * .3, 0, {r: .6, dr: 4 + 4 * s, t: .4, k: e.kolor || '#c9b58c', op: 2.2}); if (s > .25) this.wachlarz({...e, x: e.x + c * .25, y: e.y + n * .25}, 1.2 + .65 * s, .42 + .14 * s); for (const b of [-1, 1]) this.pyl({...e, kat: (e.kat || 0) + b * 1.05, v: v * .4, sila: .4 + s * .7}, 2 + 4 * s, 1, .25, 1.05 + .2 * s); this.grudki({...e, sila: .4 + s * .8}, 5 + 12 * s, 1); this.kreski({...e, sila: s}, 2 + 6 * s, true); if (this.lisciaste()) this.liscie(e, 4 * s); }
   kopyto(e) { const v = e.v || 0; if (v < 2) return; const s = kl(v / 11, .2, 1); this.pyl({...e, sila: .35 + s * .45}, v > 7.5 ? 2 : 1, 1, .2, 1.1); if (v > 6) this.grudki({...e, sila: s * .75}, 1.8, 1); if (v > 4 && this.lisciaste()) this.liscie(e, .5); }
-  
+   
   drift(e, dt = 1 / 60) { const p = Math.abs(e.poslizg || 0) * min(1, (e.v || 0) / 5); if (p < .12) return; this.oDr += dt * (10 + 26 * p); while (this.oDr > 1) { this.oDr--; const b = Math.sign(e.bok ?? e.poslizg) || 1, q = {...e, kat: (e.kat || 0) - b * .9, x: e.x - cos(e.kat) * .7, y: e.y - sin(e.kat) * .7, sila: .5 + p * .6}, w = random(); w < .5 ? this.pyl(q, 1, 1, w < .16 ? 1 : 0) : w < .9 ? this.grudki(q, 1.4, 1) : this.kreski(q, 1, true); } }
   start(e) { this._mocny({sila: 1, ...e, x: e.x - cos(e.kat || 0), y: e.y - sin(e.kat || 0), z: e.z + .4}, 1.1); this.wachlarz({...e, x: e.x - cos(e.kat || 0) * .8, y: e.y - sin(e.kat || 0) * .8}, 1.5, .5); this.pyl({...e, sila: .9}, 14, 1, .4, 1.3); this.grudki({...e, sila: .8}, 9, 1); this.kreski({...e, sila: 1}, 6, true); }
   zdarzenie(e) { const t = e.typ || e.co; if (!['wybicie', 'ladowanie', 'kopyto', 'start'].includes(t)) return false; this[t](e); return true; }
-  
+   
   ognie(L) { this.O = L || []; }
   lisciaste() { return U.uOpad.value > .3; }
-  
+   
   przeskok() { this.sn.G.odNowa(); this.pa.G.odNowa(); this.skok = true; }
   aktualizuj(dt, kamera, g) {
     const t = this.uT.value += dt, x = g?.x ?? kamera.position.x + OX, y = g?.y ?? OY - kamera.position.z;

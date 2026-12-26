@@ -1,7 +1,7 @@
-
-
-
-
+ 
+ 
+ 
+ 
 import * as T from '../../lib/three.module.js';
 import * as S from '../styl.js';
 export const TYP = {poswiata: 0, plomien: 1, odbicie: 2, plamka: 3, krag: 4, zar: 5, dym: 6};
@@ -39,7 +39,7 @@ export class Swiatla {
     m.frustumCulled = false; m.renderOrder = 13; m.userData.styl = false; m.name = 'swiatla_opowiesci'; m.visible = false; scena.add(m); this.n = 0; this.C = new Float32Array(CZ * 12); this.cn = 0; this.kk = new T.Color(); this.pam = new Map(); this.kam = new T.Vector3(); this.prz = new T.Vector3(); this.skala = 1; this.zyje = 0;
   }
   od(kam) { this.n = 0; kam.getWorldPosition(this.kam); kam.getWorldDirection(this.prz); }
-  
+   
   widac(x, y, z, r) { const a = x - this.kam.x, b = y - this.kam.y, c = z - this.kam.z; return a * this.prz.x + b * this.prz.y + c * this.prz.z > -r; }
   dodaj(t, x, y, z, w, h, r, g, b, a, f = 0) { const i = this.n; if (i >= MAX) return; this.n++; const [G, W, K] = this.A, j = i * 4, u = i * 3; G.array[u] = x; G.array[u + 1] = y; G.array[u + 2] = z; W.array[j] = w; W.array[j + 1] = h; W.array[j + 2] = t; W.array[j + 3] = f; K.array[j] = r; K.array[j + 1] = g; K.array[j + 2] = b; K.array[j + 3] = a; }
   kolor(hex) { let k = this.pam.get(hex); if (!k) { this.kk.set(hex); this.pam.set(hex, k = [this.kk.r, this.kk.g, this.kk.b]); } return k; }
@@ -49,7 +49,7 @@ export class Swiatla {
     const C = this.C, wi = S.U.uWiatr.value, L = this.KL; this.zyje = 0; if (L) for (let i = 0; i < CZ * 12; i += 12) {
       if (C[i + 6] <= 0) continue; C[i + 6] -= dt; const u = Math.max(0, C[i + 6] / C[i + 7]), t = C[i + 9], k = L[C[i + 10]], w = C[i + 8]; this.zyje++;
       if (t === 0) { C[i + 3] += (wi.x * wi.z * 1.2 - C[i + 3]) * dt; C[i + 5] += (wi.y * wi.z * 1.2 - C[i + 5]) * dt; C[i + 4] += (.5 - C[i + 4]) * dt; } else if (t === 3) { C[i + 3] += wi.x * wi.z * dt * .6; C[i + 5] += wi.y * wi.z * dt * .6; } else C[i + 4] += KAPIE * dt;
-      C[i] += C[i + 3] * dt; C[i + 1] += C[i + 4] * dt; C[i + 2] += C[i + 5] * dt; if (!this.widac(C[i], C[i + 1], C[i + 2], -1.1)) continue;
+      C[i] += C[i + 3] * dt; C[i + 1] += C[i + 4] * dt; C[i + 2] += C[i + 5] * dt; if (!this.widac(C[i], C[i + 1], C[i + 2], -1.1)) continue;  
       if (t === 3) this.dodaj(TYP.dym, C[i], C[i + 1], C[i + 2], w * (2.2 - u * 1.4), w * (2.2 - u * 1.4), k[0], k[1], k[2], Math.min(1, u * 1.6) * Math.min(1, (1 - u) * 6) * .5, i + u * 1.2); else if (t === 0) this.dodaj(TYP.plamka, C[i], C[i + 1], C[i + 2], w * (.4 + u), w * (.4 + u), k[0], k[1], k[2], -Math.min(1, u * 2.4) * 1.3); else this.dodaj(TYP.plamka, C[i], C[i + 1], C[i + 2], w * (t === 1 ? 1.5 : 1), w * (t === 1 ? .7 : 1.3), k[0], k[1], k[2], Math.min(1, u * 4));
     }
   }

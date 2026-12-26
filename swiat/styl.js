@@ -1,15 +1,15 @@
-
-
-
+ 
+ 
+ 
 import * as T from '../lib/three.module.js';
 import {gotowiec, klucz} from './wypiek.js';
 export const PALETY = await (await fetch(new URL('palety.json', import.meta.url))).json(); delete PALETY._opis;
 
-
+ 
 const losy = z => () => (z = Math.imul(z, 48271) % 2147483647, (z & 0x7fffffff) / 2147483647);
 const plotno = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', {willReadFrequently: true})]; };
-
-
+ 
+ 
 function rysujPedzel(N = 512) {
   const los = losy(41), out = new Uint8Array(N * N * 4);
   const warstwa = (rysuj, k) => {
@@ -41,31 +41,31 @@ function zrobPedzel(N = 512) {
   const t = new T.DataTexture(pedzelDane(), N, N, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
 let kepa;
-
+ 
 export function teksturaLisci() {
   if (kepa) return kepa; const N = 256, [, g] = plotno(N), los = losy(77);
   for (let i = 0; i < 150; i++) {
     const f = i / 150, a = los() * 6.283, r = Math.sqrt(los()) * N * .37 * (1.12 - f * .25), j = 168 + f * 60 + los() * 28 | 0, L = 13 + los() * 12, W = 5 + los() * 5;
     g.save(); g.translate(N / 2 + Math.cos(a) * r, N / 2 + Math.sin(a) * r); g.rotate(a + (los() - .5) * 1.8); g.fillStyle = `rgb(${j},${j},${j})`; g.beginPath(); g.moveTo(-L, 0); g.quadraticCurveTo(0, -W * 1.6, L, 0); g.quadraticCurveTo(0, W * 1.6, -L, 0); g.fill(); g.restore();
   }
-  const d = g.getImageData(0, 0, N, N).data; for (let i = 0; i < N * N; i++) if (!d[i * 4 + 3]) d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 190;
+  const d = g.getImageData(0, 0, N, N).data; for (let i = 0; i < N * N; i++) if (!d[i * 4 + 3]) d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 190;  
   kepa = new T.DataTexture(new Uint8Array(d.buffer), N, N, T.RGBAFormat); kepa.colorSpace = T.SRGBColorSpace; kepa.magFilter = T.LinearFilter; kepa.minFilter = T.LinearMipmapLinearFilter; kepa.generateMipmaps = true; kepa.anisotropy = 2; kepa.needsUpdate = true; return kepa;
 }
 
-
+ 
 const LAMP = 4, K = () => ({value: new T.Color()}), F = (v = 0) => ({value: v});
 export const U = {
   uPedzel: {value: zrobPedzel()}, uCzas: F(), uSlonce: {value: new T.Vector3(.4, .6, .5)}, uSwiatlo: K(), uPolcien: K(), uCienG: K(), uCienD: K(), uMono: F(.2), uObrys: K(),
   uNGora: K(), uNSrodek: K(), uNDol: K(), uPoswiata: K(), uPoswMoc: F(1), uChm: K(), uChmC: K(), uChmIle: F(.5), uGwiazdy: F(), uTarcza: F(1),
   uMgla: K(), uMglaP: {value: new T.Vector4()}, uMglaY: F(), uLisA: K(), uLisB: K(), uLisC: K(), uLisMoc: F(), uTrawa: K(), uTrawaMoc: F(), uOkna: K(), uSnopy: K(), uPyl: K(), uOpA: K(), uOpB: K(), uOpad: F(), uWodaP: K(), uWodaG: K(), uBlask: F(1), uNasyc: F(1), uT0: K(), uT1: K(), uT2: K(), uTon: {value: new T.Vector4(.5, 1.2, .16, 1)}, uGleb: F(.6), uDroga: F(.25), uBohater: {value: new T.Vector4(.7,.4,1.,.35)}, uWin: {value: new T.Vector4(.5, .5, .5, 1)}, uEkran: {value: new T.Vector3(1/1344, 1/756, 1)}, uTarczaR: F(.9984), uCiag: F(0), uPlamy: F(0), uTarczaK: K(), uSmugi: F(1.2), uPasma: F(0), uEfB: K(), uEfT: K(), uEfG: K(), uKresk: F(0), uSnIle: F(0), uZnak: F(.2),
-  uJezP: {value: new T.Vector4(0, -999, 0, 0)}, uJezK: {value: new T.Vector3(1, 0, 0)},
-  uWiatr: {value: new T.Vector3(.8, .6, 1)},
+  uJezP: {value: new T.Vector4(0, -999, 0, 0)}, uJezK: {value: new T.Vector3(1, 0, 0)},  
+  uWiatr: {value: new T.Vector3(.8, .6, 1)},  
   uPoszarp: F(1), uDetal: F(1), uCienZasieg: F(140), uLampN: F(0),
   uLampP: {value: Array.from({length: LAMP}, () => new T.Vector4(0, -999, 0, 1))}, uLampK: {value: Array.from({length: LAMP}, () => new T.Color(0))},
 };
-
+ 
 const kol = (c, m = 1) => new T.Color(c).multiplyScalar(m);
-const TON0 = {ciemny: '#1c1a22', sredni: '#7a7068', jasny: '#f0e4cc', sila: 0, kontrast: 1, os: .2, jasnosc: 1, winieta: [.5, .5, 0, 1], bohater: [0, 1, 1, 1]}; // palety bez 'ton' (stajnia, opowiesc) wygladaja jak dawniej
+const TON0 = {ciemny: '#1c1a22', sredni: '#7a7068', jasny: '#f0e4cc', sila: 0, kontrast: 1, os: .2, jasnosc: 1, winieta: [.5, .5, 0, 1], bohater: [0, 1, 1, 1]};  
 function przelicz(p) { p = {...p, ton: {...TON0, ...p.ton}};
   const a = p.slonce.az * Math.PI / 180, h = p.slonce.wys * Math.PI / 180, n = p.niebo, m = p.mgla;
   return {
@@ -81,30 +81,30 @@ function przelicz(p) { p = {...p, ton: {...TON0, ...p.ton}};
 }
 let cel = null, zrodlo = null, przejscie = null;
 const zdjecie = () => { const o = {}; for (const k in cel.p) { const v = U[k].value; o[k] = v?.clone ? v.clone() : v; } return o; };
-
+ 
 function lukiem(a, b, t, v) { const A = Math.atan2(a.x, -a.z), h = Math.asin(a.y) * (1 - t) + Math.asin(b.y) * t; let d = Math.atan2(b.x, -b.z) - A; d -= Math.round(d / 6.28318531) * 6.28318531; const q = A + d * t; v.set(Math.sin(q) * Math.cos(h), Math.sin(h), -Math.cos(q) * Math.cos(h)); }
 let JAKOSC = 'wysoka';
-
+ 
 export function ustawPalete(nazwa, t = 1, zNazwy) {
   const dane = typeof nazwa === 'string' ? PALETY[nazwa] : nazwa; if (!dane) throw new Error('Nie ma palety: ' + nazwa);
   if (!cel || cel.nazwa !== nazwa) { const p = przelicz(dane); zrodlo = cel ? zdjecie() : p; cel = {nazwa, p, L: dane.lampy}; }
   if (zNazwy) zrodlo = przelicz(PALETY[zNazwy]);
   t = Math.max(0, Math.min(1, t));
   for (const k in cel.p) { const a = zrodlo[k], b = cel.p[k], u = U[k]; if (typeof b === 'number') u.value = a + (b - a) * t; else { u.value.copy(a).lerp(b, t); if (k === 'uSlonce') lukiem(a, b, t, u.value); } }
-  if (t > 0 && t < 1) { const d = Math.acos(Math.max(-1, Math.min(1, zrodlo.uSlonce.dot(cel.p.uSlonce)))); U.uTarcza.value *= 1 - Math.sin(Math.PI * t) * Math.min(1, Math.max(0, d - .15) * 1.6); }
+  if (t > 0 && t < 1) { const d = Math.acos(Math.max(-1, Math.min(1, zrodlo.uSlonce.dot(cel.p.uSlonce)))); U.uTarcza.value *= 1 - Math.sin(Math.PI * t) * Math.min(1, Math.max(0, d - .15) * 1.6); }  
   if (JAKOSC === 'niska') U.uWin.value.set(.5, .5, 0, 1);
   odswiezSwiatla(); return nazwa;
 }
-
+ 
 export function przejdzDo(nazwa, sekundy = 4) { if (cel?.nazwa === nazwa) return; ustawPalete(nazwa, 0); przejscie = {nazwa, s: sekundy, t: 0}; }
 export const paletaTeraz = () => cel?.nazwa;
 const _lk = new T.Color();
-
+ 
 export function lampa(i, poz, kolor = '#ff9a3c', promien = 12, moc = 2) { if (!poz || !moc) { U.uLampK.value[i].setRGB(0, 0, 0); U.uLampN.value = U.uLampK.value.reduce((n, k, j) => k.r + k.g + k.b > 0 ? j + 1 : n, 0); return; } const L = cel?.L; U.uLampP.value[i].set(poz.x, poz.y, poz.z, promien * (L?.promien ?? 1)); U.uLampK.value[i].set(kolor); if (L) U.uLampK.value[i].lerp(_lk.set(L.kolor), L.ciag); U.uLampK.value[i].multiplyScalar(moc * (L?.moc ?? 1)); U.uLampN.value = U.uLampK.value.reduce((n, k, j) => k.r + k.g + k.b > 0 ? j + 1 : n, 0); }
 
-
+ 
 const G_UNI = Object.entries(U).filter(([k]) => !['uLampP', 'uLampK', 'uPedzel'].includes(k)).map(([k, {value: v}]) => `uniform ${typeof v === 'number' ? 'float' : v.isColor || v.isVector3 ? 'vec3' : 'vec4'} ${k};`).join('\n') + '\nuniform sampler2D uPedzel;';
-const G_NIEBO = `
+const G_NIEBO =  `
 vec3 nieboGrad(vec3 d){
   float h=max(d.y,0.); vec3 k=mix(uNDol,uNSrodek,smoothstep(0.,.22,h)); k=mix(k,uNGora,smoothstep(.16,.75,h));
   float s=max(dot(d,uSlonce),0.), s2=s*s, s4=s2*s2, s8=s4*s4, s32=s8*s8; s32*=s32; return k+uPoswiata*uPoswMoc*(s4*s2*.22+s32*s8*.3);
@@ -132,21 +132,21 @@ vec3 zamglij(vec3 k, vec3 P){
   o=1.-exp(-o); if(o<.003) return k;
   vec3 km=mix(uMgla,nieboGrad(normalize(vec3(r.x,max(r.y,0.)*.6+.02,r.z))),smoothstep(60.,420.,d)*.85+.15); return mix(k,km,o);
 }`;
-const G_WIATR = `
+const G_WIATR =  `
 vec3 podmuch(vec3 p, float w, vec3 faza){
   float f=dot(faza.xz,uWiatr.xy)*.12, s=sin(uCzas*1.1-f)*.6+sin(uCzas*2.3-f*2.1+faza.x)*.25+.35, d=uWiatr.z*w*.28; vec2 k=uWiatr.xy*s*uWiatr.z*w;
   return p+vec3(k.x+sin(uCzas*5.1+p.x*2.7+p.y*3.1)*d*.35, -abs(s)*w*.12*uWiatr.z+sin(uCzas*4.3+p.z*2.9+p.x)*d*.25, k.y+cos(uCzas*4.7+p.z*2.3+p.y*2.7)*d*.35);
 }`;
 const v3 = x => (Math.round(x * 1e4) / 1e4).toFixed(4);
 
-
+ 
 const W_NAGL = `varying vec3 vPed; varying vec3 vSw; varying float vLos;
 uniform vec3 uWiatr; uniform float uCzas;
 #ifdef KONTUR
 attribute vec3 nKontur; uniform float uGrubosc;
 #endif
 ${G_WIATR}`;
-const W_POZ = `
+const W_POZ =  `
 vec4 pSw=vec4(transformed,1.);
 #ifdef USE_BATCHING
 pSw=batchingMatrix*pSw;
@@ -180,8 +180,8 @@ float gr=uGrubosc/.015*od*.0075*min(1.,1.3*projectionMatrix[1][1]/projectionMatr
 #endif
 vSw=pSw.xyz; vec4 mvPosition=viewMatrix*pSw; gl_Position=projectionMatrix*mvPosition;`).replace('#include <worldpos_vertex>', 'vec4 worldPosition=pSw;');
 
-
-const F_KOD = `
+ 
+const F_KOD =  `
 uniform vec3 diffuse; uniform vec3 emissive; uniform float opacity; uniform float uRim;
 varying vec3 vPed; varying vec3 vSw; varying float vLos; varying vec3 vViewPosition;
 ${G_UNI}
@@ -374,23 +374,18 @@ void main(){
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
-const F_KONTUR = `uniform vec3 diffuse; varying vec3 vPed; varying vec3 vSw; varying float vLos; ${G_UNI}
+const F_KONTUR =  `uniform vec3 diffuse; varying vec3 vPed; varying vec3 vSw; varying float vLos; ${G_UNI}
 #include <common>
 ${G_NIEBO}
 void main(){ if(texture2D(uPedzel,vPed.xy*1.3+vPed.z*.7).r<PRZERWY) discard; gl_FragColor=vec4(zamglij(diffuse,vSw),1.);
 #include <colorspace_fragment>
 }`;
 
-
+ 
 let STYL = 'A', atm = null, SL = null; const KONTURY = new Set(), ZBIOR = new Set(), PAMIEC = new Map();
 const wiatrDef = w => w ? {WIATR: v3(w.sila), WIATR_OD: v3(w.od), WIATR_DO: v3(w.do)} : {};
-/**
- * malowany(o) -> MeshLambertMaterial z malowanym shaderem (mapa, kolory wierzcholkow, instancje, kosci, morfy, cienie dzialaja jak w three).
- * o: map, color, vertexColors, side, transparent, opacity, depthWrite, alphaTest, flatShading, name... (jak w MeshLambertMaterial) oraz:
- *  wind: true | sila (0-1) | {sila, od, do}   ugiecie rosnie od wysokosci 'od' do 'do' w ukladzie obiektu (m)
- *  rim: 0-1 swiatlo obrysowe;  przestrzen: 'swiat' (domyslnie) | 'obiekt' (wszystko, co sie rusza);  skala: mnoznik wspolrzednych pedzla dla 'obiekt'
- *  liscie: true  barwy z palety (pora roku), przeswit slonca;  ziemia: true  trawa i piach;  szklo: true  odbicie nieba, swiatlo w oknach noca
- */
+
+
 export function malowany(o = {}) {
   const {wind = 0, rim = 0, przestrzen = 'swiat', skala = 1, liscie = false, ziemia = false, szklo = false, przeswit = liscie ? .9 : 0, ...r} = o;
   const w = {sila: .35, od: 0, do: 3, ...(typeof wind === 'number' ? {sila: wind} : wind === true ? {} : wind)}, jest = w.sila > 0 ? w : null;
@@ -398,22 +393,19 @@ export function malowany(o = {}) {
   const m = new T.MeshLambertMaterial(r), d = m.defines = {...wiatrDef(jest)};
   if (przestrzen === 'obiekt') d.PED_OBIEKT = v3(skala); if (liscie) d.LISCIE = 1; if (ziemia) d.ZIEMIA = 1; if (szklo) d.SZKLO = 1; if (jest) d.BEZ_ODWR = 1; if (o.czytelne ?? /^(miejsca|znak|tyczki|tablic)/.test(r.name || '')) d.CZYTELNE = 1; if (przeswit) d.PRZESWIT = v3(przeswit); if (m.alphaToCoverage) d.PLYNNA_ALFA = 1;
   Object.assign(m.userData, {malowany: true, wiatr: jest, rim: {value: rim}, opcje: o}); ustawDef(m); ZBIOR.add(m); m.addEventListener('dispose', () => ZBIOR.delete(m));
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, U, {uRim: m.userData.rim}); s.vertexShader = latajWierzcholki(s.vertexShader); s.fragmentShader = F_KOD; }; m.customProgramCacheKey = () => 'malowany';
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U, {uRim: m.userData.rim}); s.vertexShader = latajWierzcholki(s.vertexShader); s.fragmentShader = F_KOD; }; m.customProgramCacheKey = () => 'malowany';  
   return m;
 }
 function ustawDef(m) { const d = m.defines; delete d.STYL_B; delete d.STYL_C; if (STYL !== 'A') d['STYL_' + STYL] = 1; if (JAKOSC === 'niska') d.TANIO = 1; else delete d.TANIO; m.needsUpdate = true; }
-/** 'A' malowane swiatlo, 'B' komiks z kreskowaniem, 'C' miniaturowa makieta. B i C wymagaja klasy Obraz (kontur / rozmycie). */
+ 
 export function ustawStyl(s) { STYL = s; for (const m of ZBIOR) ustawDef(m); for (const q of KONTURY) { const k = q.deref(); if (k) k.visible = s !== 'C'; else KONTURY.delete(q); } if (atm) { atm.niebo.material.defines.STYL = {A: 0, B: 1, C: 2}[s]; atm.niebo.material.needsUpdate = true; } }
-/** 'wysoka' = trzy rzuty pedzla, 'niska' = jeden rzut i jedna probka cienia (starsze telefony), bez winiety, plam slonca i kreskowania. Palety, mgla, glebia cienia i swiatlo bohatera zostaja zawsze. */
+ 
 export function ustawJakosc(j) { JAKOSC = j; for (const m of ZBIOR) ustawDef(m); if (cel) { if (j === 'niska') U.uWin.value.set(.5, .5, 0, 1); else U.uWin.value.copy(cel.p.uWin); } }
-
+ 
 export function glebia(m) {
   const q = new T.MeshDepthMaterial({depthPacking: T.RGBADepthPacking, map: m.alphaTest ? m.map : null, alphaTest: m.alphaTest ? .4 : 0, side: T.DoubleSide}); q.defines = wiatrDef(m.userData.wiatr);
   q.onBeforeCompile = s => { Object.assign(s.uniforms, {uWiatr: U.uWiatr, uCzas: U.uCzas}); s.vertexShader = latajWierzcholki(s.vertexShader); }; q.customProgramCacheKey = () => 'malowanyGlebia'; return q;
 }
-
-
-
 
 
 export function przemaluj(scena, {rim = .25, dla} = {}) {
@@ -430,11 +422,11 @@ export function przemaluj(scena, {rim = .25, dla} = {}) {
     q.material = wiele ? nowe : nowe[0]; if (q.castShadow && nowe[0]?.userData.wiatr) q.customDepthMaterial ||= glebia(nowe[0]);
   }); return n;
 }
-
+ 
 export function odmaluj(scena) { scena.traverse(q => { if (!q.isMesh || Array.isArray(q.material)) return; const z = q.userData.bylo || q.material.userData.zrodlo; if (z) { q.material = z; delete q.userData.bylo; } }); }
 
-
-
+ 
+ 
 export function kontur(siatka, {grubosc = .018, kolor = '#1c1218', przerwy = .06} = {}) {
   const g = siatka.geometry; if (!g.attributes.nKontur) {
     const p = g.attributes.position, n = g.attributes.normal, M = new Map(), kl = i => `${Math.round(p.getX(i) * 2e3)},${Math.round(p.getY(i) * 2e3)},${Math.round(p.getZ(i) * 2e3)}`, a = new Float32Array(p.count * 3);
@@ -443,14 +435,14 @@ export function kontur(siatka, {grubosc = .018, kolor = '#1c1218', przerwy = .06
   const zr = siatka.material.defines || {}, m = new T.MeshLambertMaterial({color: kolor, side: T.BackSide}), gr = {value: grubosc}; m.defines = {KONTUR: 1, PRZERWY: v3(przerwy), ...wiatrDef(siatka.material.userData?.wiatr), ...(zr.PED_OBIEKT ? {PED_OBIEKT: zr.PED_OBIEKT} : {})}; m.userData.malowany = true;
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U, {uGrubosc: gr}); s.vertexShader = latajWierzcholki(s.vertexShader); s.fragmentShader = F_KONTUR; }; m.customProgramCacheKey = () => 'malowanyKontur';
   let k; if (siatka.isSkinnedMesh) { k = new T.SkinnedMesh(g, m); k.bind(siatka.skeleton, siatka.bindMatrix); } else if (siatka.isInstancedMesh) { k = new T.InstancedMesh(g, m, siatka.count); k.instanceMatrix = siatka.instanceMatrix; } else k = new T.Mesh(g, m);
-  if (siatka.morphTargetInfluences) { k.morphTargetInfluences = siatka.morphTargetInfluences; k.morphTargetDictionary = siatka.morphTargetDictionary; } k.userData.kontur = true; k.userData.grubosc = gr; k.frustumCulled = siatka.frustumCulled; k.name = 'kontur'; k.visible = STYL !== 'C'; KONTURY.add(new WeakRef(k));  siatka.add(k); return k;
+  if (siatka.morphTargetInfluences) { k.morphTargetInfluences = siatka.morphTargetInfluences; k.morphTargetDictionary = siatka.morphTargetDictionary; } k.userData.kontur = true; k.userData.grubosc = gr; k.frustumCulled = siatka.frustumCulled; k.name = 'kontur'; k.visible = STYL !== 'C'; KONTURY.add(new WeakRef(k));   siatka.add(k); return k;
 }
 
-
+ 
 let woda;
-
+ 
 export function malowanaWoda() {
-  return woda ||= new T.ShaderMaterial({name: 'malowanaWoda', userData: {malowany: true}, uniforms: U, side: T.DoubleSide, vertexShader: 'varying vec3 vSw; void main(){ vec4 p=modelMatrix*vec4(position,1.); vSw=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }', fragmentShader: `varying vec3 vSw; ${G_UNI}\n${G_NIEBO}
+  return woda ||= new T.ShaderMaterial({name: 'malowanaWoda', userData: {malowany: true}, uniforms: U, side: T.DoubleSide, vertexShader: 'varying vec3 vSw; void main(){ vec4 p=modelMatrix*vec4(position,1.); vSw=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }', fragmentShader:  `varying vec3 vSw; ${G_UNI}\n${G_NIEBO}
 void main(){
   vec3 d=vSw-cameraPosition; float od=length(d); vec3 V=-d/od; float t=uCzas*.02; vec2 p=vSw.xz;
   vec4 a=texture2D(uPedzel,p*vec2(.045,.11)+vec2(t,t*.6))-.5, b=texture2D(uPedzel,p*vec2(.013,.03)-vec2(t*.4,t*.25))-.5; float fala=mix(a.g,b.g,smoothstep(20.,160.,od)), zan=1.-smoothstep(150.,900.,od);
@@ -463,9 +455,9 @@ void main(){
 }`});
 }
 
-
+ 
 function odswiezSwiatla() { if (!SL) return; SL.color.copy(U.uSwiatlo.value); atm.hemi.color.copy(U.uCienG.value); atm.hemi.groundColor.copy(U.uCienD.value); }
-const F_NIEBO = `varying vec3 vD; ${G_UNI}\n${G_NIEBO}
+const F_NIEBO =  `varying vec3 vD; ${G_UNI}\n${G_NIEBO}
 void main(){
   vec3 d=normalize(vD); float az=atan(d.x,d.z); vec4 p=texture2D(uPedzel,vec2(az*.9549297,d.y*1.7))-.5;
 
@@ -496,21 +488,21 @@ void main(){ vec3 B=vec3(36.,16.,36.); float f=uCzas*(.5+los.w*.7); vec3 p=los.x
  { vec3 g=p+cameraPosition-uJezP.xyz; float w=dot(g,uJezK)/max(dot(uJezK,uJezK),.01); g-=uJezK*clamp(w,-.45,0.); float s=uJezP.w*exp(-dot(g,g)*.22); p+=normalize(g*vec3(1.,.3,1.)+vec3(.01))*s*1.5+vec3(0.,s*.9,0.)+uJezK*s*.12; }
  vec3 l=ob(normalize(los.xyz-.49),f*2.6+los.w*30.)*position*(.11+.34*pow(los.w,6.))*step(los.w*.98,uOpad)*smoothstep(2.,4.,od)*smoothstep(18.,13.,od); vL=position.xy; vT=los.y+l.y*2.; vSw=p+cameraPosition+l; gl_Position=projectionMatrix*viewMatrix*vec4(vSw,1.); }`;
 let coIle = 2, licznik = 0;
-
+ 
 export function atmosfera(scena, {zasieg = 70, mapaCienia = 2048, pyl = 260, opad = 140, wylaczInne = true, cienCo = 2} = {}) {
   if (atm) return atm; coIle = cienCo; if (wylaczInne) scena.traverse(q => { if (q.isLight) q.visible = false; }); scena.fog = null; scena.background = null;
   const dodaj = (m, nazwa, rz) => { m.frustumCulled = false; m.renderOrder = rz; m.userData.styl = false; m.name = nazwa; scena.add(m); return m; }, KON = '\n#include <colorspace_fragment>\n}';
-  const niebo = dodaj(new T.Mesh(new T.IcosahedronGeometry(1, 4), new T.ShaderMaterial({name: 'malowaneNiebo', uniforms: U, defines: {STYL: {A: 0, B: 1, C: 2}[STYL]}, side: T.BackSide, depthWrite: false, vertexShader: 'varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=p.xyww; }', fragmentShader: F_NIEBO})), 'niebo', 5);
-  const wym = new T.Vector2(); niebo.onBeforeRender = r => { r.getDrawingBufferSize(wym); U.uEkran.value.set(1 / wym.x, 1 / wym.y, 1); };
+  const niebo = dodaj(new T.Mesh(new T.IcosahedronGeometry(1, 4), new T.ShaderMaterial({name: 'malowaneNiebo', uniforms: U, defines: {STYL: {A: 0, B: 1, C: 2}[STYL]}, side: T.BackSide, depthWrite: false, vertexShader: 'varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=p.xyww; }', fragmentShader: F_NIEBO})), 'niebo', 5);  
+  const wym = new T.Vector2(); niebo.onBeforeRender = r => { r.getDrawingBufferSize(wym); U.uEkran.value.set(1 / wym.x, 1 / wym.y, 1); };  
   SL = new T.DirectionalLight('#fff', 2); SL.castShadow = true; SL.shadow.mapSize.set(mapaCienia, mapaCienia); Object.assign(SL.shadow.camera, {left: -zasieg, right: zasieg, top: zasieg, bottom: -zasieg, near: 1, far: 420}); SL.shadow.bias = -.0012; SL.shadow.normalBias = .09; U.uCienZasieg.value = zasieg * 2; SL.name = 'slonceMalowane'; SL.shadow.autoUpdate = false; SL.shadow.needsUpdate = true;
-  const hemi = new T.HemisphereLight('#fff', '#888', 2.4); scena.add(SL, SL.target, hemi);
+  const hemi = new T.HemisphereLight('#fff', '#888', 2.4); scena.add(SL, SL.target, hemi);  
   const los = losy(5), pg = new T.BufferGeometry(), wsp = {uniforms: U, transparent: true, depthWrite: false}; pg.setAttribute('position', new T.BufferAttribute(Float32Array.from({length: pyl * 3}, los), 3));
   const py = dodaj(new T.Points(pg, new T.ShaderMaterial({...wsp, vertexShader: V_PYL, blending: T.AdditiveBlending, fragmentShader: `uniform vec3 uPyl; varying float vA; void main(){ gl_FragColor=vec4(uPyl*vA*smoothstep(.5,.1,length(gl_PointCoord-.5))*.6,1.);${KON}`})), 'pyl', 20);
   const lg = new T.InstancedBufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute([-.5, -.26, .05, .5, -.26, .05, .5, .26, 0, -.5, .26, 0], 3)); lg.setIndex([0, 1, 2, 0, 2, 3]); lg.setAttribute('los', new T.InstancedBufferAttribute(Float32Array.from({length: opad * 4}, los), 4)); lg.instanceCount = opad;
   const op = dodaj(new T.Mesh(lg, new T.ShaderMaterial({uniforms: U, side: T.DoubleSide, vertexShader: V_OPAD, fragmentShader: `varying vec2 vL; varying float vT; varying vec3 vSw; ${G_UNI}\n${G_NIEBO}\nvoid main(){ if(abs(vL.y)>.25*(1.-4.*vL.x*vL.x)*(.82+.18*cos(vL.x*22.))) discard; vec3 a=mix(uOpA,uOpB,clamp(vT,0.,1.)); gl_FragColor=vec4(zamglij(a*(gl_FrontFacing?uSwiatlo:uPolcien),vSw),1.);${KON}`})), 'opad', 0);
   atm = {niebo, slonce: SL, pyl: py, opad: op, hemi}; odswiezSwiatla(); return atm;
 }
-
+ 
 export function snopy(punkty, {dlugosc = 16, szerokosc = 2.6} = {}) {
   const g = new T.InstancedBufferGeometry(), a = new Float32Array(punkty.length * 4), los = losy(9); g.setAttribute('position', new T.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); punkty.forEach((p, i) => a.set([p.x, p.y, p.z, .5 + los()], i * 4)); g.setAttribute('gdzie', new T.InstancedBufferAttribute(a, 4)); g.instanceCount = punkty.length;
   const m = new T.Mesh(g, new T.ShaderMaterial({uniforms: {...U, uDl: {value: dlugosc}, uSz: {value: szerokosc}}, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending,
@@ -519,18 +511,18 @@ export function snopy(punkty, {dlugosc = 16, szerokosc = 2.6} = {}) {
   m.frustumCulled = false; m.renderOrder = 15; m.userData.styl = false; m.name = 'snopy'; return m;
 }
 const _p = new T.Vector3(), _q = new T.Quaternion(), _qi = new T.Quaternion(), _m = new T.Matrix4(), _o = new T.Vector3(), _z = new T.Vector3();
-
+ 
 export function aktualizuj(dt, kamera, celCienia) {
   U.uCzas.value += dt; if (przejscie) { przejscie.t = Math.min(1, przejscie.t + dt / przejscie.s); const t = przejscie.t; if (przejscie.nazwa !== cel.nazwa) przejscie = null; else { ustawPalete(przejscie.nazwa, t * t * (3 - 2 * t)); if (t >= 1) przejscie = null; } }
   if (!SL || !kamera) return; const z = U.uCienZasieg.value, s = U.uSlonce.value;
   if (celCienia) _p.copy(celCienia); else { kamera.getWorldDirection(_p); _p.y = 0; _p.normalize().multiplyScalar(z * .32).add(kamera.getWorldPosition(_o)); }
   _q.setFromRotationMatrix(_m.lookAt(s, _z, T.Object3D.DEFAULT_UP)); _qi.copy(_q).invert(); const tx = z / SL.shadow.mapSize.x; _p.applyQuaternion(_qi); _p.x = Math.round(_p.x / tx) * tx; _p.y = Math.round(_p.y / tx) * tx; _p.applyQuaternion(_q); SL.target.position.copy(_p); SL.position.copy(_p).addScaledVector(s, 200); SL.target.updateMatrixWorld(); if (licznik++ % coIle === 0) SL.shadow.needsUpdate = true;
 }
-
+ 
 export const odswiezCien = () => { licznik = 0; if (SL) SL.shadow.needsUpdate = true; };
 
-
-
+ 
+ 
 export function geoKorony(kule, karty = 26, {ziarno = 3, rozmiar = .95} = {}) {
   const los = losy(ziarno * 131 + 7), P = [], N = [], UV = [], C = [], I = [], V = () => new T.Vector3(), sr = V(), a = V(), b = V(), n = V(), up = V(), ymin = Math.min(...kule.map(k => k[1] - k[3])), ymax = Math.max(...kule.map(k => k[1] + k[3])); for (const k of kule) sr.add(new T.Vector3(k[0], k[1], k[2]).divideScalar(kule.length));
   for (const [x, y, z, r] of kule) for (let i = 0; i < karty; i++) {
@@ -543,11 +535,11 @@ export function geoKorony(kule, karty = 26, {ziarno = 3, rozmiar = .95} = {}) {
 }
 export const materialLisci = (o = {}) => malowany({name: 'liscie', map: teksturaLisci(), alphaTest: .45, vertexColors: true, side: T.DoubleSide, liscie: true, rim: .35, wind: {sila: .22, od: 2, do: 11}, ...o});
 
-
+ 
 export class Obraz {
   constructor(r) {
     this.r = r; this.c = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.s = new T.Scene();
-    this.m = new T.ShaderMaterial({depthTest: false, depthWrite: false, uniforms: {uPedzel: U.uPedzel, tK: {value: null}, tG: {value: null}, px: {value: new T.Vector2()}, bl: {value: new T.Vector2()}, tryb: F(1), ost: F(30)}, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `varying vec2 u; uniform sampler2D tK,tG,uPedzel; uniform vec2 px,bl; uniform float tryb,ost;
+    this.m = new T.ShaderMaterial({depthTest: false, depthWrite: false, uniforms: {uPedzel: U.uPedzel, tK: {value: null}, tG: {value: null}, px: {value: new T.Vector2()}, bl: {value: new T.Vector2()}, tryb: F(1), ost: F(30)}, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader:  `varying vec2 u; uniform sampler2D tK,tG,uPedzel; uniform vec2 px,bl; uniform float tryb,ost;
 float g(vec2 q){ float z=texture2D(tG,q).x*2.-1.; return 2.*bl.x*bl.y/(bl.y+bl.x-z*(bl.y-bl.x)); }
 void main(){
   if(tryb<1.5){
@@ -562,7 +554,7 @@ void main(){
   #include <colorspace_fragment>
 }`}); this.s.add(new T.Mesh(new T.PlaneGeometry(2, 2), this.m));
   }
-  /** Zamiast renderer.render(scena, kamera). tryb 'B' | 'C'; ostrosc = odleglosc ostrego planu w m (C). */
+   
   rysuj(sc, k, {tryb = 'B', ostrosc = 30} = {}) {
     const w = this.r.getDrawingBufferSize(new T.Vector2()), u = this.m.uniforms; if (!this.t || this.t.width !== w.x || this.t.height !== w.y) { this.t?.dispose(); this.t = new T.WebGLRenderTarget(w.x, w.y, {samples: 4, type: T.HalfFloatType, depthTexture: new T.DepthTexture(w.x, w.y)}); }
     u.tK.value = this.t.texture; u.tG.value = this.t.depthTexture; u.px.value.set(1 / w.x, 1 / w.y); u.bl.value.set(k.near, k.far); u.tryb.value = tryb === 'B' ? 1 : 2; u.ost.value = ostrosc; this.r.setRenderTarget(this.t); this.r.render(sc, k); this.r.setRenderTarget(null); this.r.render(this.s, this.c);

@@ -1,6 +1,6 @@
-
-
-
+ 
+ 
+ 
 import {ZASLONY} from '../zaslony.js';
 import * as T from '../../lib/three.module.js';
 import {OX, OY} from '../kit.js';
@@ -12,10 +12,10 @@ export const losy = s => { s = (abs(s | 0) * 7919 + 12345) % 2147483647 || 1; re
 export const ziarnoZ = t => { let h = 7; for (const c of String(t)) h = (Math.imul(h, 31) + c.charCodeAt(0)) & 0x7fffffff; return h % 1000003; };
 export const mix = (a, b, t) => a + (b - a) * t, ogr = (v, a = 0, b = 1) => max(a, min(b, v)), gl = t => (t = ogr(t), t * t * (3 - 2 * t));
 
-
+ 
 export const P = {gladkie: 0, belka: 1, deski: 2, kora: 3, trzcina: 4, dachowka: 5, glina: 6, kamien: 7, mur: 8, metal: 9, rdza: 10, plecionka: 11, opona: 12, slama: 13, beton: 14, otoczaki: 15};
-const NAT = {deski: .62, trzcina: .7, dachowka: .34, glina: .95, kamien: .95, mur: .5, metal: 1.2, rdza: 1, plecionka: .55, slama: .6, beton: 1.2, otoczaki: .8, kora: 1.2};
-let ark;
+const NAT = {deski: .62, trzcina: .7, dachowka: .34, glina: .95, kamien: .95, mur: .5, metal: 1.2, rdza: 1, plecionka: .55, slama: .6, beton: 1.2, otoczaki: .8, kora: 1.2};  
+let ark;  
 export function arkusz() {
   if (ark) return ark; const N = 1024, h = 64, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', {willReadFrequently: true}), l = losy(99), sz = (v, a = 1) => `rgba(${v | 0},${v | 0},${v | 0},${a})`;
   const pas = (nr, tlo, f) => { g.save(); g.beginPath(); g.rect(0, nr * h, N, h); g.clip(); g.translate(0, nr * h); g.fillStyle = sz(tlo); g.fillRect(0, 0, N, h); f(); g.restore(); };
@@ -41,8 +41,8 @@ export function arkusz() {
   const t = new T.CanvasTexture(c); t.flipY = false; t.wrapS = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; return ark = t;
 }
 
-
-
+ 
+ 
 const latka = (m, klucz, L) => { const st = m.onBeforeCompile; m.onBeforeCompile = s => { st(s); for (const [w, a, b] of L) s[w] = s[w].replace(a, b); }; m.customProgramCacheKey = () => 'malowany-' + klucz; return m; }, DRG = 'vec2 uv=vMapUv+vec2(b.g,b.r)*.012;';
 let GRUNT = () => 0; export const ustawGrunt = f => { GRUNT = f; };
 const cienie = () => new T.ShaderMaterial({name: 'miejsca_cien', uniforms: S.U, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexShader: 'attribute vec3 color; varying vec2 vU; varying vec3 vC, vP; void main(){ vU=uv; vC=color; vP=position; vec4 q=modelViewMatrix*vec4(position,1.); q.xyz*=1.-min(.03,.25/max(-q.z,1.)); gl_Position=projectionMatrix*q; }',
@@ -50,12 +50,12 @@ const cienie = () => new T.ShaderMaterial({name: 'miejsca_cien', uniforms: S.U, 
 let MT;
 export function materialy() {
   if (MT) return MT; const map = arkusz(), w = {vertexColors: true, map};
-  const tk = S.malowany({name: 'miejsca_tkanina', vertexColors: true, side: T.DoubleSide, wind: {sila: .5, od: 0, do: 1}, przeswit: .5}) ;
+  const tk = S.malowany({name: 'miejsca_tkanina', vertexColors: true, side: T.DoubleSide, wind: {sila: .5, od: 0, do: 1}, przeswit: .5}) ;  
   latka(tk, 'miejsca-tkanina', [['vertexShader', '#include <common>', 'attribute float falowanie;\n#include <common>'], ['vertexShader', 'smoothstep(WIATR_OD,WIATR_DO,position.y)', 'falowanie']]);
   return MT = {plama: cienie(), bryla: latka(S.malowany({name: 'miejsca', ...w, rim: .22}), 'miejsca', [['fragmentShader', DRG, 'vec2 uv=vMapUv+vec2(b.g*.012,b.r*.0035);'], ['fragmentShader', 'texture2D(map,uv,4.5)', 'texture2D(map,uv,2.6)']]), tkanina: tk, szyba: S.malowany({name: 'miejsca_szyba', vertexColors: true, szklo: true, side: T.DoubleSide}), zar: S.malowany({name: 'miejsca_zar', vertexColors: true, emissive: '#ff9a3c', emissiveIntensity: .5, side: T.DoubleSide}), napis: latka(materialNapisow(), 'miejsca-napis', [['fragmentShader', DRG, 'vec2 uv=vMapUv;'], ['fragmentShader', 'texture2D(map,uv,4.5)', 'texture2D(map,uv)']])};
 }
 
-
+ 
 const KAM = [[], [], []];
 function ksztalt(nr, d) {
   const kd = d < 0 ? 2 : d; if (KAM[kd][nr]) return KAM[kd][nr]; const l = losy(nr * 37 + 5), g = d < 0 ? new T.OctahedronGeometry(1.12, 0).rotateY(nr) : new T.IcosahedronGeometry(1, d), p = g.attributes.position, v = new T.Vector3(), PL = Array.from({length: 11}, () => { const h = l() * 2 - 1, f = l() * TAU, q = sqrt(1 - h * h); return [cos(f) * q, sin(f) * q, h, .62 + l() * .26]; }); PL.push([0, 0, 1, .74]);
@@ -66,41 +66,41 @@ function ksztalt(nr, d) {
   return KAM[kd][nr] = {O, Nn};
 }
 
-
+ 
 const nowy = () => ({p: [], n: [], u: [], c: [], i: [], w: []}), KOL = new Map();
 export const kolor = c => { if (Array.isArray(c)) return c; let k = KOL.get(c); if (!k) { const q = new T.Color(c); KOL.set(c, k = [q.r, q.g, q.b]); } return k; };
 const _a = new T.Vector3(), _b = new T.Vector3(), _c = new T.Vector3(), _d = new T.Vector3(), _e = new T.Vector3();
 export class Zbior {
-  
+   
   constructor(nazwa, {zasieg = 280, bliz = 48, prog = 26, ziarno = ziarnoZ(nazwa)} = {}) { Object.assign(this, {nazwa, zasieg, bliz, prog, l: losy(ziarno), K: {baza: nowy()}, k: 'baza', M: new T.Matrix4(), ao: null, lampy: [], ognie: [], dymy: [], kolizje: []}); }
-  
+   
   kol(x, y, r) { const [a, b] = this.plan(x, y); this.kolizje.push({x: a, y: b, r, co: this.nazwa}); return this; }
   los(a = 0, b = 1) { return a + (b - a) * this.l(); }
   z(...L) { return L[floor(this.l() * L.length) % L.length]; }
-  
+   
   w(x, y, z, kat, f, {rx = 0, ry = 0, sk = 1} = {}) { const st = this.M; this.M = st.clone().multiply(new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx * RAD, ry * RAD, kat * RAD, 'ZXY')), Array.isArray(sk) ? new T.Vector3(...sk) : new T.Vector3(sk, sk, sk))); f(this); this.M = st; return this; }
   do_(kosz, f) { const s = this.k; this.k = kosz; this.K[kosz] ||= nowy(); f(this); this.k = s; return this; }
   blisko(f) { return this.do_('blisko', f); }
-  
+   
   daleko(f) { return this.do_('baza', f); }
-  
+   
   grunt(z, wys = .8, ile = .5) { this.ao = z == null ? null : [z, wys, ile]; return this; }
-  punkt(x, y, z) { _e.set(x, y, z).applyMatrix4(this.M); if (this.kr) { const [p, q] = this.kr(_e.x, _e.y); _e.x = p; _e.y = q; } return new T.Vector3(_e.x - OX, _e.z, OY - _e.y); }
+  punkt(x, y, z) { _e.set(x, y, z).applyMatrix4(this.M); if (this.kr) { const [p, q] = this.kr(_e.x, _e.y); _e.x = p; _e.y = q; } return new T.Vector3(_e.x - OX, _e.z, OY - _e.y); }  
   plan(x, y, z = 0) { _e.set(x, y, z).applyMatrix4(this.M); return [_e.x, _e.y, _e.z]; }
-
+   
   v(x, y, z, nx, ny, nz, u, f, pas, k, j = 1, fal = 0) {
     const b = this.K[this.k], e = this.M.elements, Z = e[2] * x + e[6] * y + e[10] * z + e[14], d = e[2] * nx + e[6] * ny + e[10] * nz; let X = e[0] * x + e[4] * y + e[8] * z + e[12], Y = e[1] * x + e[5] * y + e[9] * z + e[13], a = e[0] * nx + e[4] * ny + e[8] * nz, c = e[1] * nx + e[5] * ny + e[9] * nz; if (this.kr) { const [p, q, w] = this.kr(X, Y), C = cos(w), S = sin(w), a1 = a * C - c * S; c = a * S + c * C; a = a1; X = p; Y = q; }
     const s = 1 / (sqrt(a * a + c * c + d * d) || 1);
     b.p.push(X - OX, Z, OY - Y); b.n.push(a * s, d * s, -c * s); b.u.push(u / 4, (pas + .08 + .84 * f) / 16); if (this.ao) j *= mix(this.ao[2], 1, gl((Z - this.ao[0]) / this.ao[1])); b.c.push(k[0] * j, k[1] * j, k[2] * j); if (this.k === 'tkanina') b.w.push(fal); return b.p.length / 3 - 1;
   }
-  
+   
   wzdluz(sp, f) { const st = this.kr; this.kr = (s, y) => { const q = sp.w(ogr(s, 0, sp.dl)), d = s < 0 ? s : s > sp.dl ? s - sp.dl : 0, c = cos(q.kat), i = sin(q.kat); return [q.x + c * d - i * y, q.y + i * d + c * y, q.kat]; }; f(this); this.kr = st; return this; }
   tr(a, b, c) { this.K[this.k].i.push(a, b, c); }
   ton(o) { if (this.gruby) return this._t ?? 1; const v = 1 + (this.l() - .5) * (o.j ?? .16); this._t ??= v; return v; }
-  
+   
   osobno(f, g) { if (this.k !== 'baza' || this.gl) { (this.gruby ? g : f)?.(this); return this; } this.gl = 1; f(this); if (g) this._prosto(() => g(this)); this.gl = 0; return this; }
   _prosto(g) { const l = this.l, k = this.k; this.l = losy(7); this.k = 'zdala'; this.K.zdala ||= nowy(); this.gruby = 1; g(); this.gruby = 0; this.k = k; this.l = l; }
-  
+   
   quad(a, b, c, d, o = {}) {
     const t = o.t || 'gladkie', pas = P[t], k = kolor(o.c || '#ccc'), j = o.ton ?? this.ton(o); _a.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); _b.set(d[0] - a[0], d[1] - a[1], d[2] - a[2]); let lu = _a.length(); const lv = _b.length(); if (lu < 1e-4) { _a.set(c[0] - d[0], c[1] - d[1], c[2] - d[2]); lu = _a.length(); } _c.crossVectors(_a, _b).normalize();
     const obr = o.obr ?? (lv > lu * 1.3 && !NAT[t]), rz = this.gruby ? 1 : o.rz || (NAT[t] ? max(1, round((obr ? lu : lv) / NAT[t])) : 1), [n0, m0] = this.gruby ? [1, 1] : o.n || [1, 1], nu = obr ? max(n0, rz) : n0, nv = obr ? m0 : max(m0, rz), u0 = this.l() * 4, X = _c.x, Y = _c.y, Z = _c.z, [cd, cg] = o.ciem || [1, 1];
@@ -109,18 +109,18 @@ export class Zbior {
       if (s > 0) { this.tr(I[0], I[1], I[2]); this.tr(I[0], I[2], I[3]); } else { this.tr(I[0], I[2], I[1]); this.tr(I[0], I[3], I[2]); }
     } return this;
   }
-  
+   
   wiel(L, o = {}) {
     const k = kolor(o.c || '#ccc'), pas = P[o.t || 'gladkie'], j = o.ton ?? this.ton(o); _a.set(L[1][0] - L[0][0], L[1][1] - L[0][1], L[1][2] - L[0][2]); let n = null; for (let i = 2; i < L.length; i++) { _b.set(L[i][0] - L[0][0], L[i][1] - L[0][1], L[i][2] - L[0][2]); _c.crossVectors(_a, _b); if (_c.lengthSq() > 1e-12) { _c.normalize(); n = [_c.x, _c.y, _c.z]; break; } } if (!n) return this;
     const pl = abs(n[2]) > .7, zs = L.map(p => pl ? p[1] : p[2]), z0 = min(...zs), zr = max(1e-3, max(...zs) - z0); for (const s of o.dwa ? [1, -1] : [1]) { const I = L.map((p, i) => this.v(...p, n[0] * s, n[1] * s, n[2] * s, pl ? p[0] : p[0] + p[1], 1 - (zs[i] - z0) / max(zr, .3), pas, k, j)); for (let i = 1; i < I.length - 1; i++) s > 0 ? this.tr(I[0], I[i], I[i + 1]) : this.tr(I[0], I[i + 1], I[i]); } return this;
   }
-  /** Prostopadloscian: srodek podstawy, wymiary. o.spod z dolem; o.rz,rx,ry obroty; o.zw=[kx,ky] zwezenie gory; o.pom='prtlg' pominiete sciany (przod -y, prawa +x, tyl +y, lewa -x, gora); o.gora opcje wierzchu */
+   
   box(x, y, z, dx, dy, dz, o = {}) {
     if (o.rz || o.rx || o.ry) { const {rz = 0, rx = 0, ry = 0, ...r} = o; return this.w(x, y, z, rz, () => this.box(0, 0, 0, dx, dy, dz, r), {rx, ry}); }
     const a = dx / 2, b = dy / 2, [kx, ky] = o.zw || [1, 1], A = a * kx, B = b * ky, h = z + dz, p = o.pom || '', q = {...o, ton: o.ton ?? this.ton(o)}, D = [[x - a, y - b, z], [x + a, y - b, z], [x + a, y + b, z], [x - a, y + b, z]], G = [[x - A, y - B, h], [x + A, y - B, h], [x + A, y + B, h], [x - A, y + B, h]];
     if (!p.includes('p')) this.quad(D[0], D[1], G[1], G[0], q); if (!p.includes('r')) this.quad(D[1], D[2], G[2], G[1], q); if (!p.includes('t')) this.quad(D[2], D[3], G[3], G[2], q); if (!p.includes('l')) this.quad(D[3], D[0], G[0], G[3], q); if (!p.includes('g')) this.quad(G[0], G[1], G[2], G[3], {...q, ...(o.gora || {})}); if (o.spod) this.quad(D[3], D[2], D[1], D[0], {...q, ciem: [.6, .6]}); return this;
   }
-  
+   
   fbox(x, y, z, dx, dy, dz, f, o = {}) {
     if (o.rz || o.rx || o.ry) { const {rz = 0, rx = 0, ry = 0, ...r} = o; return this.w(x, y, z, rz, () => this.fbox(0, 0, 0, dx, dy, dz, f, r), {rx, ry}); }
     const a = dx / 2, b = dy / 2, h = dz, t0 = this.ton(o), q = {...o, ton: t0}, kr = {...q, t: 'gladkie', ton: t0 * 1.16}, V = (sx, sy, sz, os) => [x + sx * (a - (os === 0 ? 0 : f)), y + sy * (b - (os === 1 ? 0 : f)), z + h / 2 + sz * (h / 2 - (os === 2 ? 0 : f))];
@@ -130,19 +130,19 @@ export class Zbior {
     for (const [i, j, k] of [[0, 1, 2], [1, 2, 0], [2, 0, 1]]) for (const s of [1, -1]) for (const t of [1, -1]) { if (!o.spod && ((i === 2 && s < 0) || (j === 2 && t < 0))) continue; const pt = (os, w) => { const e = [0, 0, 0]; e[i] = s; e[j] = t; e[k] = w; return V(...e, os); }, sr = [0, 0, 0]; sr[i] = s; sr[j] = t; e4(pt(i, -1), pt(i, 1), pt(j, 1), pt(j, -1), sr); }
     for (const s of [1, -1]) for (const t of [1, -1]) for (const u of [1, -1]) { if (u < 0 && !o.spod) continue; const A = V(s, t, u, 0), B = V(s, t, u, 1), C = V(s, t, u, 2); s * t * u > 0 ? this.wiel([A, B, C], kr) : this.wiel([A, C, B], kr); } return this;
   }
-  
+   
   profil(L, y0, y1, o = {}) {
     const q = {...o, ton: this.ton(o)}, n = L.length, sc = o.sciecie || 0, sr = L.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]), W = L.map(p => sc ? [p[0] + Math.sign(sr[0] - p[0]) * min(sc, abs(sr[0] - p[0])), p[1] + Math.sign(sr[1] - p[1]) * min(sc, abs(sr[1] - p[1]))] : p), trz = T.ShapeUtils.triangulateShape(L.map(p => new T.Vector2(p[0], p[1])), []), k = kolor(o.c || '#ccc'), pas = P[o.tb || o.t || 'gladkie'];
     for (const [y, s] of [[y0, -1], [y1, 1]]) { const I = W.map(p => this.v(p[0], y, p[1], 0, s, 0, p[0], ogr(.5 - (p[1] - sr[1]) * .6), pas, k, q.ton)); for (const [a, b, c] of trz) s < 0 ? this.tr(I[a], I[b], I[c]) : this.tr(I[a], I[c], I[b]); }
     const a0 = y0 + sc, a1 = y1 - sc; for (let i = 0; i < n; i++) { const A = L[i], B = L[(i + 1) % n], C = W[i], D = W[(i + 1) % n], e = o.krawedzie?.[i] ? {...q, ...o.krawedzie[i]} : q; if (e.brak) continue; this.quad([A[0], a0, A[1]], [A[0], a1, A[1]], [B[0], a1, B[1]], [B[0], a0, B[1]], {...e, obr: e.obr ?? false}); if (sc) { const kr = {...q, t: 'gladkie', ton: q.ton * 1.14}; this.quad([D[0], y0, D[1]], [C[0], y0, C[1]], [A[0], a0, A[1]], [B[0], a0, B[1]], kr); this.quad([C[0], y1, C[1]], [D[0], y1, D[1]], [B[0], a1, B[1]], [A[0], a1, A[1]], kr); } } return this;
   }
-  /** Belka o przekroju g x g2 od a do b; pasek 'belka' daje przetarte krawedzie. o.kon kolor czola, o.bezk bez czol */
+   
   belka(a, b, g, o = {}, g2 = g) {
-    _a.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const L = _a.length(); if (L < 1e-3) return this; _a.divideScalar(L); _b.set(0, 0, 1); if (abs(_a.z) > .92) _b.set(cos((o.bok || 0) * RAD), sin((o.bok || 0) * RAD), 0); _c.crossVectors(_b, _a).normalize(); _b.crossVectors(_a, _c).normalize();
+    _a.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const L = _a.length(); if (L < 1e-3) return this; _a.divideScalar(L); _b.set(0, 0, 1); if (abs(_a.z) > .92) _b.set(cos((o.bok || 0) * RAD), sin((o.bok || 0) * RAD), 0); _c.crossVectors(_b, _a).normalize(); _b.crossVectors(_a, _c).normalize();  
     const p = (e, i, j) => [e[0] + _c.x * i * g / 2 + _b.x * j * g2 / 2, e[1] + _c.y * i * g / 2 + _b.y * j * g2 / 2, e[2] + _c.z * i * g / 2 + _b.z * j * g2 / 2], K = [[1, -1], [1, 1], [-1, 1], [-1, -1]].map(([i, j]) => [p(a, i, j), p(b, i, j)]), q = {t: 'belka', ...o, ton: this.ton(o), obr: false, rz: 1};
     for (let i = 0; i < 4; i++) { const [A, B] = K[i], [D, C] = K[(i + 1) % 4]; this.quad(B, A, D, C, q); } if (!o.bezk) { const kon = {...q, t: 'gladkie', ton: q.ton * 1.12, c: o.kon || o.c}; this.quad(K[0][0], K[3][0], K[2][0], K[1][0], kon); this.quad(K[3][1], K[0][1], K[1][1], K[2][1], kon); } return this;
   }
-  
+   
   rura(L, r, n = 7, o = {}) {
     const R = typeof r === 'function' ? r : Array.isArray(r) ? t => { const i = min(r.length - 2, floor(t * (r.length - 1))), f = t * (r.length - 1) - i; return mix(r[i], r[i + 1], f); } : () => r, pas = P[o.t || 'gladkie'], k = kolor(o.c || '#888'), j = this.ton(o), m = L.length, u0 = this.l() * 4, V = L.map(p => new T.Vector3(...p)), t = new T.Vector3(), N = new T.Vector3(), B = new T.Vector3(), I = [], fz = o.faza || 0; let W = null, s = 0;
     for (let i = 0; i < m; i++) {
@@ -153,7 +153,7 @@ export class Zbior {
     } return this;
   }
   bal(a, b, r, o = {}, r2 = r, n = 7) { return this.rura([a, b], [r, r2], n, {t: 'kora', kon: '#d8b27c', ...o}); }
-  
+   
   tocz(x, y, z, L, n = 12, o = {}) {
     const k = kolor(o.c || '#ccc'), pas = P[o.t || 'gladkie'], j0 = this.ton(o), fz = (o.faza || 0) * RAD, [sx, sy] = o.sp || [1, 1], O = q => { const a = q / n * TAU + fz; return [cos(a), sin(a)]; }, nn = q => { const u = L[q], v = L[q + 1]; if (!u || !v) return null; const h = hypot(v[1] - u[1], v[0] - u[0]) || 1; return [(v[1] - u[1]) / h, (u[0] - v[0]) / h]; };
     for (let i = 0; i < L.length - 1; i++) {
@@ -165,15 +165,15 @@ export class Zbior {
     } return this;
   }
   walec(x, y, z, r, h, n = 12, o = {}, r2 = r) { this.tocz(x, y, z, [[r, 0], [r2, h]], n, o); return this.tocz(x, y, z, [[r2, h], [0, h]], n, {...o, t: 'gladkie', ...(o.gora ? {c: o.gora} : {})}); }
-  
+   
   os(x, y, z, L, n, o = {}) { return this.w(x, y, z, 0, () => this.tocz(0, 0, 0, L, n, o), {rx: -90}); }
-  
+   
   glaz(x, y, z, rx, ry = rx, rz = rx * .75, o = {}) {
     if (o.lod) { const q = {...o, lod: 0, kat: o.kat ?? this.l() * 360, c: o.c || this.z('#9a958c', '#8d8a86', '#a89f92', '#7f8486', '#a3907f'), nr: floor(this.l() * 10) % 10}; this.blisko(() => this.glaz(x, y, z, rx, ry, rz, {...q, d: 1})); return this.daleko(() => this.glaz(x, y, z - rz * .02, rx * .93, ry * .93, rz * .93, {...q, d: 0})); }
     if (!this.gruby) this._k = [o.nr, o.kat]; const {O, Nn} = ksztalt(o.nr ?? floor(this.l() * 10) % 10, o.d ?? 1), a = (o.kat ?? this.l() * 360) * RAD, c = cos(a), s = sin(a), k = kolor(o.c || this.z('#9a958c', '#8d8a86', '#a89f92', '#7f8486', '#a3907f')), m = kolor(o.cm || '#64803a'), j = this.ton({j: o.j ?? .22}), pas = P[o.t || 'kamien'], q = [0, 0, 0];
     for (let i = 0; i < O.length; i += 3) { const X = O[i] * rx, Y = O[i + 1] * ry, nx = Nn[i] / rx, ny = Nn[i + 1] / ry, nz = Nn[i + 2] / rz, d = hypot(nx, ny, nz), h = O[i + 2], f = o.mech ? gl((nz / d - .2 + O[i] * O[i + 1] * .8) / .45) * o.mech : 0; for (let e = 0; e < 3; e++) q[e] = mix(k[e], m[e], f); this.v(x + X * c - Y * s, y + X * s + Y * c, z + h * rz, nx * c - ny * s, nx * s + ny * c, nz, (O[i] + O[i + 1] * .5) * rx + 3, h * .5 + .5, pas, q, j * mix(.72, 1.06, gl(h * .5 + .5))); if (i % 9 === 6) { const n = this.K[this.k].p.length / 3; this.tr(n - 3, n - 2, n - 1); } } return this;
   }
-  
+   
   lico(a, b, z0, h, w = .42, o = {}) {
     const L = hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, nx = uy, ny = -ux, H = typeof h === 'function' ? h : () => h, K = o.kol || ['#a39b8e', '#8f8b86', '#b0a490', '#868a8a', '#a58d78', '#978f7c'], hm = max(...Array.from({length: 25}, (_, i) => H(L * i / 24))), G = o.gr ?? .09, pasek = P[o.t || 'kamien'], mch = kolor('#64803a');
     for (let z = z0, r = 0; z < z0 + hm; r++) {
@@ -185,35 +185,35 @@ export class Zbior {
       } z += hr;
     } return this;
   }
-  
+   
   poklad(sp, w, f, o = {}) {
     const {krok = .19, gr = .05, c = '#a5815a', od = 0, do: ko = sp.dl} = o; this.blisko(() => { for (let s = od + krok / 2; s < ko; s += krok) { const p = sp.w(s), n = atan2(f(min(ko, s + .1)) - f(max(od, s - .1)), min(ko, s + .1) - max(od, s - .1)); this.w(p.x, p.y, f(s) + this.los(-.004, .006), p.kat / RAD + this.los(-.7, .7), () => this.box(0, this.los(-.03, .03), -gr, krok - .022, w + this.los(-.07, .05), gr, {t: 'belka', c, j: .3, obr: true, rz: 1}), {ry: -n / RAD}); } });
     this.daleko(() => this.wstega(sp, w, s => f(s) - .035, {c, t: 'deski', od, do: ko})); return this;
   }
-  
+   
   wstega(sp, w, f, o = {}) { const od = o.od || 0, ko = o.do ?? sp.dl, n = max(1, ceil((ko - od) / (o.krok || 3))), Q = Array.from({length: n + 1}, (_, i) => { const s = od + (ko - od) * i / n, p = sp.w(s), z = f(s), a = sin(p.kat) * w / 2, b = cos(p.kat) * w / 2; return [[p.x + a, p.y - b, z], [p.x - a, p.y + b, z]]; }), g = o.gr || .12, dn = p => [p[0], p[1], p[2] - g]; for (let i = 0; i < n; i++) { const [a, d] = Q[i], [b, c] = Q[i + 1]; this.quad(a, b, c, d, o); this.quad(dn(a), dn(b), b, a, {...o, rz: 1}); this.quad(dn(c), dn(d), d, c, {...o, rz: 1}); } return this; }
-  
+   
   strzecha(a, b, c, d, o = {}) {
     const n = o.warstwy || 4, k = kolor(o.c || '#b99a5c'), gr = o.gr || .13, seg = o.seg || max(3, round(hypot(b[0] - a[0], b[1] - a[1]) / .7)), dn = _d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).cross(_e.set(d[0] - a[0], d[1] - a[1], d[2] - a[2])).normalize().toArray(), pt = (x, y, w) => [0, 1, 2].map(e => mix(mix(a[e], b[e], x), mix(d[e], c[e], x), y) + dn[e] * w);
     for (let i = 0; i < n; i++) { const y0 = i / n, y1 = min(1, (i + 1) / n + .06), sz = this.los(.88, 1.06), kol = k.map((v, e) => v * sz * [1, 1 - .05 * (i % 2), .9][e]), E = Array.from({length: seg + 1}, (_, q) => [q / seg, y0 + this.los(-.03, .025)]); for (let q = 0; q < seg; q++) { const [x0, e0] = E[q], [x1, e1] = E[q + 1]; this.quad(pt(x0, e0, gr), pt(x1, e1, gr), pt(x1, y1, .03), pt(x0, y1, .03), {t: 'trzcina', c: kol, rz: 1, obr: false, j: .1}); const w = i ? .02 : -.04; this.quad(pt(x0, e0 + .012, w), pt(x1, e1 + .012, w), pt(x1, e1, gr), pt(x0, e0, gr), {t: 'trzcina', c: kol, rz: 1, obr: false, ciem: [.42, .7]}); } }
     return this.quad(pt(1, 0, -.04), pt(0, 0, -.04), pt(0, 1, -.04), pt(1, 1, -.04), {c: '#8f7344', t: 'trzcina', rz: 2}).quad(pt(1, 1, -.04), pt(0, 1, -.04), pt(0, 1, .07), pt(1, 1, .07), {c: k, t: 'trzcina', rz: 1});
   }
-  
+   
   plotno(a, b, c, d, o = {}) { return this.do_('tkanina', () => this.quad(a, b, c, d, {t: 'gladkie', n: [o.nu || 4, o.nv || 2], obr: false, fal: x => x, ...o})); }
   szyba(a, b, c, d, o = {}) { return this.do_('szyba', () => this.quad(a, b, c, d, {c: '#5d7480', ...o})); }
-  
+   
   obraz(a, b, c, d, r, o = {}) { return this.do_('napis', () => { const e = this.K.napis, n = e.p.length / 3; this.quad(a, b, c, d, {c: '#fff', j: .04, ...o}); [[r[0], r[3]], [r[2], r[3]], [r[2], r[1]], [r[0], r[1]]].forEach(([u, v], i) => { for (let q = n; q < e.p.length / 3; q += 4) { e.u[(q + i) * 2] = u; e.u[(q + i) * 2 + 1] = v; } }); }); }
-  
+   
   zar(f, x, y, z, o = {}) { this.do_('zar', f); if (x != null) this.lampy.push({p: this.punkt(x, y, z), kolor: '#ffb45e', r: 6, moc: 1, ...o}); return this; }
   ogien(x, y, z, sk = 1, o = {}) { this.ognie.push({p: this.punkt(x, y, z), sk, ...o}); return this; }
   dym(x, y, z, sk = 1, o = {}) { if (o.ile !== 0) this.dymy.push({p: this.punkt(x, y, z), sk, ...o}); return this; }
-  
+   
   plama(x, y, rx, ry, kat = 0, moc = .75) { const n = 4, I = [], [cx, cy] = this.plan(x, y), e = this.M.elements, w = atan2(e[1], e[0]) + kat * RAD, c = cos(w), s = sin(w); this.do_('plama', () => { const b = this.K.plama; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, v = j / n * 2 - 1, X = cx + (u * rx * c - v * ry * s) * 1.25, Y = cy + (u * rx * s + v * ry * c) * 1.25; b.p.push(X - OX, GRUNT(X, Y) + .025, OY - Y); b.n.push(0, 1, 0); b.u.push(u, v); b.c.push(moc, min(rx, ry), 0); I.push(b.p.length / 3 - 1); } for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = I[j * (n + 1) + i], d = I[j * (n + 1) + i + 1], f = I[(j + 1) * (n + 1) + i], g = I[(j + 1) * (n + 1) + i + 1]; b.i.push(a, d, g, a, g, f); } }); return this; }
 }
-
+ 
 const uprosc = (L, tol) => { const dl = L.length; if (dl < 3) return L; const A = L[0], B = L[dl - 1], x = B[0] - A[0], y = B[1] - A[1], l = hypot(x, y); let k = 0, m = -1; for (let i = 1; i < dl - 1; i++) { const p = L[i], d = l < 1e-6 ? hypot(p[0] - A[0], p[1] - A[1]) : abs((p[0] - A[0]) * y - (p[1] - A[1]) * x) / l; if (d > m) { m = d; k = i; } } return m <= tol ? [A, B] : [...uprosc(L.slice(0, k + 1), tol), ...uprosc(L.slice(k), tol).slice(1)]; };
 const roz = (a, b) => hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
-const PROSTO = {
+const PROSTO = {  
   quad(f, a, b, c, d, o) { return max(roz(a, b), roz(c, d)) * max(roz(a, d), roz(b, c)) > .035 && f.call(this, a, b, c, d, o); },
   wiel(f, L, o) { return L.some(p => roz(p, L[0]) > .3) && f.call(this, L, o); },
   box(f, x, y, z, a, b, c, o = {}) { const [p, q] = [a, b, c].sort((i, j) => j - i); return p > .2 && p * q > .04 && f.call(this, x, y, z, a, b, c, {...o, spod: o.spod && a * b > .8}); },
@@ -228,9 +228,9 @@ const PROSTO = {
 };
 for (const [n, g] of Object.entries(PROSTO)) { const f = Zbior.prototype[n]; Zbior.prototype[n] = function (...a) { if (this.k !== 'baza' || this.gl) { if (this.gruby && n !== 'quad' && n !== 'wiel') { g.call(this, f, ...a); return this; } return f.apply(this, a); } this.gl = 1; this._t = this._k = null; f.apply(this, a); this._prosto(() => g.call(this, f, ...a)); this.gl = 0; return this; }; }
 
-
+ 
 const BOK = 16, CIEN = 40, DALPLAM = 36, wsp = new T.Vector3(), _p = new T.Matrix4(), _f = new T.Frustum(), _ku = new T.Sphere(), _kier = new T.Vector3();
-
+ 
 export class Widok {
   constructor(L) {
     this.g = new T.Group(); this.g.name = 'miejsca_widok'; this.S = {}; this.kaw = []; this.nowe = true; this.k0 = new T.Vector3(1e9, 0, 0); this.d0 = new T.Vector3(); this.licz = 0; this.skala = 1; const D = {};
@@ -250,20 +250,20 @@ export class Widok {
       if (n === 'cien') { m.castShadow = true; m.onBeforeShadow = () => g.setDrawRange(0, s.ile); m.onAfterShadow = () => g.setDrawRange(0, 0); } this.g.add(m);
     }
   }
-  sklad(s, L) {
+  sklad(s, L) {  
     const k = s.n === 'cien' ? 'zdala' : s.n; if (L.length === s.lista.length && L.every((q, i) => q === s.lista[i]) && !this.nowe) return; s.lista = L; let o = 0; for (const q of L) { s.I.array.set(q.I[k], o); o += q.I[k].length; } s.ile = o; s.I.clearUpdateRanges(); if (o) { s.I.addUpdateRange(0, o); s.I.needsUpdate = true; } if (s.n !== 'cien') { s.g.setDrawRange(0, o); s.m.visible = o > 0; }
   }
-  
+   
   aktualizuj(kam, wymus) {
     kam.getWorldPosition(wsp); kam.getWorldDirection(_kier); if (!wymus && !this.nowe && this.licz++ < 40 && wsp.distanceToSquared(this.k0) < 1 && _kier.dot(this.d0) > .9975) return; this.licz = 0; this.k0.copy(wsp); this.d0.copy(_kier); _f.setFromProjectionMatrix(_p.multiplyMatrices(kam.projectionMatrix, _p.copy(kam.matrixWorld).invert())); const W = {}; for (const n in this.S) W[n] = [];
-    for (const q of this.kaw) { const d = q.box.distanceToPoint(wsp); if (d > q.zasieg) { q.wl = q.sz = false; continue; } q.wl = d < q.prog * this.skala + (q.wl ? 2 : 0); q.sz = d < q.bliz * this.skala + (q.sz ? 2 : 0); if (q.I.zdala && d < CIEN * (.3 + .7 * this.skala)) W.cien.push(q); _ku.copy(q.ku); _ku.radius += 1.5 + d * .09; if (!_f.intersectsSphere(_ku)) continue; if (d > 4 && ZASLONY.pudlo(q.box)) continue;  if (this.skala < 1 && !q.wl && q.ku.radius < d * .014) continue;  for (const n in q.I) if (n === 'baza' ? q.wl : n === 'zdala' ? !q.wl : n === 'blisko' ? q.sz : n === 'plama' ? d < DALPLAM : n === 'zar' ? d < max(34, 95 * this.skala) : true) W[n].push(q); }
+    for (const q of this.kaw) { const d = q.box.distanceToPoint(wsp); if (d > q.zasieg) { q.wl = q.sz = false; continue; } q.wl = d < q.prog * this.skala + (q.wl ? 2 : 0); q.sz = d < q.bliz * this.skala + (q.sz ? 2 : 0); if (q.I.zdala && d < CIEN * (.3 + .7 * this.skala)) W.cien.push(q); _ku.copy(q.ku); _ku.radius += 1.5 + d * .09; if (!_f.intersectsSphere(_ku)) continue; if (d > 4 && ZASLONY.pudlo(q.box)) continue;   if (this.skala < 1 && !q.wl && q.ku.radius < d * .014) continue;   for (const n in q.I) if (n === 'baza' ? q.wl : n === 'zdala' ? !q.wl : n === 'blisko' ? q.sz : n === 'plama' ? d < DALPLAM : n === 'zar' ? d < max(34, 95 * this.skala) : true) W[n].push(q); }
     for (const n in this.S) this.sklad(this.S[n], W[n]); this.nowe = false;
   }
-  
+   
   wszystko() { for (const n in this.S) this.sklad(this.S[n], n === 'zdala' || n === 'cien' ? [] : this.kaw.filter(q => q.I[n])); this.nowe = true; }
   stan() { return Object.fromEntries(Object.values(this.S).map(s => [s.n, [s.ile / 3, s.I.count / 3]])); }
 }
-
-
+ 
+ 
 export const spakuj = z => { for (const b of Object.values(z.K)) { for (const k of ['p', 'n', 'u', 'c', 'w']) b[k] = Float32Array.from(b[k]); b.i = Uint32Array.from(b.i); } };
 export const okrag = (n, f) => { for (let i = 0; i < n; i++) f(i / n * TAU, i); };

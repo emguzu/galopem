@@ -1,4 +1,4 @@
-
+ 
 import {OX, OY} from '../kit.js';
 import {lalka, kula} from './lalka.js';
 const {sin, cos, PI, min, max, hypot, random, abs, exp} = Math, TAU = PI * 2, N = '#2a62c4', NC = '#1c3f8c', TU = '#2fb0a8', Z = '#3f9a5c', ZL = '#e0a83c';
@@ -13,7 +13,7 @@ const CZ = {
   skL: {r: 'cialo', p: [.05, .14, .5], f: z => { for (let i = 0; i < 5; i++) z.quad([.12 - i * .09, 0, 0], [.02 - i * .1, .0, .0], [-.1 - i * .1, .55 - i * .07, -.01], [.04 - i * .1, .62 - i * .06, .0], {c: i % 2 ? '#c98a4a' : '#e2ac6a', dwa: 1}); }}, skP: {r: 'cialo', p: [.05, -.14, .5], f: z => { for (let i = 0; i < 5; i++) z.quad([.12 - i * .09, 0, 0], [.02 - i * .1, .0, .0], [-.1 - i * .1, -.55 + i * .07, -.01], [.04 - i * .1, -.62 + i * .06, .0], {c: i % 2 ? '#c98a4a' : '#e2ac6a', dwa: 1}); }}};
 export class Paw {
   constructor({scena, sw, zdarz}) { Object.assign(this, {scena, S: sw, zdarz, m: null, t: 0, wa: 0, waC: 0, lot: 1, skala: 1}); }
-  
+   
   ustaw(q, leci) { this.m = q; this.lot = q && leci ? 0 : 1; this.t = leci ? 0 : 12; this.wa = this.waC = 0; }
   pokaz() { this.waT = 5; }
   klatka(dt, k, g, noc) {

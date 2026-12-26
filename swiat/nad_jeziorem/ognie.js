@@ -1,17 +1,17 @@
-
-
+ 
+ 
 import * as T from '../../lib/three.module.js';
 import {OX, OY} from '../kit.js';
 import * as S from '../styl.js';
 import {plomienie, kleby} from '../miejsca/ogien.js';
 import {losy, TAU, sin, cos, min, max, hypot, ogr} from '../miejsca/baza.js';
-const NA = 23, MOC = 1.5;
-
+const NA = 23, MOC = 1.5;  
+ 
 export function ognie(L, para = []) {
   const P = (x, y, z) => new T.Vector3(x - OX, z, OY - y), ILE = 6, lampy = L.map(o => ({p: P(o.x, o.y, o.z + .8 * o.sk + .2), kolor: '#ff8a34', r: o.sr, moc: MOC, moc0: MOC, ogien: true, co: o.id})), stan = L.map(() => ({m: 1, reka: null, w: -1}));
   const pl = plomienie(L.map(o => ({p: P(o.x, o.y, o.z + .1), sk: o.sk}))), dy = kleby([...L.map(o => ({p: P(o.x, o.y, o.z + 1.3 * o.sk), sk: .5, ile: ILE, wys: 7, siny: .5})), ...para.map(q => ({p: P(...q), sk: .55, ile: 5, wys: 2.3, siny: .02}))]); pl.name = 'nj_plomienie'; dy.name = 'nj_dym';
   const w0 = pl.geometry.attributes.wym.array.slice(), d0 = dy.geometry.attributes.wym.array.slice();
-
+   
   const l = losy(17), po = [], no = [], kt = [], fa = [], b = new T.OctahedronGeometry(1.1, 0).attributes.position; L.forEach((o, k) => { for (let i = 0; i < 16; i++) { const a = i * 2.4, q = o.r * Math.sqrt((i + .3) / 16), s = .07 + l() * .06, f = l(), x = o.x + cos(a) * q, y = o.y + sin(a) * q, t = l() * TAU; for (let j = 0; j < b.count; j++) { const X = b.getX(j), Y = b.getY(j), Z = b.getZ(j), c = cos(t), d = sin(t); po.push(x - OX + (X * c - Z * d) * s * 1.3, o.z + .02 + Y * s * .7, OY - y + (X * d + Z * c) * s); no.push(X * c - Z * d, Y, X * d + Z * c); kt.push(k); fa.push(f); } } });
   const g = new T.BufferGeometry(); for (const [n, w, k] of [['position', po, 3], ['normal', no, 3], ['kto', kt, 1], ['faza', fa, 1]]) g.setAttribute(n, new T.Float32BufferAttribute(w, k)); const uM = {value: new T.Vector2(1, 1)};
   const za = new T.Mesh(g, new T.ShaderMaterial({name: 'nj_zar', uniforms: {...S.U, uM}, vertexShader: 'attribute float kto,faza; uniform vec2 uM; uniform float uCzas; varying float vG,vY; varying vec3 vN; void main(){ float m=kto<.5?uM.x:uM.y; vG=clamp(m*(.62+.38*sin(uCzas*1.7+faza*19.)*sin(uCzas*.9+faza*7.)),0.,1.2)*smoothstep(0.,.12,m); vN=normal; vY=faza; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',

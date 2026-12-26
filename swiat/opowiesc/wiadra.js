@@ -1,9 +1,9 @@
-
-
+ 
+ 
 import {OX, OY} from '../kit.js';
 import {lalka} from './lalka.js';
 const {sin, cos, PI, min, max, hypot, random, abs} = Math, TAU = PI * 2, SK = '#a65f34', SC = '#5b2f22', KREM = '#f0cf9a';
-const wiadro = i => z => {
+const wiadro = i => z => {  
   const c = [SK, '#94502c', '#b56d3c', SK, '#8a4a30', '#b0653a'][i], kr = .012 * (i % 3 - 1); z.tocz(0, 0, 0, [[0, .01], [.15, 0], [.19, .1], [.205, .22], [.235, .37], [.205, .375], [.185, .3]], 13, {c}); z.tocz(kr, 0, .29, [[.192, 0, '#4d9fb8'], [.1, .012, '#7fc6d2'], [0, .016, '#a5dfe2']], 12, {j: 0});
   for (const h of [.035, .325]) z.tocz(0, 0, h, [[.168 + h * .19, 0], [.182 + h * .19, .025], [.168 + h * .19, .05]], 13, {c: SC}); for (let q = 0; q < 6; q++) { const h = .1 + q * .036, r = .2 + h * .06, a = .5 + i; z.belka([cos(a - .06) * r, sin(a - .06) * r, h], [cos(a + .06) * r, sin(a + .06) * r, h + .016], .012, {c: KREM, bezk: 1}); }
   z.rura(Array.from({length: 9}, (_, q) => { const a = q / 8 * PI; return [sin(a) * (.03 + i % 2 * .05), cos(a) * .225, .37 + sin(a) * .26]; }), .021, 5, {c: SC}); for (const s of [-1, 1]) z.tocz(0, s * .225, .33, [[.03, 0], [.034, .03], [0, .06]], 7, {c: '#c9a15a'}); if (i === 4) z.tocz(.19, .03, .14, [[.028, 0], [.032, .02], [.028, .045]], 7, {c: '#2b1512'});
@@ -13,7 +13,7 @@ export class Wiadra {
   constructor({mapa, scena, sw, zdarz, wysokosc}) { Object.assign(this, {scena, H: wysokosc, S: sw, zdarz, tryb: 0, t: 0, W: Array.from({length: 6}, (_, i) => ({i, f: 0, t: 0, x: 0, y: 0, z: 0, wsz: 0})), kap: 0}); const p = mapa.pomosty?.find(q => q.id === 'mostek_zastawka'); this.p = p; if (!p?.splajn) return; this.h = p.h + (p.luk || 0) * .5; this.srodek = this.na(.5, 0); this.kon = [[.13, .1, .62], [.72, .55, .42], [.93, .1, .5]]; }
   na(u, bok) { const q = this.p.splajn.w(this.p.splajn.dl * u); return [q.x - sin(q.kat) * bok, q.y + cos(q.kat) * bok]; }
   stoisko(i) { return this.na(.2 + i * .072, -.62); }
-  /** 'stoja' | 'rytm' | null */
+   
   ustaw(tr) { if (tr === this.tr) return; this.tr = tr; if (tr) for (const w of this.W) { w.f = 0; w.t = 0; w.wsz = 0; [w.x, w.y] = this.stoisko(w.i); w.z = 0; } }
   podaj(i, dobrze) { const w = this.W[i]; if (w && !w.f) { w.f = 1; w.t = 0; w.dobrze = dobrze; } }
   kadr(u = 0) { if (!this.srodek) return null; const a = this.na(.42, 0), q = this.p.splajn.w(this.p.splajn.dl * .42), k = q.kat + PI / 2; const d = 5.6 - u * .4; return {o: [a[0] + cos(k) * d + cos(q.kat) * .9, a[1] + sin(k) * d + sin(q.kat) * .9], z: this.h + 2.35, na: a, nz: this.h + .75, f: 46}; }

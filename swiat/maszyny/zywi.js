@@ -1,22 +1,22 @@
-
-
+ 
+ 
 import {PI, TAU, sin, cos, max, min, mix, gl, ogr, hypot, atan2, abs} from '../miejsca/baza.js';
 import {CZ} from './czesci.js';
 const SKORA = '#e2a684', kat = (a, b, k) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return a + d * min(1, k); };
 const wal = (z, x, y, h, P, sp, c, n = 8, t = 'gladkie') => z.tocz(x, y, h, P, n, {c, sp, t, j: .06});
 
-function glowa(z, {czapka = '#4c6a4e', wlosy = '#6b4a34', wasy = 0, broda = 0, kapelusz = 0} = {}) {
+function glowa(z, {czapka = '#4c6a4e', wlosy = '#6b4a34', wasy = 0, broda = 0, kapelusz = 0} = {}) {  
   wal(z, .02, 0, .02, [[0, -.02], [.09, .0], [.125, .08], [.13, .18], [.1, .27], [0, .31]], [1.02, .94], SKORA, 9); z.box(.15, 0, .1, .09, .055, .07, {c: '#d98f6e', zw: [.6, .7]}); for (const s of [-1, 1]) { z.box(.135, s * .052, .165, .02, .026, .03, {c: '#221c22'}); z.box(.02, s * .13, .09, .05, .03, .07, {c: '#d9977a'}); z.blisko(() => z.box(.14, s * .055, .205, .02, .05, .014, {c: wlosy})); }
   wal(z, -.03, 0, .1, [[.12, -.02], [.138, .08], [.12, .19], [0, .23]], [.96, 1.0], wlosy, 8); if (wasy) z.box(.15, 0, .068, .035, .13, .035, {c: wlosy}); if (broda) wal(z, .06, 0, -.06, [[0, 0], [.08, .04], [.1, .11]], [1, 1], wlosy, 7);
   if (kapelusz) { wal(z, 0, 0, .23, [[.27, 0], [.27, .02], [.15, .04], [.14, .16], [0, .18]], [1, 1], czapka, 11, 'slama'); } else if (czapka) { wal(z, -.01, 0, .2, [[.142, 0], [.145, .06], [.1, .14], [0, .16]], [1.02, .98], czapka, 9); z.box(.17, 0, .205, .15, .2, .02, {c: czapka, ton: .8}); }
 }
 const reka = (z, dl, r0, r1, c) => z.rura([[0, 0, 0], [0, 0, -dl]], [r0, r1], 6, {c}), dlon = (z, h) => { z.glaz(0, 0, h, .058, .045, .075, {d: 0, c: SKORA, t: 'gladkie', kat: 0, nr: 0}); };
-
+ 
 export function kierowca(rz, r, p, o = {}) {
   const c = o.koszula || '#4f7a9c', tu = rz.kosc(r, p, z => { wal(z, 0, 0, 0, [[0, 0], [.19, .02], [.18, .2], [.22, .42], [.12, .54], [0, .56]], [.74, 1], c); for (const s of [-1, 1]) z.rura([[.05, s * .1, .05], [.42, s * .12, .08]], [.1, .085], 6, {c: '#3d4a63'}); z.rura([[.42, 0, .1], [.34, 0, .34]], .02, 4, {c: CZ}); z.w(.34, 0, .35, 0, () => z.tocz(0, 0, 0, [[.13, 0], [.17, 0], [.17, .025], [.13, .025]], 9, {c: CZ}), {ry: -25}); }), gw = rz.kosc(tu, [.02, 0, .55], z => glowa(z, o)), R = [-1, 1].map(s => { const ra = rz.kosc(tu, [.02, s * .23, .45], z => reka(z, .25, .062, .05, c)), pr = rz.kosc(ra, [0, 0, -.25], z => { reka(z, .22, .048, .04, SKORA); dlon(z, -.26); }); ra.ry = -.75; pr.ry = -.75; ra.rx = s * .1; return {ra, pr, s}; });
   return {gw, ruch(t, mach, kg = 0) { gw.rz += (ogr(kg, -1.3, 1.3) - gw.rz) * .08; gw.ry = sin(t * 1.1) * .03; const l = R[1]; l.ra.ry = mix(-.75, -2.6, mach); l.pr.ry = mix(-.75, -.3, mach); l.ra.rx = mix(.1, .5 + sin(t * 9) * .3, mach); }};
 }
-
+ 
 export class Ludzik {
   constructor(R, nazwa, {u, v, kat: k0, z0 = 0, w = 1.0, koszula = '#4f7a9c', spodnie = '#3d4a63', szelki = 1, praca, narzedzie, ...g}) {
     const rz = this.rz = R.nowa(nazwa, {prog: 10, zasieg: 70, r: 1.2}), S = spodnie; Object.assign(this, {x: u, y: v, x0: u, y0: v, k0, kat: k0, z0, praca, od: 0, ox: 0, oy: 0, faza: 0, mach: 0, wsp: 0, w});
@@ -24,15 +24,15 @@ export class Ludzik {
     this.R = [-1, 1].map(s => { const ra = rz.kosc(this.tu, [0, s * .235, .4], z => reka(z, .28, .068, .052, koszula)), pr = rz.kosc(ra, [0, 0, -.28], z => { reka(z, .24, .05, .042, SKORA); dlon(z, -.29); if (s > 0 && narzedzie) narzedzie(z); }); return {ra, pr, s}; });
     this.N = [-1, 1].map(s => { const ud = rz.kosc(this.mi, [0, s * .09, -.04], z => reka(z, .42, .095, .075, S)), ly = rz.kosc(ud, [0, 0, -.42], z => { reka(z, .34, .072, .062, S); z.box(.045, 0, -.44, .29, .125, .13, {c: '#4a3a30', zw: [.72, .8], spod: 1}); }); return {ud, ly, s}; });
   }
-  
+   
   ustap(dt, dx, dy, d, g, wolne) {
-    const c = cos(g.kat), s = sin(g.kat), wzdluz = -(dx * c + dy * s), bok = dx * s - dy * c, W = 1.85;
+    const c = cos(g.kat), s = sin(g.kat), wzdluz = -(dx * c + dy * s), bok = dx * s - dy * c, W = 1.85;  
     if (g.wsp > .5 && wzdluz > -1.2 && d < 2.6 + g.wsp * .75 && abs(bok) < W) {
-      if (!this.str) { const miejsce = st => { let m = 0; for (const e of [.5, 1, 1.5, 2]) { if (!wolne(this.x - s * e * st, this.y + c * e * st)) break; m = e; } return m + st * bok; }, l = miejsce(1), p = miejsce(-1); this.str = l >= p ? 1 : -1; }  const v = min(4.2, 2.4 + g.wsp * .5) * dt, idz = st => { for (const q of [0, .7, -.6]) { const l = hypot(1, q), x = this.x + (c * q - s * st) * v / l, y = this.y + (s * q + c * st) * v / l; if (!wolne(x, y)) continue; this.ox += x - this.x; this.oy += y - this.y; return true; } return false; }; if (!idz(this.str) && abs(bok) < .6 && idz(-this.str)) this.str *= -1; return 1;
+      if (!this.str) { const miejsce = st => { let m = 0; for (const e of [.5, 1, 1.5, 2]) { if (!wolne(this.x - s * e * st, this.y + c * e * st)) break; m = e; } return m + st * bok; }, l = miejsce(1), p = miejsce(-1); this.str = l >= p ? 1 : -1; }   const v = min(4.2, 2.4 + g.wsp * .5) * dt, idz = st => { for (const q of [0, .7, -.6]) { const l = hypot(1, q), x = this.x + (c * q - s * st) * v / l, y = this.y + (s * q + c * st) * v / l; if (!wolne(x, y)) continue; this.ox += x - this.x; this.oy += y - this.y; return true; } return false; }; if (!idz(this.str) && abs(bok) < .6 && idz(-this.str)) this.str *= -1; return 1;
     }
     if (d < 1.5) { const v = 1.6 * dt / (d || 1), x = this.x - dx * v, y = this.y - dy * v; if (wolne(x, y)) { this.ox += x - this.x; this.oy += y - this.y; return .8; } } return 0;
   }
-  
+   
   ruch(t, dt, H, g, wolne = () => true) {
     const dx = g ? g.x - this.x : 99, dy = g ? g.y - this.y : 99, d = hypot(dx, dy); let cel = this.stoiWysoko || d > 12 ? 0 : this.ustap(dt, dx, dy, d, g, wolne); if (cel) this.czeka = 1.2; else this.czeka = max(0, (this.czeka || 0) - dt);
     if (!cel && !this.czeka && d > 4.5) { this.str = 0; const q = hypot(this.ox, this.oy); if (q > .04) { const k = max(0, q - dt * .9) / q, x = this.x0 + this.ox * k, y = this.y0 + this.oy * k; if (hypot(x - (g ? g.x : 1e9), y - (g ? g.y : 1e9)) > 3.5) { this.ox *= k; this.oy *= k; cel = .7; } } }
@@ -42,7 +42,7 @@ export class Ludzik {
   }
 }
 
-
+ 
 export class Pies {
   constructor(R, H, droga) {
     const rz = this.rz = R.nowa('pies', {prog: 14, zasieg: 70, r: 1}), B = '#3a302c', J = '#b8763f'; this.H = H; this.W = droga; this.i = 0; [this.x, this.y] = droga[0]; Object.assign(this, {kat: 0, wsp: 0, faza: 0, t: 3, stan: 'siedzi', sia: 1, lez: 0, sk: 0});
@@ -58,9 +58,9 @@ export class Pies {
     for (const o of this.N) { const tyl = o.i > 1, f = this.faza + (o.i === 0 || o.i === 3 ? 0 : PI), a = min(1, this.wsp); o.g.ry = sin(f) * .55 * a + (tyl ? si * -1.05 - le * 1.2 : si * .62 - le * 1.35); o.d.ry = max(0, cos(f)) * .7 * a + (tyl ? si * 1.7 + le * 1.3 : le * 1.35); }
   }
 }
-
+ 
 export function kotSpiacy(R) { const rz = R.nowa('kot_spi', {prog: 12, zasieg: 55, r: .6}), B = '#f0e8dc', C = '#2f2a2c', O = '#d08a4a', tu = rz.kosc(rz.kor, [0, 0, 0], z => { z.glaz(0, 0, .09, .22, .17, .11, {d: 1, c: B, t: 'gladkie', kat: 0, nr: 2, j: 0}); z.glaz(-.08, .05, .13, .13, .1, .09, {d: 0, c: O, t: 'gladkie', kat: 40, nr: 3}); z.glaz(.05, -.06, .12, .1, .09, .09, {d: 0, c: C, t: 'gladkie', kat: 10, nr: 4}); }), gw = rz.kosc(rz.kor, [.17, .1, .09], z => glowaKota(z, B, O)), og = rz.kosc(rz.kor, [-.16, -.1, .05], z => z.rura([[0, 0, 0], [.02, -.12, .0], [.16, -.17, .0], [.28, -.1, .01]], [.03, .032, .03, .02], 5, {c: C})); gw.ry = .5; gw.rz = -.9; return {rz, ruch(t, d) { tu.sz = 1 + sin(t * 1.4) * .045; const b = d < 4 ? 1 : 0; gw.ry += ((b ? -.15 : .5) - gw.ry) * .05; gw.z += ((b ? .17 : .09) - gw.z) * .05; og.rz = max(0, sin(t * .7)) ** 6 * .5; }}; }
 const glowaKota = (z, c, c2) => { z.glaz(.02, 0, .03, .085, .08, .072, {d: 1, c, t: 'gladkie', kat: 0, nr: 0, j: 0}); z.box(.1, 0, -.005, .035, .055, .035, {c: '#fbf3ea', zw: [.7, .8]}); for (const s of [-1, 1]) { z.wiel([[.0, s * .025, .08], [.02, s * .075, .06], [.005, s * .062, .145]], {c: c2, dwa: 1}); z.box(.092, s * .035, .035, .014, .018, .02, {c: '#6f8f2e'}); } };
 export function kotMyje(R) { const rz = R.nowa('kot_myje', {prog: 12, zasieg: 55, r: .6}), B = '#8a7a68', C = '#5a4c40', tu = rz.kosc(rz.kor, [0, 0, 0], z => { wal(z, -.03, 0, 0, [[0, 0], [.13, .02], [.135, .12], [.09, .26], [.06, .32], [0, .33]], [1.15, .85], B, 9); z.blisko(() => { for (let i = 0; i < 4; i++) wal(z, -.045, 0, .1 + i * .05, [[.132 - i * .013, 0], [.128 - i * .014, .018]], [1.17, .88], C, 8); }); for (const s of [-1, 1]) z.glaz(.07, s * .05, .02, .05, .03, .028, {d: 0, c: '#e8dccb', t: 'gladkie', kat: 0}); }), gw = rz.kosc(tu, [.03, 0, .34], z => glowaKota(z, B, C)), la = rz.kosc(tu, [.07, .04, .2], z => z.rura([[0, 0, 0], [.02, 0, -.17]], [.03, .026], 5, {c: '#e8dccb'})), og = rz.kosc(rz.kor, [-.15, 0, .03], z => z.rura([[0, 0, 0], [-.12, .03, 0], [-.2, .12, .01]], [.03, .03, .02], 5, {c: C})); return {rz, ruch(t, d) { const m = sin(t * .23) > -.2 && d > 4; la.ry = m ? -2.1 + sin(t * 5) * .25 : 0; gw.ry = m ? .55 + sin(t * 5) * .15 : -.05; gw.rz = m ? .3 : sin(t * .5) * .8; og.rz = sin(t * 1.7) * .3; }}; }
-
+ 
 export function paw(R) { const rz = R.nowa('paw_maszyny', {prog: 18, zasieg: 90, r: 1.6}), N = '#2456b8', G = '#3f7d4a', Z = '#8a9a3c', tu = rz.kosc(rz.kor, [0, 0, .26], z => { z.rura([[-.24, 0, .05], [-.05, 0, .02], [.14, 0, .08], [.24, 0, .2]], [.07, .125, .125, .075], 8, {c: N}); for (const s of [-1, 1]) { z.wiel([[.1, s * .11, .1], [-.34, s * .09, .04], [-.08, s * .13, -.06]], {c: '#a08a68', dwa: 1}); z.belka([.0, s * .05, -.08], [.02, s * .05, -.26], .022, {c: '#6b6058'}); } }), sz = rz.kosc(tu, [.22, 0, .18], z => { z.rura([[0, 0, 0], [.07, 0, .16], [.07, 0, .34]], [.07, .045, .036], 7, {c: '#2a62cc'}); z.glaz(.09, 0, .38, .055, .04, .045, {d: 0, c: '#2a62cc', t: 'gladkie', kat: 0}); z.belka([.13, 0, .375], [.19, 0, .36], .02, {c: '#d8d0c0'}); for (let i = -2; i < 3; i++) { z.belka([.07, 0, .42], [.06 + i * .02, i * .012, .52], .008, {c: N}); z.box(.06 + i * .022, i * .014, .515, .02, .015, .02, {c: '#3aa0a8'}); } }), og = rz.kosc(tu, [-.22, 0, .06], z => { for (let i = -3; i < 4; i++) z.quad([-1.25 - .08 * (3 - abs(i)), i * .075 + .03, -.62], [-1.25 - .08 * (3 - abs(i)), i * .075 - .04, -.62], [0, i * .022 - .02, .02], [0, i * .022 + .02, .02], {c: i % 2 ? G : Z, dwa: 1, n: [1, 1]}); z.blisko(() => { for (let i = 0; i < 16; i++) { const f = .3 + (i * .37) % .68, y = ((i * .61) % 1 - .5) * .42 * f; z.box(-1.3 * f, y, .02 - .64 * f + .015, .05, .045, .01, {c: '#2b5fc0', ry: -26}); z.box(-1.3 * f, y, .02 - .64 * f + .024, .028, .025, .01, {c: '#e0a83c', ry: -26}); } }); }); return {rz, ruch(t, d) { sz.rz = sin(t * .55) * .7 + (sin(t * 2.1) > .8 ? .2 : 0); sz.ry = sin(t * .9) * .08; og.rz = sin(t * .4) * .05; tu.z = .26 + sin(t * 1.5) * .004; }}; }

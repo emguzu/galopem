@@ -1,5 +1,5 @@
-
-
+ 
+ 
 import * as T from '../../lib/three.module.js';
 import * as S from '../styl.js';
 import {OX, OY} from '../kit.js';
@@ -8,17 +8,17 @@ import {O, C, S as SI, ZT, ZW, ZD, ZL, BASEN as B, DACH as D, SZER, SZK, naPlan,
 import {zDachu, TAFLE_NE, TAFLE_NW} from './taras.js';
 
 const f = x => (Math.round(x * 1e4) / 1e4).toFixed(4), KON = '\n#include <colorspace_fragment>\n}';
-export const UO = {uOgrod: {value: new T.Vector4(0, 1, 0, 0)},  uFaleO: {value: Array.from({length: 4}, () => new T.Vector4(0, 0, 99, 0))},  uPluskO: {value: new T.Vector3(0, -99, 0)}};
+export const UO = {uOgrod: {value: new T.Vector4(0, 1, 0, 0)},   uFaleO: {value: Array.from({length: 4}, () => new T.Vector4(0, 0, 99, 0))},   uPluskO: {value: new T.Vector3(0, -99, 0)}};
 const uni = () => ({...S.U, ...UO}), sw = (u, v, z) => { const [x, y] = naPlan(u, v); return [x - OX, z, OY - y]; };
 const WSP = `uniform vec4 uOgrod, uFaleO[4];
 vec3 lok(vec3 P){ float a=P.x+${f(OX - O[0])}, b=${f(OY - O[1])}-P.z; return vec3(a*${f(C)}+b*${f(SI)},b*${f(C)}-a*${f(SI)},P.y); }
 vec3 lokK(vec3 d){ return vec3(d.x*${f(C)}-d.z*${f(SI)},-d.x*${f(SI)}-d.z*${f(C)},d.y); }`;
-
+ 
 const SIEC = `float linie(vec2 p, float t){ float a=texture2D(uPedzel,p*.19+vec2(t*.021,-t*.013)).a, b=texture2D(uPedzel,p*.23+vec2(-t*.017,t*.019)+.37).a, c=texture2D(uPedzel,p*.31+vec2(t*.01,t*.024)+.71).b;
   float k=1.-abs(a-b)*3.2, m=1.-abs(b-c)*3.; return smoothstep(.62,.98,k)*.75+smoothstep(.7,1.,m)*.5; }`;
 
 export function woda() {
-  const glowa = S.malowanaWoda().fragmentShader, G = glowa.slice(0, glowa.indexOf('void main()'));
+  const glowa = S.malowanaWoda().fragmentShader, G = glowa.slice(0, glowa.indexOf('void main()'));  
   const P = [], M = [], I = [], cz = (L, m) => { const n = P.length / 3; for (const q of L) { P.push(...q); M.push(m); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); };
   cz([sw(B.u0, B.v0, ZW), sw(B.u1, B.v0, ZW), sw(B.u1, B.v1, ZW), sw(B.u0, B.v1, ZW)], 0); cz([sw(6.12, SZER + .1, -1.78), sw(4.88, SZER + .1, -1.78), sw(4.88, SZER + .1, -1.22), sw(6.12, SZER + .1, -1.22)], 1);
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('aM', new T.Float32BufferAttribute(M, 1)); g.setIndex(I); g.computeBoundingSphere();
@@ -52,13 +52,13 @@ void main(){
 }
 
 export function szklo() {
-  const P = [], N = [], U = [], M = [], I = [], cz = (L, m, w, h, seg = 1) => {
+  const P = [], N = [], U = [], M = [], I = [], cz = (L, m, w, h, seg = 1) => {  
     const a = new T.Vector3(...L[0]), b = new T.Vector3(...L[1]), d = new T.Vector3(...L[3]), n = b.clone().sub(a).cross(d.clone().sub(a)).normalize(), o = P.length / 3; for (const [i, q] of L.entries()) { P.push(...q); N.push(n.x, n.y, n.z); U.push(i === 1 || i === 2 ? w : 0, i > 1 ? h : 0); M.push(m, w, h); } I.push(o, o + 1, o + 2, o, o + 2, o + 3); };
-
+   
   const n = 9, w = (D.u1 - D.u0) / n, zs = v => zDachu(v) + .035; for (let i = 0; i < n; i++) { const a = D.u0 + i * w + .012, b = a + w - .024; cz([sw(a, D.v0 - .1, zs(D.v0 - .1)), sw(b, D.v0 - .1, zs(D.v0 - .1)), sw(b, D.v1 + .06, zs(D.v1 + .06)), sw(a, D.v1 + .06, zs(D.v1 + .06))], 0, w - .024, D.v1 - D.v0 + .16); }
   for (const u of D.slupy) cz([sw(u - .032, D.v0, zDachu(D.v0) - .18), sw(u + .032, D.v0, zDachu(D.v0) - .18), sw(u + .032, D.v1, zDachu(D.v1) - .18), sw(u - .032, D.v1, zDachu(D.v1) - .18)], 2, .07, 4.5);
   const g = v => zDachu(v) - .26; for (const [a, b, c] of TAFLE_NE) cz([sw(10.74 - c, a, ZT + .05), sw(10.74 - c, b, ZT + .05), sw(10.74 - c, b, g(b)), sw(10.74 - c, a, g(a))], 1, b - a, 2.3); for (const [a, b, c] of TAFLE_NW) cz([sw(b, 8.2 - c, ZT + .05), sw(a, 8.2 - c, ZT + .05), sw(a, 8.2 - c, g(8.2)), sw(b, 8.2 - c, g(8.2))], 1, b - a, 2.2);
-
+   
   { const s = SZK, h = s.dl / 2, b = s.szer / 2, d = s.drzwi, c0 = s.coko + .02, wS = (a, c, z) => { const [x, y] = naSzk(a, c); return [x - OX, s.z + z, OY - y]; }, da = s.dl / s.pol, zD = s.kal - (s.kal - s.okap) * d / b; for (let i = 0; i < s.pol; i++) { const a0 = -h + i * da + .012, a1 = a0 + da - .024; for (const e of [-1, 1]) { cz([wS(a0, e * b, c0), wS(a1, e * b, c0), wS(a1, e * b, s.okap), wS(a0, e * b, s.okap)], 3, da, s.okap - c0); cz([wS(a0, e * (b + .02), s.okap), wS(a1, e * (b + .02), s.okap), wS(a1, e * .02, s.kal), wS(a0, e * .02, s.kal)], 3, da, 1.5); } }
     for (const a of [-h, h]) for (const e of [-1, 1]) cz([wS(a, e * d, c0), wS(a, e * b, c0), wS(a, e * b, s.okap), wS(a, e * d, zD)], 3, b - d, 1.5); cz([wS(h, -d, c0), wS(h, d, c0), wS(h, d, zD), wS(h, -d, zD)], 3, d * 2, 2); for (const a of [-h, h]) for (const e of [-1, 1]) cz([wS(a, 0, zD), wS(a, e * d, zD), wS(a, e * .01, s.kal), wS(a, 0, s.kal)], 3, d, .4);
     cz([wS(-h - .06, d + .04, .1), wS(-h - .06, d * 3 - .04, .1), wS(-h - .06, d * 3 - .04, 1.84), wS(-h - .06, d + .04, 1.84)], 3, d * 2, 1.74); }
@@ -80,8 +80,8 @@ void main(){
   const q = new T.Mesh(gg, m); q.name = 'ogrod_szklo'; q.userData.styl = false; q.renderOrder = 6; return q;
 }
 
-export const ZRASZACZ = [118.5, 209.5];
-
+export const ZRASZACZ = [118.5, 209.5];  
+ 
 const ULE = [[125.2, 198.4, .8], [128.8, 203.4, 1.05], [111.6, 190.2, .7], [136.4, 208.1, 1.05], [140.6, 210, 1.2]];
 export function powietrze(H) {
   const l = losy(77), I = [], W = (x, y, z) => [x - OX, z, OY - y];

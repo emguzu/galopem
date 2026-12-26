@@ -1,10 +1,10 @@
-
-
-
-
-
-
-
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 import * as T from '../../lib/three.module.js';
 import {OX, OY} from '../kit.js';
 import * as S from '../styl.js';
@@ -22,17 +22,17 @@ const pole = n => (x, y) => { const a = Math.max(0, Math.min(D.nx - 1.001, (x - 
 export const JEZIORO = D.jezioro, odBrzegu = pole('lad'), laka = pole('laka'), gosp = pole('gosp');
 const gl = t => (t = Math.max(0, Math.min(1, t)), t * t * (3 - 2 * t)), odc = (a, b, t) => gl((t - a) / (b - a)), losy = s => () => (s = Math.imul(s, 48271) % 2147483647, (s & 0x7fffffff) / 2147483647);
 const NODE = typeof process !== 'undefined' && !!process.versions?.node;
-
+ 
 const oddech = NODE ? async () => {} : (() => { let t = performance.now(); return async () => { if (performance.now() - t < 12) return; await new Promise(f => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); f(); }; c.port2.postMessage(0); }); t = performance.now(); }; })();
 
-
+ 
 const NX = POLE.sz + 1, NY = POLE.wy + 1, KW = 128, G = KW + 1, PROGI = [.035, .14, .5]; let H = new Float32Array(NX * NY); const wH = (i, j) => H[(j < 0 ? 0 : j >= NY ? NY - 1 : j) * NX + (i < 0 ? 0 : i >= NX ? NX - 1 : i)];
 const wRamce = (r, z, f) => { for (let j = Math.max(0, Math.floor(r[1] - z - POLE.y)); j <= Math.min(NY - 1, Math.ceil(r[3] + z - POLE.y)); j++) for (let i = Math.max(0, Math.floor(r[0] - z - POLE.x)); i <= Math.min(NX - 1, Math.ceil(r[2] + z - POLE.x)); i++) f(POLE.x + i, POLE.y + j, j * NX + i); };
 const ramka = P => [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[1]))];
 const DX = 147.708, DY = 158.892, DR = [DX - 40, DY - 40, DX + 40, DY + 40], daleko = (X, Y) => odDworu(Math.SQRT1_2 * (X - DX - Y + DY), Math.SQRT1_2 * (X - DX + Y - DY));
-const FOSY = M.rzezba.filter(o => o.id === 'fosa'), kepy = (x, y) => gl(.5 + .75 * Math.sin(x * .31 + 1.7 * Math.sin(y * .23)) * Math.cos(y * .37 + x * .11));
+const FOSY = M.rzezba.filter(o => o.id === 'fosa'), kepy = (x, y) => gl(.5 + .75 * Math.sin(x * .31 + 1.7 * Math.sin(y * .23)) * Math.cos(y * .37 + x * .11));  
 async function liczH() {
-  {
+  {  
     const waga = t => [(1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6];
     const os = (n, p0, o, ile) => Array.from({length: n}, (_, i) => { const a = (p0 + i - o) / D.d, k = Math.floor(a); return [waga(a - k), [-1, 0, 1, 2].map(q => Math.max(0, Math.min(ile - 1, k + q)))]; });
     const X = os(NX, POLE.x, D.x0, D.nx), Y = os(NY, POLE.y, D.y0, D.ny), P = new Float32Array(NX * D.ny);
@@ -40,25 +40,25 @@ async function liczH() {
     for (let j = 0; j < NY; j++) { const [w, k] = Y[j], [a, b, c, d] = k.map(q => q * NX); for (let i = 0; i < NX; i++) H[j * NX + i] = w[0] * P[a + i] + w[1] * P[b + i] + w[2] * P[c + i] + w[3] * P[d + i]; }
   }
   await oddech();
-
+   
   {
     const a = 32 * Math.PI / 180, C = Math.cos(a), Z = Math.sin(a);
     wRamce([220, 170, 330, 290], 0, (x, y, k) => { const dx = x - 254, dy = y - 214, u = dx * C + dy * Z, v = -dx * Z + dy * C; H[k] -= 2 * odc(9.5, 2.5, v) * odc(-34, -14, v) * odc(-16, -4, u) * odc(72, 52, u); });
   }
   wRamce([85, 140, 200, 250], 0, (x, y, k) => { H[k] = gruntPrzyDomu(x, y, H[k]); });
-
+   
   wRamce(DR, 0, (x, y, k) => { H[k] = gruntPrzyDworze(x, y, H[k]); });
-  wRamce([85, 140, 200, 250], 0, (x, y, k) => { H[k] = gruntPrzyDomuPo(x, y, H[k]); }); await oddech();
+  wRamce([85, 140, 200, 250], 0, (x, y, k) => { H[k] = gruntPrzyDomuPo(x, y, H[k]); }); await oddech();  
   wRamce([190, 30, 280, 115], 0, (x, y, k) => { H[k] = gruntDomu10(x, y, H[k]); });
-  wRamce(R_OGROD, 0, (x, y, k) => { H[k] = gruntOgrodu(x, y, H[k]); });
-
+  wRamce(R_OGROD, 0, (x, y, k) => { H[k] = gruntOgrodu(x, y, H[k]); });  
+   
   {
     const Z = new Uint8Array(H.length); for (const o of M.rzezba) wRamce(o.ramka, 1, (x, y, k) => { Z[k] = 1; });
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const k = j * NX + i; if (Z[k]) H[k] = rzezba(POLE.x + i, POLE.y + j, H[k], false); }
   }
-
+   
   await oddech(); for (const o of FOSY) wRamce(ramka(o.punkty), o.szer / 2 + o.skarpa, (x, y, k) => { const h = H[k], r = rzutNaLinie(x, y, o.punkty); if (h > JEZIORO + 1.3 || r.d > o.szer / 2 + 1.5) return; H[k] -= gl((JEZIORO + 1.2 - h) / .55) * (1 - gl((r.d - o.szer / 2 + 1.2) / 2.6)) * (.86 - .4 * kepy(x, y)); });
-
+   
   for (const p of M.pomosty) {
     const P = p.splajn.p;
     if (p.typ === 'grobla') wRamce(ramka(P), 7, (x, y, k) => { const r = rzutNaLinie(x, y, P), t = 1 - odc(p.szer / 2 + .3, p.szer / 2 + 4.5, r.d); if (H[k] < p.h) H[k] += (p.h - .03 - H[k]) * t; });
@@ -67,7 +67,7 @@ async function liczH() {
       wRamce([q[0], q[1], q[0], q[1]], 7, (x, y, k) => { const a = x - q[0], b = y - q[1], s = a * ux + b * uy, w = Math.abs(-a * uy + b * ux) - p.szer / 2, t = (1 - odc(0, 2.5, w)) * (1 - odc(1.2, 5.5, s)) * odc(-1.6, -.3, s); H[k] += (p.h - .04 - H[k]) * t; });
     }
   }
-
+   
   for (const t of M.trasy) if (t.przeszkody.some(p => ['hopka', 'stolik', 'mulda', 'banda'].includes(p.typ))) {
     const sp = t.splajn, B = t.przeszkody.filter(p => p.typ === 'banda').map(p => { const a = sp.w(p.s - 6).kat, b = sp.w(p.s + 6).kat; return {...p, zew: Math.sin(b - a) > 0 ? -1 : 1}; });
     wRamce(sp.ramka, 7, (x, y, k) => {
@@ -79,16 +79,16 @@ async function liczH() {
   }
 }
 const poza = pole('h');
-
-const trzcinyJ = pole('trzciny'); export const trzciny = (x, y) => { let t = trzcinyJ(x, y); for (const o of FOSY) if (x > o.ramka[0] && x < o.ramka[2] && y > o.ramka[1] && y < o.ramka[3]) { const d = rzutNaLinie(x, y, o.punkty).d; if (d < o.szer / 2 + .5) t = Math.max(t, .9 * gl(1.35 * kepy(x + 3, y) + .22 * d - .75)); } return t; };
-
-export function wysokosc(x, y) { const a = x - POLE.x, b = y - POLE.y; if (!(a >= 0 && b >= 0 && a < NX - 1 && b < NY - 1)) { const p = Math.max(0, Math.min(NX - 1.001, a)), q = Math.max(0, Math.min(NY - 1.001, b)), t = gl(Math.hypot(a - p, b - q) / 30), h = wysokosc(POLE.x + p, POLE.y + q); return h + (poza(x, y) - h) * t; }
+ 
+const trzcinyJ = pole('trzciny'), STRZ = M.nasadzenia.filter(o => o.pietro === 'trzciny' || o.pietro === 'bez_trzcin');   export const trzciny = (x, y) => { let t = trzcinyJ(x, y); for (const o of STRZ) if (x > o.ramka[0] && x < o.ramka[2] && y > o.ramka[1] && y < o.ramka[3] && odlegloscWielokata(x, y, o.obrys) < 0) t = o.pietro === 'trzciny' ? Math.max(t, .95) : 0; for (const o of FOSY) if (x > o.ramka[0] && x < o.ramka[2] && y > o.ramka[1] && y < o.ramka[3]) { const d = rzutNaLinie(x, y, o.punkty).d; if (d < o.szer / 2 + .5) t = Math.max(t, .9 * gl(1.35 * kepy(x + 3, y) + .22 * d - .75)); } return t; };
+ 
+export function wysokosc(x, y) { const a = x - POLE.x, b = y - POLE.y; if (!(a >= 0 && b >= 0 && a < NX - 1 && b < NY - 1)) { const p = Math.max(0, Math.min(NX - 1.001, a)), q = Math.max(0, Math.min(NY - 1.001, b)), t = gl(Math.hypot(a - p, b - q) / 30), h = wysokosc(POLE.x + p, POLE.y + q); return h + (poza(x, y) - h) * t; }  
   const i = a | 0, j = b | 0, u = a - i, v = b - j, k = j * NX + i; return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + NX] * (1 - u) + H[k + NX + 1] * u) * v; }
-
+ 
 export function normalna(x, y, cel = new T.Vector3()) { return cel.set(wysokosc(x - .5, y) - wysokosc(x + .5, y), 1, wysokosc(x, y + .5) - wysokosc(x, y - .5)).normalize(); }
-
+ 
 const SL = 8, LX = POLE.sz / SL + 1, LY = POLE.wy / SL + 1; let lasT = new Float32Array(LX * LY);
-async function liczLas() {
+async function liczLas() {  
   const Z = new Uint8Array(NX * NY), kolo = (px, py, r) => wRamce([px, py, px, py], r, (x, y, k) => { if ((x - px) ** 2 + (y - py) ** 2 < r * r) Z[k] = 1; });
   for (const L of [M.drogi, TRASY, M.cieki, M.pomosty]) { for (const o of L) for (const [px, py] of o.splajn.p) kolo(px, py, o.szer / 2 + 2); await oddech(); }
   for (const o of M.rzezba) if (o.m === 'osada' && (o.typ === 'row' || o.typ === 'wal')) for (let i = 0; i < o.punkty.length - (o.petla ? 0 : 1); i++) { const a = o.punkty[i], b = o.punkty[(i + 1) % o.punkty.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2); for (let q = 0; q <= n; q++) kolo(a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n, o.szer / 2 + (o.skarpa || 0) + 2); }
@@ -96,32 +96,32 @@ async function liczLas() {
   for (let j = 0; j < LY; j++) for (let i = 0; i < LX; i++) { const x = POLE.x + i * SL, y = POLE.y + j * SL; if (odBrzegu(x, y) > 2 && laka(x, y) < .4 && gosp(x, y) < .4 && wolne(x, y)) t[j * LX + i] = 1; }
   const q = t.slice(); for (let j = 1; j < LY - 1; j++) for (let i = 1; i < LX - 1; i++) { const k = j * LX + i; q[k] = (t[k] * 4 + (t[k - 1] + t[k + 1] + t[k - LX] + t[k + LX]) * 2 + t[k - LX - 1] + t[k - LX + 1] + t[k + LX - 1] + t[k + LX + 1]) / 16; } return Uint8Array.from(q, v => Math.round(v * 255));
 }
-
+ 
 export const las = (x, y) => { const a = Math.max(0, Math.min(LX - 1.001, (x - POLE.x) / SL)), b = Math.max(0, Math.min(LY - 1.001, (y - POLE.y) / SL)), i = a | 0, j = b | 0, u = a - i, v = b - j, k = j * LX + i; return (lasT[k] * (1 - u) + lasT[k + 1] * u) * (1 - v) + (lasT[k + LX] * (1 - u) + lasT[k + LX + 1] * u) * v; };
 
-
+ 
 const ODL = [0, 165, 300], ILE = KW * KW * 2 - 2;
-
+ 
 const TR = new Uint16Array(ILE * 4), KX = POLE.sz / KW, KY = POLE.wy / KW; let gotTR = false;
 function podzialy() { if (gotTR) return; gotTR = true; for (let i = 0; i < ILE; i++) {
   let id = i + 2, ax = 0, ay = 0, bx = 0, by = 0, cx = 0, cy = 0; if (id & 1) bx = by = cx = KW; else ax = ay = cy = KW;
   while ((id >>= 1) > 1) { const mx = (ax + bx) >> 1, my = (ay + by) >> 1; if (id & 1) { bx = ax; by = ay; ax = cx; ay = cy; } else { ax = bx; ay = by; bx = cx; by = cy; } cx = mx; cy = my; }
   TR.set([ax, ay, bx, by], i * 4);
 } }
-let MAT, HV;
-
+let MAT, HV;  
+ 
 function poziomy(ci, cj, W, od) {
   const h = (x, y) => HV[(cj * KW + y) * NX + ci * KW + x], E = new Float32Array(G * G), rodz = ILE - KW * KW;
   for (let i = ILE - 1; i >= 0; i--) {
     const ax = TR[i * 4], ay = TR[i * 4 + 1], bx = TR[i * 4 + 2], by = TR[i * 4 + 3], mx = (ax + bx) >> 1, my = (ay + by) >> 1, cx = mx + my - ay, cy = my + ax - mx, m = my * G + mx, z = h(mx, my), w = Math.abs(z - JEZIORO);
-    let e = Math.abs((h(ax, ay) + h(bx, by)) / 2 - z); if (w < .5) e *= 4; else if (z < JEZIORO) e *= .3;
+    let e = Math.abs((h(ax, ay) + h(bx, by)) / 2 - z); if (w < .5) e *= 4; else if (z < JEZIORO) e *= .3;  
     E[m] = Math.max(E[m], e); if (i < rodz) E[m] = Math.max(E[m], E[((ay + cy) >> 1) * G + ((ax + cx) >> 1)], E[((by + cy) >> 1) * G + ((bx + cx) >> 1)]);
   }
   for (let i = 0; i < G * G; i++) W[od + i] = PROGI.reduce((n, p) => n + (E[i] > p), 0);
 }
 function kawalek(ci, cj, W) {
   const h = (x, y) => HV[(cj * KW + y) * NX + ci * KW + x], od = (cj * KX + ci) * G * G; let hm = -99;
-  for (let y = 0; y < G; y += 2) for (let x = 0; x < G; x += 2) hm = Math.max(hm, h(x, y)); if (hm < JEZIORO - 1.9) return null;
+  for (let y = 0; y < G; y += 2) for (let x = 0; x < G; x += 2) hm = Math.max(hm, h(x, y)); if (hm < JEZIORO - 1.9) return null;  
   const lod = new T.LOD(); lod.name = 'ziemia_' + ci + cj;
   for (let p = 0; p < 3; p++) {
     const nr = new Int32Array(G * G), P = [], I = [], wierz = (x, y) => { const k = y * G + x; if (!nr[k]) { P.push(x, h(x, y), y); nr[k] = P.length / 3; } return nr[k] - 1; };
@@ -129,12 +129,12 @@ function kawalek(ci, cj, W) {
       const mx = (ax + bx) >> 1, my = (ay + by) >> 1;
       if (Math.abs(ax - cx) + Math.abs(ay - cy) > 1 && W[od + my * G + mx] > p) { dziel(cx, cy, ax, ay, mx, my); dziel(bx, by, cx, cy, mx, my); return; }
       if (Math.max(h(ax, ay), h(bx, by), h(cx, cy)) < JEZIORO - 2) return;
-      const a = wierz(ax, ay), b = wierz(bx, by), c = wierz(cx, cy); (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) > 0 ? I.push(a, b, c) : I.push(a, c, b);
+      const a = wierz(ax, ay), b = wierz(bx, by), c = wierz(cx, cy); (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) > 0 ? I.push(a, b, c) : I.push(a, c, b);  
     };
     dziel(0, 0, KW, KW, KW, 0); dziel(KW, KW, 0, 0, 0, KW);
-
+     
     { const X = POLE.x + ci * KW, Y = POLE.y + cj * KW; if (DX > X - 30 && DX < X + KW + 30 && DY > Y - 30 && DY < Y + KW + 30) { const J = wytnijWykop(I, k => lok(X + P[k * 3], Y + P[k * 3 + 2]), (a, b, t) => { for (let q = 0; q < 3; q++) P.push(P[a * 3 + q] + (P[b * 3 + q] - P[a * 3 + q]) * t); return P.length / 3 - 1; }); I.length = 0; for (const v of J) I.push(v); } }
-
+     
     const n0 = P.length / 3;
     for (const [os, wart] of [[0, 0], [0, KW], [2, 0], [2, KW]]) {
       const L = []; for (let i = 0; i < n0; i++) if (P[i * 3 + os] === wart) L.push(i); L.sort((a, b) => P[a * 3 + 2 - os] - P[b * 3 + 2 - os]);
@@ -147,11 +147,11 @@ function kawalek(ci, cj, W) {
   }
   lod.position.set(POLE.x + (ci + .5) * KW - OX, 0, -(POLE.y + (cj + .5) * KW - OY)); return lod;
 }
-
+ 
 const TRASY = M.trasy.filter(t => t.id !== 'slalom' && t.id !== 'parkur');
-const KW2 = 256, WY2 = 171;
-async function policz() {
-  const W = {}; W.hv = new Uint8Array(NX * NY); for (const b of M.budynki) wRamce(b.ramka, 0, (x, y, k) => { if (odlegloscWielokata(x, y, b.obrys) < -.9) W.hv[k] = 70; });
+const KW2 = 256, WY2 = 171;  
+async function policz() {  
+  const W = {}; W.hv = new Uint8Array(NX * NY); for (const b of M.budynki) wRamce(b.ramka, 0, (x, y, k) => { if (odlegloscWielokata(x, y, b.obrys) < -.9) W.hv[k] = 70; });  
   wRamce(DR, 0, (x, y, k) => { const d = daleko(x, y); if (d < 11) W.hv[k] += Math.round(20 * gl((11 - d) / 3)); }); await oddech();
   W.las = await liczLas(); lasT = Float32Array.from(W.las, v => v / 255); await oddech(); const n = await nawierzchnie(odBrzegu, oddech); W.plany = n.plany; W.runo = new Uint8Array(NX * NY); W.mech = new Uint8Array(NX * NY);
   for (let j = 0; j < NY; j++) { for (let i = 0; i < NX; i++) { const k = j * NX + i, x = POLE.x + i, y = POLE.y + j, la = laka(x, y); W.runo[k] = 127.5 + (la > .02 ? -127 * la : 127 * las(x, y)); W.mech[k] = 127.5 + Math.max(-1, Math.min(1, n.mech(x, y) / 4)) * 127.5; } if (j % 48 === 0) await oddech(); }
@@ -164,17 +164,17 @@ async function policz() {
   await oddech(); podzialy(); narysowane(W); W.poziomy = new Uint8Array(KX * KY * G * G); for (let j = 0; j < KY; j++) for (let i = 0; i < KX; i++) { poziomy(i, j, W.poziomy, (j * KX + i) * G * G); await oddech(); } return W;
 }
 function narysowane(W) { HV = new Float32Array(NX * NY); for (let k = 0; k < HV.length; k++) HV[k] = H[k] - W.hv[k] * .005; }
-
+ 
 function klucz() {
   let h = 2166136261; const dodaj = s => { for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); }, POLA = ['id', 'm', 'typ', 'rodzaj', 'szer', 'dl', 's', 'wys', 'ile', 'h', 'dno', 'brzeg', 'stok', 'skarpa', 'grzbiet', 'korona', 'petla', 'suchy', 'lustro', 'bezDrzew', 'x', 'y'];
-  for (const L of [M.miejsca, M.powierzchnie, M.wody, M.cieki, M.drogi, M.pomosty, M.kolizje, M.rzezba, TRASY, M.trasy.filter(t => t.id === 'parkur')]) for (const o of L) dodaj(JSON.stringify([POLA.map(p => o[p] ?? null), o.obrys, o.punkty, o.przerwy, o.przeszkody?.map(p => POLA.map(q => p[q] ?? null))], (_, v) => typeof v === 'number' ? Math.round(v * 100) / 100 : v));
+  for (const L of [M.miejsca, M.powierzchnie, M.wody, M.cieki, M.drogi, M.pomosty, M.kolizje, M.rzezba, STRZ, TRASY, M.trasy.filter(t => t.id === 'parkur')]) for (const o of L) dodaj(JSON.stringify([POLA.map(p => o[p] ?? null), o.obrys, o.punkty, o.przerwy, o.przeszkody?.map(p => POLA.map(q => p[q] ?? null))], (_, v) => typeof v === 'number' ? Math.round(v * 100) / 100 : v));
   const F = []; for (let x = 90; x < 285; x += 9) for (let y = 35; y < 245; y += 9) F.push(gruntPrzyDomuPo(x, y, gruntPrzyDworze(x, y, gruntPrzyDomu(x, y, -3))) + gruntDomu10(x, y, -9)); for (let x = 60; x < 160; x += 7) for (let y = 180; y < 240; y += 7) F.push(gruntOgrodu(x, y, 0)); dodaj(F.map(v => Math.round(v * 100)).join());
   let s = 0; for (const n of ['h', 'lad', 'trzciny', 'laka', 'gosp']) for (let i = 0; i < D[n].length; i++) s = (s * 31 + Math.round(D[n][i] * 100)) | 0; dodaj(s + '|' + [POLE.x, POLE.y, NX, NY, RW, RH, PROGI] + liczH + liczLas + policz + poziomy + trzciny + kepy + nawierzchnie); return (h >>> 0).toString(36);
 }
-
+ 
 const DLUG = [['hv', NX * NY], ['las', LX * LY], ['runo', NX * NY], ['mech', NX * NY], ['brzegi', KW2 * WY2], ['poziomy', KX * KY * G * G], ...Array.from({length: 12}, (_, i) => ['p' + i, RW * RH])];
 const przez = async (a, f) => new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(f)).arrayBuffer());
-
+ 
 export async function wypal() {
   H.fill(0); await liczH(); const Q = Int32Array.from(H, v => Math.round(v * 500)), W = await policz(), n = NX * NY, a = new Uint8Array(2 * n + DLUG.reduce((s, d) => s + d[1], 0)); W.plany.forEach((p, i) => { W['p' + i] = p; });
   for (let j = 0, k = 0; j < NY; j++) for (let i = 0; i < NX; i++, k++) { const l = i ? Q[k - 1] : 0, d = j ? Q[k - NX] : 0, e = Q[k] - l - d + (i && j ? Q[k - NX - 1] : 0), zz = e < 0 ? -2 * e - 1 : 2 * e; a[k] = zz & 255; a[n + k] = zz >> 8; }
@@ -184,33 +184,33 @@ export async function wypal() {
 async function odpakuj(t) {
   const bin = atob(t), b = new Uint8Array(bin.length); for (let i = 0; i < b.length; i++) b[i] = bin.charCodeAt(i); await oddech(); const a = await przez(b, new DecompressionStream('deflate-raw')), n = NX * NY, W = {}, Q = new Int32Array(n);
   for (let j = 0, k = 0; j < NY; j++) for (let i = 0; i < NX; i++, k++) { const zz = a[k] | a[n + k] << 8; Q[k] = (zz & 1 ? -(zz + 1) / 2 : zz / 2) + (i ? Q[k - 1] : 0) + (j ? Q[k - NX] : 0) - (i && j ? Q[k - NX - 1] : 0); H[k] = Q[k] / 500; } await oddech(); if (NODE) return null;
-  let o = 2 * n; for (const [naz, dl] of DLUG) { const p = W[naz] = a.slice(o, o + dl);  for (let i = 1; i < dl; i++) p[i] += p[i - 1]; o += dl; await oddech(); } W.plany = Array.from({length: 12}, (_, i) => W['p' + i]); return W;
+  let o = 2 * n; for (const [naz, dl] of DLUG) { const p = W[naz] = a.slice(o, o + dl);   for (let i = 1; i < dl; i++) p[i] += p[i - 1]; o += dl; await oddech(); } W.plany = Array.from({length: 12}, (_, i) => W['p' + i]); return W;
 }
 let WYNIK = null, zWypalu = false;
 {
   const w = D.wypal; try { if (w && !globalThis.LICZ_TEREN && w.klucz === klucz()) { WYNIK = await odpakuj(w.dane); zWypalu = true; } } catch { WYNIK = null; zWypalu = false; }
   if (!zWypalu) { H.fill(0); await liczH(); if (!NODE) WYNIK = await policz(); } D.wypal = null;
 }
-
+ 
 export const wypalony = zWypalu;
 
-
+ 
 function woda({tH, tK}) {
   const P = [], A = [], I = [], pkt = (x, y, z, r, s = 0, b = 0) => { P.push(x - OX, z, -(y - OY)); A.push(r, s, b); return P.length / 3 - 1; };
   { const n = 8, L = 3200; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, v = j / n * 2 - 1; pkt(OX - 100 + u * Math.abs(u) * L, OY - 60 + v * Math.abs(v) * L, JEZIORO, 0); } for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; I.push(a, a + 1, a + n + 2, a, a + n + 2, a + n + 1); } }
   for (const w of M.wody) {
-    const c = w.obrys.reduce((a, p) => [a[0] + p[0] / w.obrys.length, a[1] + p[1] / w.obrys.length], [0, 0]), k = P.length / 3, ob = w.obrys.map(([x, y]) => { const l = Math.hypot(x - c[0], y - c[1]); let e = 2; while (e > 0 && wysokosc(x + (x - c[0]) / l * e, y + (y - c[1]) / l * e) < w.lustro) e -= .5; return new T.Vector2(x + (x - c[0]) / l * e, y + (y - c[1]) / l * e); });
+    const c = w.obrys.reduce((a, p) => [a[0] + p[0] / w.obrys.length, a[1] + p[1] / w.obrys.length], [0, 0]), k = P.length / 3, ob = w.obrys.map(([x, y]) => { const l = Math.hypot(x - c[0], y - c[1]); let e = 2; while (e > 0 && wysokosc(x + (x - c[0]) / l * e, y + (y - c[1]) / l * e) < w.lustro) e -= .5; return new T.Vector2(x + (x - c[0]) / l * e, y + (y - c[1]) / l * e); });  
     for (const p of ob) pkt(p.x, p.y, w.lustro, 1); for (const t of T.ShapeUtils.triangulateShape(ob, [])) I.push(k + t[0], k + t[1], k + t[2]);
   }
-  for (const c of M.cieki) if (!c.suchy) {
+  for (const c of M.cieki) if (!c.suchy) {  
     const L = c.splajn.p, w = c.szer / 2 + 1.2, st = M.wody.find(q => odlegloscWielokata(...L[0], q.obrys) < .8 && wysokosc(...L[0]) > q.lustro - .75), s0 = st ? 0 : 1000; let z = st ? st.lustro - .012 : 99;
-    const h = L.map(([x, y], i) => { const g = wysokosc(x, y) + .19, s = st ? gl(i * c.splajn.krok / 5) : 1, wS = M.wody.find(q => q !== st && odlegloscWielokata(x, y, q.obrys) < 0); return z = Math.min(z, Math.max(JEZIORO - .05, wS ? wS.lustro - .03 : -99, g * s + (st ? st.lustro * (1 - s) : 0))); });
+    const h = L.map(([x, y], i) => { const g = wysokosc(x, y) + .19, s = st ? gl(i * c.splajn.krok / 5) : 1, wS = M.wody.find(q => q !== st && odlegloscWielokata(x, y, q.obrys) < 0); return z = Math.min(z, Math.max(JEZIORO - .05, wS ? wS.lustro - .03 : -99, g * s + (st ? st.lustro * (1 - s) : 0))); });  
     L.forEach(([x, y], i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l * w, ny = (b[0] - a[0]) / l * w, s = s0 + i * c.splajn.krok, k = pkt(x + nx, y + ny, h[i], 2, s, 1); pkt(x - nx, y - ny, h[i], 2, s, -1); if (i) I.push(k - 1, k + 1, k, k - 1, k, k - 2); });
   }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('nurt', new T.Float32BufferAttribute(A, 3)); g.setIndex(I);
   const uni = Object.entries(S.U).filter(([k]) => !['uLampP', 'uLampK', 'uPedzel'].includes(k)).map(([k, {value: v}]) => `uniform ${typeof v === 'number' ? 'float' : v.isColor || v.isVector3 ? 'vec3' : 'vec4'} ${k};`).join('\n');
-  const niebo = S.malowanaWoda().fragmentShader.match(/vec3 nieboGrad[\s\S]*?(?=void main)/)[0];
-  const m = new T.ShaderMaterial({name: 'wodaTerenu', uniforms: {...S.U, tH: {value: tH}, tK: {value: tK}, uProsto: {value: 0}}, transparent: true, side: T.DoubleSide, vertexShader: 'attribute vec3 nurt; varying vec3 vSw,vNurt; void main(){ vec4 p=modelMatrix*vec4(position,1.); vSw=p.xyz; vNurt=nurt; gl_Position=projectionMatrix*viewMatrix*p; }', fragmentShader: `
+  const niebo = S.malowanaWoda().fragmentShader.match(/vec3 nieboGrad[\s\S]*?(?=void main)/)[0];  
+  const m = new T.ShaderMaterial({name: 'wodaTerenu', uniforms: {...S.U, tH: {value: tH}, tK: {value: tK}, uProsto: {value: 0}}, transparent: true, side: T.DoubleSide, vertexShader: 'attribute vec3 nurt; varying vec3 vSw,vNurt; void main(){ vec4 p=modelMatrix*vec4(position,1.); vSw=p.xyz; vNurt=nurt; gl_Position=projectionMatrix*viewMatrix*p; }', fragmentShader:  `
 varying vec3 vSw,vNurt; ${uni}
 uniform sampler2D uPedzel,tH,tK; uniform float uProsto; uniform vec4 uLampP[4]; uniform vec3 uLampK[4];
 ${niebo}
@@ -244,10 +244,10 @@ void main(){
   gl_FragColor=vec4(zamglij(nasyc(k),blizej(vSw,220.,.2)),al);
   #include <colorspace_fragment>
 }`});
-  const q = new T.Mesh(g, m); q.name = 'jezioro'; q.frustumCulled = false; q.renderOrder = 2; q.userData.styl = false; q.onBeforeRender = () => { m.uniforms.uProsto.value = MAT?.defines.TANIO ? 1 : 0; }; return q; // S.ustawJakosc('niska') upraszcza tez wode
+  const q = new T.Mesh(g, m); q.name = 'jezioro'; q.frustumCulled = false; q.renderOrder = 2; q.userData.styl = false; q.onBeforeRender = () => { m.uniforms.uProsto.value = MAT?.defines.TANIO ? 1 : 0; }; return q;  
 }
 
-
+ 
 function dalej() {
   const W2 = D.dal.map(W => Float64Array.from(W.flat())), odl = (x, y, W) => { let q = 1e18, w = false; const n = W.length; for (let i = 0, a = W[n - 2], b = W[n - 1]; i < n; i += 2) { const c = W[i], d = W[i + 1], ux = c - a, uy = d - b, t = Math.max(0, Math.min(1, ((x - a) * ux + (y - b) * uy) / (ux * ux + uy * uy || 1))), p = x - a - ux * t, r = y - b - uy * t, e = p * p + r * r; if (e < q) q = e; if ((b > y) !== (d > y) && x < ux * (y - b) / uy + a) w = !w; a = c; b = d; } return Math.sqrt(q) * (w ? 1 : -1); };
   const lad = (x, y) => Math.max(odl(x, y, W2[0]), odl(x, y, W2[1])), pag = (x, y) => .5 + .5 * Math.sin(x * .0041 + 1.3 * Math.sin(y * .0033)) * Math.cos(y * .0037 + .6);
@@ -260,7 +260,7 @@ function dalej() {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); g.setIndex(I); g.computeVertexNormals();
   const dalMat = o => { const m = S.malowany(o), z = m.onBeforeCompile; m.defines.DALEKO = 1; m.onBeforeCompile = (s, r) => { z.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('float cienMapa(vec2 dr){', G_DAL + '\nfloat cienMapa(vec2 dr){').replace('k=zamglij(nasyc(k),vSw);', 'k=zamglij(nasyc(k),blizej(vSw,220.,.2));'); }; m.customProgramCacheKey = () => 'malowanyDaleko'; return m; };
   const gr = new T.Group(); gr.name = 'dalekie_brzegi'; const lm = new T.Mesh(g, dalMat({vertexColors: true, ziemia: true})); lm.userData.styl = false; lm.name = 'dal'; gr.add(lm);
-
+   
   const los = losy(23), L = [], NA = 230; for (let i = 0; i < NA; i++) {
     const f = (i + los() * .6) / NA * 6.2832, ux = Math.sin(f), uy = Math.cos(f), R0 = Math.min(Math.abs(POLE.sz / 2 / (ux || 1e-6)), Math.abs(POLE.wy / 2 / (uy || 1e-6))); let r = R0 + 9, d0; while (r < 1900 && (d0 = lad(cx + ux * r, cy + uy * r)) < 5) r += Math.max(7, -d0 * .95); if (r >= 1900) continue;
     for (const [dr, wz] of r < R0 + 12 ? [[los() * 9, .92], [16 + los() * 16, 1.05], [46 + los() * 40, 1.25]] : [[los() * 14, 1], [35 + los() * 40, 1.25]]) { const q = r + dr, x = cx + ux * q, y = cy + uy * q, d = lad(x, y); if (d < 3) continue; const w = (15 + los() * 5) * wz * Math.max(1, q * .0011), t = gl((q - R0) / 40); L.push([x, y, h(x, y, d, q - R0) * t + naBrzegu(x, y) * (1 - t) - .8, Math.max(19, q * .034) * (.9 + los() * .35), w, Math.atan2(-ux, uy) + (los() - .5) * .5, i % 4]); }
@@ -270,24 +270,24 @@ function dalej() {
   const q3 = new T.InstancedMesh(kg, km, L.length), M4 = new T.Matrix4(), Q = new T.Quaternion(), w3 = new T.Vector3(), sk = new T.Vector3(); L.forEach(([x, y, z, sz, w, a], i) => q3.setMatrixAt(i, M4.compose(w3.set(x - OX, z, -(y - OY)), Q.setFromAxisAngle(T.Object3D.DEFAULT_UP, a), sk.set(sz, w, 1)))); q3.frustumCulled = false; q3.userData.styl = false; q3.name = 'dal_las'; gr.add(q3);
   return gr;
 }
-
+ 
 function teksturaLasu() {
   const N = 256, c = document.createElement('canvas'); c.width = 4 * N; c.height = N; const g = c.getContext('2d', {willReadFrequently: true}), los = losy(61);
   for (let k = 0; k < 4; k++) { g.save(); g.beginPath(); g.rect(k * N, 0, N, N); g.clip(); g.translate(k * N, 0);
     const plama = (x, y, L, W, a, j) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = `rgb(${j},${j},${j})`; g.beginPath(); g.ellipse(0, 0, L, W, 0, 0, 7); g.fill(); g.restore(); };
-    for (let i = 0; i < 260; i++) { const x = 128 + (los() - .5) * 176, y = N - los() * (92 - Math.abs(x - 128) * .55); plama(x, y, 8 + los() * 9, 5 + los() * 5, los() * 6, 84 + los() * 26 | 0); }
+    for (let i = 0; i < 260; i++) { const x = 128 + (los() - .5) * 176, y = N - los() * (92 - Math.abs(x - 128) * .55); plama(x, y, 8 + los() * 9, 5 + los() * 5, los() * 6, 84 + los() * 26 | 0); }  
     const n = 4 + k % 2, K = Array.from({length: n}, (_, i) => { const r = 28 + los() * 17, iglak = los() < .22; return {x: 56 + i * (144 / (n - 1)) + (los() - .5) * 12, y: 58 + los() * 40 + Math.abs(i - (n - 1) / 2) * 20, r, iglak}; }).sort((a, b) => a.y - b.y);
     for (const q of K) for (let i = 0; i < 210; i++) {
       const v = Math.sqrt(los()), a = los() * 6.283, R = Math.sqrt(los()) * q.r, dol = !q.iglak && i % 3 === 0, dx = q.iglak ? (los() - .5) * q.r * 1.5 * v : Math.cos(a) * R * (dol ? .8 : 1), dy = q.iglak ? -q.r * 1.25 + v * (190 - q.y) : dol ? los() * (200 - q.y) : Math.sin(a) * R * 1.1;
       const sw = Math.max(0, Math.min(1, .55 - dy / (q.r * 3) - dx / (q.r * 4.5))); plama(q.x + dx, q.y + dy, 6 + los() * 6, 3 + los() * 4, a, 92 + sw * 140 + (los() - .5) * 36 | 0);
     }
-    for (let i = 0; i < 70; i++) { const x = 128 + (los() - .5) * 214, y = N - 2 - los() * 26 * (1 - Math.abs(x - 128) / 130); plama(x, y, 6 + los() * 7, 4 + los() * 4, los() * 6, 120 + los() * 70 | 0); }
+    for (let i = 0; i < 70; i++) { const x = 128 + (los() - .5) * 214, y = N - 2 - los() * 26 * (1 - Math.abs(x - 128) / 130); plama(x, y, 6 + los() * 7, 4 + los() * 4, los() * 6, 120 + los() * 70 | 0); }  
     g.restore(); }
   const d = g.getImageData(0, 0, 4 * N, N).data, o = new Uint8Array(4 * N * N * 4), w = 4 * N * 4; for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 40) d[i] = d[i + 1] = d[i + 2] = 130; for (let y = 0; y < N; y++) o.set(d.subarray((N - 1 - y) * w, (N - y) * w), y * w); const t = tekstura(o, 4 * N, N); t.colorSpace = T.SRGBColorSpace; return t;
 }
 
-
-
+ 
+ 
 function cienGruntu() {
   const gr = new T.Group(), mat = new T.MeshBasicMaterial({colorWrite: false, depthWrite: false, side: T.DoubleSide}); gr.name = 'cien_gruntu';
   const zrob = (naz, r, k, jest) => { const P = [], I = [], nr = new Map(), w = (i, j) => { const q = i * 4096 + j; if (!nr.has(q)) { const x = r[0] + i * k, y = r[1] + j * k; nr.set(q, P.length / 3); P.push(x - OX, wysokosc(x, y) - .06, OY - y); } return nr.get(q); }; for (let j = 0; j < (r[3] - r[1]) / k; j++) for (let i = 0; i < (r[2] - r[0]) / k; i++) if (jest(r[0] + (i + .5) * k, r[1] + (j + .5) * k)) { const a = w(i, j), b = w(i + 1, j), c = w(i + 1, j + 1), d = w(i, j + 1); I.push(a, b, c, a, c, d); }
@@ -297,14 +297,14 @@ function cienGruntu() {
   return gr;
 }
 
-
+ 
 let ZAST = null;
-/** Modul roslin wola to po postawieniu swoich drzew (albo wystarczy, ze "rosliny" jest w MODULY w swiat.js). */
+ 
 export function usunZastepcze() { ZAST?.removeFromParent(); ZAST = null; }
 function teksturaTrzciny(los) {
   const N = 128, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
   for (let i = 0; i < 26; i++) { const x = 8 + los() * 112, k = (los() - .5) * 34, w = 3 + los() * 4, y = 6 + los() * 42, j = 150 + los() * 90 | 0; g.fillStyle = `rgb(${j},${j},${j * .92 | 0})`; g.beginPath(); g.moveTo(x - w / 2, 128); g.quadraticCurveTo(x - w / 2, 70, x + k, y); g.quadraticCurveTo(x + w / 2 + 1, 70, x + w / 2, 128); g.fill(); if (i % 3 === 0) { g.fillStyle = '#a07a5a'; g.beginPath(); g.ellipse(x + k * .93, y + 9, 3.4, 11, k * .012, 0, 7); g.fill(); } }
-  const d = g.getImageData(0, 0, N, N).data; for (let i = 0; i < N * N; i++) if (d[i * 4 + 3] < 40) { d[i * 4] = d[i * 4 + 1] = 190; d[i * 4 + 2] = 170; }
+  const d = g.getImageData(0, 0, N, N).data; for (let i = 0; i < N * N; i++) if (d[i * 4 + 3] < 40) { d[i * 4] = d[i * 4 + 1] = 190; d[i * 4 + 2] = 170; }  
   const o = new Uint8Array(N * N * 4); for (let y = 0; y < N; y++) o.set(d.subarray((N - 1 - y) * N * 4, (N - y) * N * 4), y * N * 4); const t = tekstura(o, N, N); t.colorSpace = T.SRGBColorSpace; return t;
 }
 function zastepcze() {
@@ -323,17 +323,17 @@ function zastepcze() {
   return gr;
 }
 
-
+ 
 const GOTOWE = [];
 if (!NODE) {
-  const W = WYNIK; WYNIK = null; lasT = Float32Array.from(W.las, v => v / 255); podzialy(); narysowane(W); await oddech(); if (!S.paletaTeraz()) S.ustawPalete('podworze_poranek');
+  const W = WYNIK; WYNIK = null; lasT = Float32Array.from(W.las, v => v / 255); podzialy(); narysowane(W); await oddech(); if (!S.paletaTeraz()) S.ustawPalete('podworze_poranek');  
   const n = new Uint8Array(NX * NY * 4), h = new Uint16Array(NX * NY * 2); for (let j = 0; j < NY; j++) { for (let i = 0; i < NX; i++) { const k = j * NX + i, a = wH(i - 1, j) - wH(i + 1, j), b = wH(i, j + 1) - wH(i, j - 1), l = 127 / Math.sqrt(a * a + b * b + 4); n[k * 4] = 128.5 + a * l; n[k * 4 + 1] = 128.5 + b * l; n[k * 4 + 2] = W.runo[k]; n[k * 4 + 3] = W.mech[k]; h[k * 2] = T.DataUtils.toHalfFloat(H[k]); h[k * 2 + 1] = T.DataUtils.toHalfFloat(Math.max(0, Math.min(1, odBrzegu(POLE.x + i, POLE.y + j) / 16))); } if (j % 48 === 0) await oddech(); }
   const tN3 = zPlanow(W.plany.slice(8)); await oddech(); const t1 = zPlanow(W.plany.slice(0, 4)); await oddech(); const t2 = zPlanow(W.plany.slice(4, 8)); await oddech();
   MAT = materialGruntu({t1, t2, t3: tN3, tNorm: tekstura(n, NX, NY), tRys: await rysunekGruntu(512, oddech)}); await oddech();
   for (let j = 0; j < KY; j++) for (let i = 0; i < KX; i++) { const k = kawalek(i, j, W.poziomy); if (k) GOTOWE.push(k); await oddech(); }
   GOTOWE.push(woda({tH: tekstura(h, NX, NY, T.RGFormat, T.HalfFloatType, false), tK: tekstura(W.brzegi, KW2, WY2, T.RedFormat, T.UnsignedByteType, false)})); await oddech(); GOTOWE.push(dalej()); await oddech(); GOTOWE.push(cienGruntu());
 }
-
+ 
 function zastepczeNaZadanie() { const g = ZAST = new T.Group(); g.name = 'rosliny_zastepcze'; g.updateMatrixWorld = function (f) { delete g.updateMatrixWorld; if (ZAST === g) for (const q of [...zastepcze().children]) g.add(q); g.updateMatrixWorld(f); }; return g; }
 export default () => [...GOTOWE, ...(MODULY.some(n => /rosliny/.test(n)) ? [] : [zastepczeNaZadanie()])];
-export const gotowy = true;
+export const gotowy = true;  

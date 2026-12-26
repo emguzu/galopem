@@ -1,4 +1,4 @@
-
+ 
 import * as T from '../../lib/three.module.js';
 import * as STYL from '../styl.js';
 import {atlas} from './atlas.js';
@@ -17,11 +17,11 @@ vL=ton; vK=kw;
 #endif
 vS=sr; vLis=cecha.y;`;
 const F_NAGL = 'float gBiel=0.; uniform float uRim; varying vec3 vL,vK,vS; varying float vLis;';
-
+ 
 const biel = f => zam(f, '#ifdef LISCIE\n  cc+=alb*uPolcien*.2;', 'cc=mix(cc,alb*dot(tc,vec3(.2126,.7152,.0722))*vec3(1.9,1.8,1.55)+alb*uSwiatlo*vec3(.1,.085,.055),.62*gBiel);\n  #ifdef LISCIE\n  cc+=alb*uPolcien*.2;');
 const przeswit = f => zam(zam(f, 'uLisMoc); }', '0.); }'), 'k+=alb*uSwiatlo*PRZESWIT', 'k+=min(vLis,1.)*alb*uSwiatlo*PRZESWIT');
 let mR, mG, mD, mC; const uN = {value: null};
-
+ 
 export const materialGruntu = (S = STYL) => mG ||= zrobRabat(S);
 export const materialRabat = (S = STYL) => mR ||= zrobRabat(S);
 function zrobRabat(S) {
@@ -32,9 +32,9 @@ function zrobRabat(S) {
       vec3 fn=normalize(cross(dFdx(vSw),dFdy(vSw))); if(vLis>.5&&vLis<1.5) diffuseColor.a*=smoothstep(.08,.36,abs(dot(fn,V))); }`);
   });
 }
-
+ 
 export function materialDali(tex, norm, S = STYL) {
-  uN.value = norm; if (mD) { mD.map = tex; return mD; }
+  uN.value = norm; if (mD) { mD.map = tex; return mD; }  
   mD = S.malowany({name: 'rabaty_dal', map: tex, alphaTest: .36, side: T.DoubleSide, liscie: true, rim: .16, przeswit: .7, wind: {sila: .4, od: 0, do: 1}});
   return latka(mD, 'rabatyDal', s => {
     s.uniforms.uNorm = uN;
@@ -45,7 +45,7 @@ export function materialDali(tex, norm, S = STYL) {
       'vec3 N=normalize(inverseTransformDirection(normal,viewMatrix)),', 'vec4 nt=texture2D(uNorm,vMapUv); nt.rgb/=max(nt.a,.05); vec2 nx=nt.rg*2.-1.; vec3 fr=vec3(-vPr.z,0.,vPr.x); if(dot(fr,cameraPosition-vSw)<0.) fr=-fr; vec3 N=normalize(vPr*nx.x+vec3(0.,nx.y,0.)+fr*sqrt(max(.02,1.-dot(nx,nx)))),'), 'diffuseColor*=tx;', 'diffuseColor.a*=tx.a; tx.rgb/=max(tx.a,.05); diffuseColor.rgb=mix(vL,vK,nt.b)*tx.rgb*tx.rgb; gBiel=nt.b*max(.42,max(smoothstep(.22,.55,min(vK.r,min(vK.g,vK.b*1.3))),.7*smoothstep(.25,.55,dot(vK,vec3(.3,.6,.1)))));');
   });
 }
-
+ 
 export const materialPieczenia = tryb => new T.ShaderMaterial({side: T.DoubleSide, uniforms: {map: {value: atlas()}}, defines: {TRYB: tryb},
   vertexShader: 'attribute vec4 cecha; attribute vec3 ton,kw,sr; varying vec3 k,q,z,n; varying vec2 u; void main(){ k=ton; q=kw; z=sr; n=normal; u=uv; vec4 p=modelViewMatrix*vec4(position,1.); if(cecha.z!=0.){ p.xy+=cecha.zw; p.z+=abs(cecha.w)*.95; n=normalize(vec3(sign(cecha.zw)*.8,.75)); } gl_Position=projectionMatrix*p; }',
   fragmentShader: `uniform sampler2D map; varying vec3 k,q,z,n; varying vec2 u; void main(){ vec4 t=texture2D(map,u,-.6); if(t.a<.42) discard; float r=t.g<.5?0.:t.b>.6?1.:.5;
@@ -55,5 +55,5 @@ vec3 a=r<.25?k*(.18+1.1*t.r):r>.75?z*(.1+.95*t.r):q*(.1+.95*t.r); gl_FragColor=v
 vec3 m=normalize(n); gl_FragColor=vec4(m.xy*.5+.5,step(.25,r),1.);
 #endif
 }`});
-
+ 
 export const materialCienia = (S = STYL) => mC ||= S.malowany({name: 'rabaty_cien', color: '#446633'});

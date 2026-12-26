@@ -1,4 +1,4 @@
-
+ 
 import {M, odlegloscWielokata} from '../mapa.js';
 import {OX, OY} from '../kit.js';
 import {Zbior, RAD, TAU, sin, cos, min, max, abs, hypot, atan2, okrag} from '../miejsca/baza.js';
@@ -11,7 +11,7 @@ import {me} from './czesci.js';
 
 const wRect = (x, y, o) => { const c = cos(o.kat * RAD), s = sin(o.kat * RAD), a = abs((x - o.x) * c + (y - o.y) * s) - o.dl / 2, b = abs(-(x - o.x) * s + (y - o.y) * c) - o.szer / 2; return hypot(max(a, 0), max(b, 0)); };
 const SLAD = Object.values(PETLE).flatMap(d => { const p = new Petla(d), L = []; for (let t = 0; t < p.T; t += .8) { const w = p.w(t); L.push([w.x, w.y, d.dl / 2 + .4]); } return L; });
-
+ 
 export const wolneOdMaszyn = (x, y, r) => STALE.every(o => wRect(x, y, o) > r) && SLAD.every(q => hypot(q[0] - x, q[1] - y) > q[2] + r);
 export function tablica(z) {
   for (const x of [-1.05, 1.05]) z.rura([[x, 0, -.3], [x, 0, 2.5]], .09, 7, {c: '#7a5a3c', t: 'kora', kon: '#dcb67e'}); z.fbox(0, 0, 1.45, 2.3, .09, .72, .03, {c: '#6b4a30', t: 'belka', spod: 1}); z.obraz([-1.08, -.052, 1.5], [1.08, -.052, 1.5], [1.08, -.052, 2.12], [-1.08, -.052, 2.12], tekst('PARK MASZYN', 256, 72, '#2f6a70', '#fbe9c0', 44));
@@ -27,7 +27,7 @@ export function slalom(H) {
     const e = sin(sp.w(s + 4).kat - sp.w(s - 4).kat) > 0 ? -1 : 1, z = nowy('nawrot' + s); for (const [d, b] of [[0, 2.2], [3, 2.3], [-3, 2.2]]) { const [x, y] = P(s + d, e * (w + b)), q = sp.w(s + d - 9), g = H(x, y); if (!wolne(x, y, 1.1) || tab.some(q => hypot(q[0] - x, q[1] - y) < 11)) continue; tab.push([x, y]); z.grunt(g, .5, .6); z.w(x, y, g, atan2(q.x - x, -(q.y - y)) / RAD, () => { z.plama(0, 0, .95, .4, 0, .5); tablicaStrzalka(z, e > 0, 1); }); z.kol(x, y, .5); break; }
     if (szczyty.indexOf(s) % 2 === 0) for (const d of [-3.8, 4.4]) { const [x, y, k] = P(s + d, e * (w + 1.5)), g = H(x, y); if (!wolne(x, y, .85)) continue; z.grunt(g, .4, .7); bela(z, x, y, g, k / RAD + z.los(-8, 8)); if (d > 0) bela(z, x + .1, y, g + .46, k / RAD + z.los(-20, 20)); z.kol(x, y, .5); }
   }
-
+   
   const q = sp.w(0); let naj = null; for (let r = 4; r < 13 && !naj; r += .5) for (let a = 0; a < TAU; a += .25) { const x = q.x + cos(a) * r, y = q.y + sin(a) * r; if (luz(x, y) > 1.7 && wolneOdMaszyn(x, y, 1.4) && M.kolizje.every(o => odlegloscWielokata(x, y, o.obrys) > 1.6)) { naj = [x, y]; break; } }
   if (naj) { const [x, y] = naj, g = H(x, y), z = new Zbior('maszyny_tablica', {zasieg: 100, bliz: 18}), c = naPlan(-14, 16); z.grunt(g, .5, .6); W.push(z); z.w(x, y, g, atan2(c[1] - y, c[0] - x) / RAD + 90, () => { z.plama(0, 0, 1.4, .5); tablica(z); }); z.kol(x, y, 1.2); }
   return W;

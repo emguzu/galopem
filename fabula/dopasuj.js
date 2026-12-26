@@ -1,7 +1,7 @@
-
-
-
-
+ 
+ 
+ 
+ 
 import {gdzie} from './mapa_pomoc.js';
 const MIEJSCE = ['drzewo', 'obiekt', 'pomost', 'droga', 'trasa', 'woda', 'nasadzenie', 'miejsce', 'x'], miejsce = q => !('cel' in q) && !('typ' in q) && MIEJSCE.some(k => k in q), obiekt = q => q && typeof q === 'object' && !Array.isArray(q);
 export function dopasuj(dane, M, opcje = {}) {
@@ -18,12 +18,12 @@ export function dopasuj(dane, M, opcje = {}) {
   };
   return {dane: idz(dane), braki: [...braki]};
 }
-
+ 
 export function zloz({historia, scenki, osada, skarby, zielnik, zielnikBaza}) {
   return {historia, scenki, osada: {...osada, karty: [...osada.karty.map(k => ({...k, dzial: 'miejsca'})), ...skarby.karty.map(k => ({r: 0, ...k, dzial: 'skarby'}))]},
     zielnik: {...zielnikBaza, karty: [...zielnikBaza.karty.map(k => ({...k, ...zielnik.zmien[k.id]})), ...zielnik.dodaj]}};
 }
-
+ 
 export function nagrody(historia, etap, krok = 0) {
   const W = []; for (const e of historia.etapy) for (let i = 0; i < e.kroki.length; i++) { if (e.id === etap && i >= krok) return W; if (e.kroki[i].nagroda) W.push(...[e.kroki[i].nagroda].flat()); } return W;
 }

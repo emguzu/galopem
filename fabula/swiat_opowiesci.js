@@ -1,8 +1,8 @@
-
-
+ 
+ 
 import {gdzie, wolne} from './mapa_pomoc.js';
 
-
+ 
 export function policz(dane, etap, krok = 0, po = false) {
   const st = {kolory: [], pora: 'wiosna', zrobione: [], scenki: [], osada: false, ognie: [], snieg: 0, nastroj: {}, aktorzy: []}; let baza = null;
   const naWejsciu = k => {
@@ -23,13 +23,13 @@ export function policz(dane, etap, krok = 0, po = false) {
   };
   for (const e of dane.historia.etapy) {
     for (let i = 0; i < e.kroki.length; i++) { const k = e.kroki[i], teraz = e.id === etap && i === krok; if (teraz && !po) { naWejsciu(k); return st; } naWejsciu(k); naWyjsciu(k); if (teraz) return st; }
-    st.zrobione.push(e.id); st.nastroj = {};
+    st.zrobione.push(e.id); st.nastroj = {};  
   }
   return st;
 }
-
+ 
 export function postaw(M, historia, a, gracz) {
-  const w = {kto: a.kto, poza: a.poza || 'stoi'}; if (a.kolor) w.kolor = a.kolor; if (a.poza === 'jedzie') return w;
+  const w = {kto: a.kto, poza: a.poza || 'stoi'}; if (a.kolor) w.kolor = a.kolor; if (a.poza === 'jedzie') return w;  
   let p, x, y;
   if (a.gdzie === 'gracz') { if (!gracz) return null; p = gracz; const k = gracz.kat || 0; for (const o of [a.przed ?? .35, .35, -.35, .8, -.8, 1.4, -1.4, 2.2, -2.2, 3.1]) { const od = a.odl || 3.2; x = p.x + Math.cos(k + o) * od; y = p.y + Math.sin(k + o) * od; if (wolne(M, x, y)) break; } }
   else { p = gdzie(M, a.gdzie || a.baza, null, historia); if (!p) return null; const c = Math.cos(p.kat || 0), s = Math.sin(p.kat || 0), u = a.wzdluz || 0, b = a.bok || 0; x = p.x + (a.dx || 0) + u * c - b * s; y = p.y + (a.dy || 0) + u * s + b * c; }

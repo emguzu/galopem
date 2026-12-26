@@ -1,22 +1,22 @@
-
+ 
 import * as T from '../../lib/three.module.js';
 import * as S from '../styl.js';
-const W = 1024, H = 640; let c, g, tx, x = 0, y = 0, rz = 0; const M = new Map();
+const W = 1024, H = 880; let c, g, tx, x = 0, y = 0, rz = 0; const M = new Map();
 const start = () => { if (c) return; c = document.createElement('canvas'); c.width = W; c.height = H; g = c.getContext('2d'); tx = new T.CanvasTexture(c); tx.flipY = false; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4; };
-
+ 
 export function napis(klucz, w, h, rysuj) {
   start(); if (M.has(klucz)) return M.get(klucz); if (x + w > W) { x = 0; y += rz + 2; rz = 0; } if (y + h > H) { console.warn('napisy: brak miejsca', klucz); return [0, 0, .01, .01]; }
   g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); rysuj(g, w, h); g.restore(); const r = [(x + 1) / W, (y + 1) / H, (x + w - 1) / W, (y + h - 1) / H]; M.set(klucz, r); x += w + 2; rz = Math.max(rz, h); tx.needsUpdate = true; return r;
 }
 let mt; export const materialNapisow = () => { start(); return mt ||= S.malowany({name: 'miejsca_napis', map: tx, vertexColors: true, side: T.DoubleSide}); };
 const FONT = (n, w = 700) => `${w} ${n}px Georgia, 'Times New Roman', serif`;
-
+ 
 export function tlo(g, w, h, k, k2) { g.fillStyle = k; g.fillRect(0, 0, w, h); g.globalAlpha = .12; for (let i = 0; i < 26; i++) { g.fillStyle = i % 2 ? '#fff' : '#000'; g.fillRect(0, h * ((i * .377) % 1), w, 1 + (i * 7 % 4)); } g.globalAlpha = 1; if (k2) { g.strokeStyle = k2; g.lineWidth = Math.max(3, h * .06); g.strokeRect(g.lineWidth, g.lineWidth, w - 2 * g.lineWidth, h - 2 * g.lineWidth); } }
 export const numer = (n, tl = '#f6efe0', k = '#a8322a') => napis('nr' + n + tl, 56, 56, (g, w, h) => { tlo(g, w, h, tl, k); g.fillStyle = k; g.font = FONT(38); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, w / 2, h / 2 + 2); });
 export const tekst = (t, w = 256, h = 48, tl = '#6b4a30', k = '#ffe9b8', nr = 30) => napis('t' + t + tl + w, w, h, (g) => { tlo(g, w, h, tl, k); g.fillStyle = k; let n = nr; do g.font = FONT(n--); while (g.measureText(t).width > w - 26 && n > 8); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w / 2, h / 2 + 2); });
 export const szachownica = () => napis('szach', 192, 48, (g, w, h) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? '#2a2430' : '#fbf3e2'; g.fillRect(i * 12, j * 12, 12, 12); } });
 export const strzalka = (k = '#d8432c') => napis('strz' + k, 96, 48, (g, w, h) => { tlo(g, w, h, '#fbf0d8'); g.fillStyle = k; for (const o of [8, 34, 60]) { g.beginPath(); g.moveTo(o, 6); g.lineTo(o + 14, 6); g.lineTo(o + 30, 24); g.lineTo(o + 14, 42); g.lineTo(o, 42); g.lineTo(o + 16, 24); g.fill(); } });
-
+ 
 const LIS = {
   milorzab: ['#e9b92f', g => { g.moveTo(0, 26); g.quadraticCurveTo(-4, 6, -26, -8); g.quadraticCurveTo(-18, -26, -3, -22); g.lineTo(0, -8); g.lineTo(3, -22); g.quadraticCurveTo(18, -26, 26, -8); g.quadraticCurveTo(4, 6, 0, 26); }],
   tulipanowiec: ['#dfb136', g => { g.moveTo(0, 24); g.lineTo(-18, 16); g.lineTo(-24, 0); g.lineTo(-13, -4); g.lineTo(-17, -22); g.lineTo(0, -14); g.lineTo(17, -22); g.lineTo(13, -4); g.lineTo(24, 0); g.lineTo(18, 16); g.closePath(); }],

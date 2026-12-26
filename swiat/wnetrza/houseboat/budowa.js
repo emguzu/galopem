@@ -1,84 +1,84 @@
-
-
+ 
+ 
 import * as T from '../../../lib/three.module.js';
 import {Bryly} from '../stajnia/bryly.js';
 import {P, K0, K1, KV, H, SC, ZD, PRZEJSCIE, DRZWI, LAMPA, PIEC, STOLIK, LUNETA} from './plan.js';
 const {min, max, sin, cos, PI, hypot, abs} = Math;
 export const KREM = '#f3e8d4', DR = '#e2b884', DRC = '#a9744a', BIEL = '#fbf5e8', SZAL = '#a9c3b0', TURK = '#4f9a9c', CEG = '#d0563c', ZOL = '#f0b83e', GRAN = '#35507c', CZ = '#3b3a46';
-const G = P + H - .03, F = P + .016, W = KV - .05;
-
-const OKNA = [[1.4, KV, P + 1.15, 0, -1, 6.0, 1], [1.4, -KV, P + 1.15, 0, 1, 6.0, 1], [K1, 0, P + 1.15, -1, 0, 8.4, 1], [-4.1, KV, P + 1.15, 0, -1, 4.2, 0], [-4.1, -KV, P + 1.15, 0, 1, 4.2, 0]];
+const G = P + H - .03, F = P + .016, W = KV - .05;  
+ 
+const OKNA = [[1.4, KV, P + 1.15, 0, -1, 6.0, 1], [1.4, -KV, P + 1.15, 0, 1, 6.0, 1], [K1, 0, P + 1.15, -1, 0, 8.4, 1], [-4.1, KV, P + 1.15, 0, -1, 4.2, 0], [-4.1, -KV, P + 1.15, 0, 1, 4.2, 0]];  
 export const dzien = (u, v, z, n) => { let s = .6 + .1 * (n ? n.z : 0); for (const [x, y, h, a, b, pow, r] of OKNA) { const dx = x - u, dy = y - v, dz = h - z, d = hypot(dx, dy, dz) || 1, c = n ? max(0, (n.x * dx + n.y * dy + n.z * dz) / d * .8 + .2) : .5, k = max(0, -(a * dx + b * dy) / d * .7 + .3); s += pow * c * k / (d * d + 2.6) * .34 * (u > SC === !!r ? 1 : .3); } return min(1.22, s); };
 const LAM = [[LAMPA[0], LAMPA[1], LAMPA[2] - .1, 1.25, 1], [PIEC[0] + .1, PIEC[1] - .5, P + .5, .34, 1], [-1.95, .55, P + .95, .8, 0], [-1.2, -1.6, P + 1.5, .3, 1]];
 export const lampy = (u, v, z, n) => { let s = .1; for (const [x, y, h, m, r] of LAM) { const dx = x - u, dy = y - v, dz = h - z, d = hypot(dx, dy, dz) || 1, c = max(0, (n[0] * dx + n[1] * dy + n[2] * dz) / d * .7 + .3); s += m * c / (d * d * .55 + .75) * (u > SC === !!r ? 1 : .22); } return min(1.7, s); };
 const wGrupie = (f, s = dzien) => { const b = new Bryly(s); f(b); return b; };
-/** geometria z dolozonym atrybutem 'lampa'; stala = jedna wartosc (rzeczy ruchome) */
+ 
 export function geo(b, stala) { const g = b.geo(), p = g.attributes.position, n = g.attributes.normal, L = new Float32Array(p.count); for (let i = 0; i < p.count; i++) L[i] = stala ?? lampy(p.getX(i), -p.getZ(i), p.getY(i), [n.getX(i), -n.getZ(i), n.getY(i)]); g.setAttribute('lampa', new T.BufferAttribute(L, 1)); return g; }
 
 export function zbuduj() {
   const ZAS = [], b = wGrupie(b => {
-    
+     
     const plyta = (o, x, y, pas, kolor, m = .6, my = .5) => { const lx = hypot(...x), ly = hypot(...y), nx = max(1, Math.ceil(lx / m)), ny = max(1, Math.ceil(ly / my - .01)), q = (i, j) => o.map((c, k) => c + x[k] * i / nx + y[k] * j / ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) b.q(q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1), pas, kolor, {ou: i * lx / nx + j * 1.3, ov: 0}); };
     const sciana = (u0, u1, s, c = KREM) => plyta(...(s < 0 ? [[u1, -W, F], [u0 - u1, 0, 0]] : [[u0, W, F], [u1 - u0, 0, 0]]), [0, 0, G - F], 'gladki', c, .5, .48);
     const pudlo = (u0, u1, v0, v1, z0, z1, c, o = {}) => b.kl(u0, u1, v0, v1, z0, z1, o.pas || 'gladki', c, {bez: o.bez ?? 'd', ton: o.ton});
     const miekkie = (u0, u1, v0, v1, z0, z1, c, f = .05) => { b.kl(u0 + f, u1 - f, v0 + f, v1 - f, z0, z1, 'gladki', c, {bez: 'dsnzw'}); b.kl(u0, u1, v0, v1, z0, z1 - f, 'gladki', c, {bez: 'dg'}); const A = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], B = [[u0 + f, v0 + f], [u1 - f, v0 + f], [u1 - f, v1 - f], [u0 + f, v1 - f]]; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; b.q([...A[i], z1 - f], [...A[j], z1 - f], [...B[j], z1], [...B[i], z1], 'gladki', c, {ton: 1.08}); } };
     const galka = (u, v, z) => b.kula(u, v, z, .022, .022, .022, 6, 4, 'gladki', ZOL);
 
-
+     
     plyta([K0 + .02, -W - .04, F], [K1 - K0 - .02, 0, 0], [0, 2 * W + .08, 0], 'deski', DR, .7, .5); plyta([K0, W + .04, G], [K1 - K0, 0, 0], [0, -2 * W - .08, 0], 'deski', '#fff4df', .7, .5);
     sciana(SC, -.03, -1); sciana(-3.05, SC, -1); sciana(SC, -1.13, 1); sciana(-.69, -.03, 1); sciana(-3.05, SC, 1);
-    plyta([K0 + .06, 1.93, F], [0, -1.48, 0], [0, 0, G - F], 'gladki', KREM); plyta([K0 + .06, -1.48, F], [0, -.47, 0], [0, 0, G - F], 'gladki', KREM); plyta([K0 + .06, .45, P + 2.12], [0, -1.94, 0], [0, 0, G - P - 2.12], 'gladki', KREM);
-    for (const [u0, u1, s] of [[-3.05, SC - .05, -1], [SC + .05, -1.13, 1], [-.69, -.05, 1]]) { pudlo(u0, u1, s * W - .02, s * W + .02, F, P + .9, SZAL, {pas: 'deski'}); pudlo(u0, u1, s * W - .035, s * W + .035, P + .9, P + .94, BIEL); }
+    plyta([K0 + .06, 1.93, F], [0, -1.48, 0], [0, 0, G - F], 'gladki', KREM); plyta([K0 + .06, -1.48, F], [0, -.47, 0], [0, 0, G - F], 'gladki', KREM); plyta([K0 + .06, .45, P + 2.12], [0, -1.94, 0], [0, 0, G - P - 2.12], 'gladki', KREM);  
+    for (const [u0, u1, s] of [[-3.05, SC - .05, -1], [SC + .05, -1.13, 1], [-.69, -.05, 1]]) { pudlo(u0, u1, s * W - .02, s * W + .02, F, P + .9, SZAL, {pas: 'deski'}); pudlo(u0, u1, s * W - .035, s * W + .035, P + .9, P + .94, BIEL); }  
     const [d0, d1, dh] = PRZEJSCIE; for (const [v0, v1, z0, z1] of [[-W - .03, d0, F, G], [d1, W + .03, F, G], [d0, d1, P + dh, G]]) { const n = max(1, Math.round((v1 - v0) / .5)); for (let i = 0; i < n; i++) pudlo(SC - .04, SC + .04, v0 + (v1 - v0) * i / n, v0 + (v1 - v0) * (i + 1) / n, z0, z1, KREM, {bez: 'dg' + (i ? 's' : '') + (i < n - 1 ? 'n' : '')}); ZAS.push([SC - .05, v0, SC + .05, v1, z0, z1]); }
     for (const v of [d0, d1]) pudlo(SC - .07, SC + .07, v - .035, v + .035, F, P + dh, DRC, {pas: 'deski'}); pudlo(SC - .07, SC + .07, d0 - .06, d1 + .06, P + dh, P + dh + .07, DRC, {pas: 'deski', bez: ''}); b.zderz(SC - .06, -W, SC + .06, d0, G, 'mur', P); b.zderz(SC - .06, d1, SC + .06, W, G, 'mur', P);
-    for (const u of [-.2, 1.1, 2.3, -2.6, -4.2]) pudlo(u - .035, u + .035, -W, W, G - .09, G, DR, {pas: 'deski', bez: 'g'});
+    for (const u of [-.2, 1.1, 2.3, -2.6, -4.2]) pudlo(u - .035, u + .035, -W, W, G - .09, G, DR, {pas: 'deski', bez: 'g'});  
     for (const [u, v] of [[.4, -1.3], [2.0, -1.3], [2.0, 1.2], [-3.4, -1.1]]) b.walec(u, v, G - .03, .075, .025, .06, 10, 'gladki', '#fff8e6');
 
-
+     
     pudlo(-1.52, -.06, -W, -1.36, F + .06, P + .84, SZAL); pudlo(-1.55, -.03, -W, -1.32, P + .84, P + .89, DRC, {pas: 'deski', bez: ''}); for (let i = 0; i < 3; i++) { const u = -1.5 + i * .485; pudlo(u + .02, u + .455, -1.362, -1.345, F + .1, P + .8, '#bcd2c0', {bez: 'ds'}); galka(u + .4, -1.335, P + .62); } b.zderz(-1.56, -W, -.02, -1.32, P + .9);
     pudlo(-1.4, -.95, -1.78, -1.45, P + .885, P + .9, '#c9d3d4'); pudlo(-1.36, -.99, -1.74, -1.49, P + .9, P + .904, '#8ea3a8'); b.rura([[-1.18, -1.82, P + .9], [-1.18, -1.82, P + 1.12], [-1.18, -1.72, P + 1.17], [-1.18, -1.64, P + 1.12]], .016, 6, 'gladki', '#c9d3d4');
-    b.walec(-.42, -1.62, P + .9, .11, .13, .085, 10, 'gladki', CEG, {g: 'g'}); b.kula(-.42, -1.62, P + 1.045, .025, .025, .025, 6, 4, 'gladki', CZ); b.rura([[-.42, -1.71, P + 1.0], [-.42, -1.66, P + 1.17], [-.42, -1.58, P + 1.17], [-.42, -1.53, P + 1.0]], .011, 5, 'gladki', CZ); b.rura([[-.33, -1.62, P + .95], [-.26, -1.62, P + 1.03]], [.024, .012], 6, 'gladki', CEG);
+    b.walec(-.42, -1.62, P + .9, .11, .13, .085, 10, 'gladki', CEG, {g: 'g'}); b.kula(-.42, -1.62, P + 1.045, .025, .025, .025, 6, 4, 'gladki', CZ); b.rura([[-.42, -1.71, P + 1.0], [-.42, -1.66, P + 1.17], [-.42, -1.58, P + 1.17], [-.42, -1.53, P + 1.0]], .011, 5, 'gladki', CZ); b.rura([[-.33, -1.62, P + .95], [-.26, -1.62, P + 1.03]], [.024, .012], 6, 'gladki', CEG);  
     pudlo(-1.45, -.1, -W, -1.72, P + 1.5, P + 1.535, DRC, {pas: 'deski', bez: ''}); [[TURK, .05], [ZOL, .055], [CEG, .05], [BIEL, .055], [GRAN, .05]].forEach(([c, r], i) => { const u = -1.32 + i * .2; b.walec(u, -1.83, P + 1.535, r, .1, r, 9, 'gladki', c, {g: 'w', wn: '#5a4038'}); b.rura([[u + r, -1.83, P + 1.61], [u + r + .035, -1.83, P + 1.6], [u + r, -1.83, P + 1.56]], .008, 4, 'gladki', c); }); for (const [u, c] of [[-.3, SZAL], [-.18, '#e8a878']]) b.walec(u, -1.83, P + 1.535, .05, .15, .05, 9, 'gladki', c, {g: 'g'});
 
-
+     
     { const [u, v] = PIEC; pudlo(u - .34, u + .34, v - .32, W, F, P + .05, '#8f8a88'); pudlo(u - .23, u + .23, v - .2, v + .2, P + .2, P + .82, CZ, {bez: ''}); for (const s of [-1, 1]) for (const e of [-1, 1]) pudlo(u + s * .19 - .02, u + s * .19 + .02, v + e * .16 - .02, v + e * .16 + .02, P + .05, P + .2, CZ); pudlo(u - .27, u + .27, v - .24, v + .24, P + .82, P + .86, '#4a4956', {bez: ''}); b.walec(u, v + .05, P + .86, .07, G - P - .86, .07, 9, 'gladki', '#4a4956'); pudlo(u - .15, u + .15, v - .215, v - .2, P + .4, P + .72, '#5a5966'); b.rura([[u - .2, v - .22, P + .34], [u + .2, v - .22, P + .34]], .012, 5, 'gladki', '#c98a4a'); b.zderz(u - .3, v - .28, u + .3, W); }
 
-
+     
     { const u0 = .42, u1 = 2.52, v0 = 1.05, v1 = W - .06, w = (u1 - u0 - .28) / 3; pudlo(u0 + .04, u1 - .04, v0 + .06, v1, F + .07, P + .24, DRC, {pas: 'deski'}); for (let i = 0; i < 3; i++) { const a = u0 + .14 + i * w; miekkie(a + .008, a + w - .008, v0, v1 - .2, P + .24, P + .44, TURK); miekkie(a + .008, a + w - .008, v1 - .22, v1, P + .4, P + .78, '#5aa8a8'); } for (const u of [u0, u1 - .14]) miekkie(u, u + .14, v0, v1, P + .2, P + .58, '#468c90'); b.zderz(u0 - .02, v0, u1 + .02, W);
-      for (const [u, k, c] of [[.78, 12, ZOL], [1.12, -8, BIEL], [2.16, -14, CEG]]) b.w(u, v1 - .27, P + .6, k, q => q.kula(0, 0, 0, .19, .075, .18, 8, 6, 'gladki', c), {pu: -18}); for (let i = 0; i < 5; i++) { const a = 1.5 + i * .09, c = i % 2 ? CEG : BIEL; b.q([a, v0 - .012, P + .2], [a + .09, v0 - .012, P + .2], [a + .09, v0 + .02, P + .452], [a, v0 + .02, P + .452], 'gladki', c); b.q([a, v0 + .02, P + .452], [a + .09, v0 + .02, P + .452], [a + .09, v1 - .24, P + .455], [a, v1 - .24, P + .455], 'gladki', c); } }
+      for (const [u, k, c] of [[.78, 12, ZOL], [1.12, -8, BIEL], [2.16, -14, CEG]]) b.w(u, v1 - .27, P + .6, k, q => q.kula(0, 0, 0, .19, .075, .18, 8, 6, 'gladki', c), {pu: -18}); for (let i = 0; i < 5; i++) { const a = 1.5 + i * .09, c = i % 2 ? CEG : BIEL; b.q([a, v0 - .012, P + .2], [a + .09, v0 - .012, P + .2], [a + .09, v0 + .02, P + .452], [a, v0 + .02, P + .452], 'gladki', c); b.q([a, v0 + .02, P + .452], [a + .09, v0 + .02, P + .452], [a + .09, v1 - .24, P + .455], [a, v1 - .24, P + .455], 'gladki', c); } }  
     { const [u, v] = STOLIK; b.walec(u, v, P + .4, .36, .04, .36, 18, 'gladki', DR, {g: 'g'}); b.walec(u, v, F, .17, P + .4 - F, .05, 10, 'gladki', DRC); b.zderz(u - .27, v - .27, u + .27, v + .27, P + .5); b.walec(u + .14, v + .1, P + .44, .045, .09, .045, 9, 'gladki', CEG, {g: 'w', wn: '#6a3d28'}); b.w(u - .12, v - .06, P + .442, 24, q => { q.kl(-.11, .11, -.08, .08, 0, .03, 'gladki', GRAN); q.kl(-.1, .105, -.07, .07, .006, .024, 'gladki', BIEL, {bez: 'dg'}); });
       [BIEL, TURK, BIEL, ZOL, BIEL, CEG, BIEL, TURK, BIEL].forEach((c, i) => { const a = v - .92 + i * .165; b.q([u - 1.0, a, F + .004], [u + .95, a, F + .004], [u + .95, a + .165, F + .004], [u - 1.0, a + .165, F + .004], 'gladki', c); }); }
 
-
+     
     { const u0 = SC + .05, u1 = SC + .36, v0 = .28, v1 = 1.5, K = [CEG, GRAN, ZOL, TURK, BIEL, '#8a5a7a', SZAL], z = P + .835; for (const q of [F, P + .42, P + .8]) pudlo(u0, u1, v0, v1, q, q + .035, DRC, {pas: 'deski', bez: ''}); for (const v of [v0, (v0 + v1) / 2, v1]) pudlo(u0, u1, v - .015, v + .015, F, P + .82, DRC, {pas: 'deski'}); b.zderz(u0, v0 - .02, u1, v1 + .02);
       let v = v0 + .04; for (let i = 0; v < v1 - .1; i++) { const w = .035 + (i * 7 % 4) * .009, h = .24 + (i * 5 % 4) * .025; if (abs(v + w / 2 - .89) > .05) for (const [q, e] of [[F + .035, 0], [P + .455, 3]]) if ((i + e) % 6 !== 4) pudlo(u0 + .05, u1 - .05, v, v + w, q, q + h, K[(i * 3 + e) % 7]); v += w + .005; }
-      b.w(u0 + .17, 1.2, z + .1, 90, q => { q.rura([[-.16, 0, 0], [.09, 0, 0], [.14, 0, 0], [.22, 0, 0]], [.075, .075, .028, .026], 9, 'gladki', '#bfe0d8', {kon: true}); q.kl(-.11, .06, -.03, .03, -.1, -.075, 'deski', DRC); q.tr([-.1, -.077, .0], [.04, -.077, .0], [-.03, -.077, .05], 'gladki', BIEL); });
-      pudlo(u0 + .03, u0 + .27, .42, .82, z, z + .03, CEG); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const y = q => .62 + s * q * .19, g = q => z + .034 + .035 * sin(PI * min(1, q * .9 + .1)), A = i / 3, B = (i + 1) / 3, L = [[u0 + .26, y(A), g(A)], [u0 + .26, y(B), g(B)], [u0 + .05, y(B), g(B) + .001], [u0 + .05, y(A), g(A) + .001]]; b.q(...(s > 0 ? L : [L[1], L[0], L[3], L[2]]), 'gladki', '#fff3d2', {ton: 1.06}); } for (const [y, x, c] of [[.53, .1, CEG], [.53, .16, TURK], [.71, .1, GRAN], [.71, .16, ZOL], [.71, .21, CEG]]) b.w(u0 + x, y, z + .074, 90, q => { q.kula(0, 0, 0, .035, .014, .004, 7, 4, 'gladki', c); q.tr([-.03, 0, .002], [-.055, .014, .002], [-.055, -.014, .002], 'gladki', c); }); b.rura([[u0 + .24, .86, z + .01], [u0 + .1, .9, z + .012]], .009, 5, 'gladki', ZOL); }
-    { const ry = SC + .068; pudlo(SC + .042, SC + .06, .5, 1.34, P + 1.16, P + 1.78, DRC, {bez: ''}); pudlo(SC + .055, SC + .066, .55, 1.29, P + 1.21, P + 1.73, '#cfe6e2', {bez: ''}); b.q([ry, .55, P + 1.21], [ry, 1.29, P + 1.21], [ry, 1.29, P + 1.4], [ry, .55, P + 1.36], 'gladki', TURK); for (const [y, z, s, c] of [[.78, 1.55, 1, CEG], [1.06, 1.49, .8, ZOL]]) { b.q([ry + .002, y - .1 * s, P + z], [ry + .002, y, P + z - .06 * s], [ry + .002, y + .1 * s, P + z], [ry + .002, y, P + z + .06 * s], 'gladki', c); b.tr([ry + .002, y + .08 * s, P + z], [ry + .002, y + .16 * s, P + z - .05 * s], [ry + .002, y + .16 * s, P + z + .05 * s], 'gladki', c); } }
-    { const u = -2.32, z = P + 1.42, q = h => [u + cos(h) * .2, -W + .07, z + sin(h) * .2]; for (let i = 0; i < 16; i++) b.rura([q(i / 8 * PI), q((i + 1) / 8 * PI)], .058, 8, 'gladki', i % 4 < 2 ? CEG : BIEL); }
+      b.w(u0 + .17, 1.2, z + .1, 90, q => { q.rura([[-.16, 0, 0], [.09, 0, 0], [.14, 0, 0], [.22, 0, 0]], [.075, .075, .028, .026], 9, 'gladki', '#bfe0d8', {kon: true}); q.kl(-.11, .06, -.03, .03, -.1, -.075, 'deski', DRC); q.tr([-.1, -.077, .0], [.04, -.077, .0], [-.03, -.077, .05], 'gladki', BIEL); });  
+      pudlo(u0 + .03, u0 + .27, .42, .82, z, z + .03, CEG); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const y = q => .62 + s * q * .19, g = q => z + .034 + .035 * sin(PI * min(1, q * .9 + .1)), A = i / 3, B = (i + 1) / 3, L = [[u0 + .26, y(A), g(A)], [u0 + .26, y(B), g(B)], [u0 + .05, y(B), g(B) + .001], [u0 + .05, y(A), g(A) + .001]]; b.q(...(s > 0 ? L : [L[1], L[0], L[3], L[2]]), 'gladki', '#fff3d2', {ton: 1.06}); } for (const [y, x, c] of [[.53, .1, CEG], [.53, .16, TURK], [.71, .1, GRAN], [.71, .16, ZOL], [.71, .21, CEG]]) b.w(u0 + x, y, z + .074, 90, q => { q.kula(0, 0, 0, .035, .014, .004, 7, 4, 'gladki', c); q.tr([-.03, 0, .002], [-.055, .014, .002], [-.055, -.014, .002], 'gladki', c); }); b.rura([[u0 + .24, .86, z + .01], [u0 + .1, .9, z + .012]], .009, 5, 'gladki', ZOL); }  
+    { const ry = SC + .068; pudlo(SC + .042, SC + .06, .5, 1.34, P + 1.16, P + 1.78, DRC, {bez: ''}); pudlo(SC + .055, SC + .066, .55, 1.29, P + 1.21, P + 1.73, '#cfe6e2', {bez: ''}); b.q([ry, .55, P + 1.21], [ry, 1.29, P + 1.21], [ry, 1.29, P + 1.4], [ry, .55, P + 1.36], 'gladki', TURK); for (const [y, z, s, c] of [[.78, 1.55, 1, CEG], [1.06, 1.49, .8, ZOL]]) { b.q([ry + .002, y - .1 * s, P + z], [ry + .002, y, P + z - .06 * s], [ry + .002, y + .1 * s, P + z], [ry + .002, y, P + z + .06 * s], 'gladki', c); b.tr([ry + .002, y + .08 * s, P + z], [ry + .002, y + .16 * s, P + z - .05 * s], [ry + .002, y + .16 * s, P + z + .05 * s], 'gladki', c); } }  
+    { const u = -2.32, z = P + 1.42, q = h => [u + cos(h) * .2, -W + .07, z + sin(h) * .2]; for (let i = 0; i < 16; i++) b.rura([q(i / 8 * PI), q((i + 1) / 8 * PI)], .058, 8, 'gladki', i % 4 < 2 ? CEG : BIEL); }  
 
-
+     
     for (const [u, s] of [[.1, 1], [2.62, 1], [.1, -1], [2.62, -1], [-3.14, 1], [-4.92, 1], [-3.14, -1], [-4.92, -1]]) for (let i = 0; i < 4; i++) b.rura([[u - .1 + i * .06, s * (W - .1) + (i % 2) * .02 * s, G - .1], [u - .09 + i * .055, s * (W - .1), P + 1.2], [u - .11 + i * .066, s * (W - .1), P + .12]], [.03, .026, .034], 6, 'gladki', i % 2 ? '#fff0d0' : '#f3dfb8');
     { const u = 2.35, v = -1.5, z = P + 1.5; for (const f of [0, 2.1, 4.2]) b.rura([[u + cos(f) * .1, v + sin(f) * .1, z + .1], [u, v, G]], .005, 3, 'gladki', DRC); b.walec(u, v, z - .06, .07, .16, .12, 10, 'gladki', CEG, {g: 'w', wn: '#5a3a30'}); for (let i = 0; i < 16; i++) { const f = i * 2.4, r = .17 + (i % 4) * .05, c = cos(f), s = sin(f), k = i % 3 ? '#7bb05a' : '#5c9850', w = .032, A = [u + c * .04, v + s * .04, z + .1], B = [u + c * r, v + s * r, z + .2 - (i % 3) * .05], D = [u + c * r * 1.6, v + s * r * 1.6, z - .02 - (i % 4) * .07]; b.q([A[0] - s * .01, A[1] + c * .01, A[2]], [A[0] + s * .01, A[1] - c * .01, A[2]], [B[0] + s * w, B[1] - c * w, B[2]], [B[0] - s * w, B[1] + c * w, B[2]], 'gladki', k); b.tr([B[0] - s * w, B[1] + c * w, B[2]], [B[0] + s * w, B[1] - c * w, B[2]], D, 'gladki', k); } }
 
-
-    { const u0 = -4.96, u1 = -2.95, v0 = .48, v1 = W - .12, K = [TURK, BIEL, ZOL, GRAN, CEG, SZAL], du = 1.3 / 6, dv = (v1 - v0 + .02) / 5; pudlo(u0, u1, v0, v1, F + .06, P + .34, DRC, {pas: 'deski'}); miekkie(u0 + .03, u1 - .03, v0 + .02, v1, P + .34, P + .52, BIEL); for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) pudlo(u0 + .7 + i * du, u0 + .7 + (i + 1) * du, v0 - .015 + j * dv, v0 - .015 + (j + 1) * dv, P + .5, P + .55, K[(i * 2 + j * 5 + (i * j) % 3) % 6]); for (const v of [.86, 1.42]) b.kula(u0 + .36, v, P + .58, .2, .26, .09, 9, 6, 'gladki', '#fffaf0'); b.zderz(u0, v0, u1, W);
-      pudlo(-2.2, -1.72, .3, .82, F, P + .5, DRC, {pas: 'deski'}); b.zderz(-2.2, .3, -1.66, .82); b.walec(-1.95, .55, P + .5, .06, .16, .03, 9, 'gladki', TURK);
+     
+    { const u0 = -4.96, u1 = -2.95, v0 = .48, v1 = W - .12, K = [TURK, BIEL, ZOL, GRAN, CEG, SZAL], du = 1.3 / 6, dv = (v1 - v0 + .02) / 5; pudlo(u0, u1, v0, v1, F + .06, P + .34, DRC, {pas: 'deski'}); miekkie(u0 + .03, u1 - .03, v0 + .02, v1, P + .34, P + .52, BIEL); for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) pudlo(u0 + .7 + i * du, u0 + .7 + (i + 1) * du, v0 - .015 + j * dv, v0 - .015 + (j + 1) * dv, P + .5, P + .55, K[(i * 2 + j * 5 + (i * j) % 3) % 6]); for (const v of [.86, 1.42]) b.kula(u0 + .36, v, P + .58, .2, .26, .09, 9, 6, 'gladki', '#fffaf0'); b.zderz(u0, v0, u1, W);  
+      pudlo(-2.2, -1.72, .3, .82, F, P + .5, DRC, {pas: 'deski'}); b.zderz(-2.2, .3, -1.66, .82); b.walec(-1.95, .55, P + .5, .06, .16, .03, 9, 'gladki', TURK);  
       pudlo(-2.86, -1.68, 1.42, W, F, P + 1.95, SZAL, {pas: 'deski'}); for (const u of [-2.84, -2.26]) { pudlo(u, u + .55, 1.4, 1.42, F + .08, P + 1.88, '#c2d6c4', {bez: 'dn'}); galka(u + (u < -2.5 ? .48 : .07), 1.385, P + 1.0); } b.zderz(-2.88, 1.38, -1.64, W); ZAS.push([-2.88, 1.4, -1.66, W, P, P + 1.96]);
-      [CEG, GRAN, ZOL, TURK].forEach((c, i) => b.w(-4.4 + i * .28, v0 - .012, P + .3, 0, q => { q.kl(-.045, .045, -.02, .02, -.13, .05, 'gladki', c); q.kl(-.045, .045, -.09, .02, -.17, -.11, 'gladki', c); q.kl(-.046, .046, -.022, .022, .01, .05, 'gladki', BIEL); }));
+      [CEG, GRAN, ZOL, TURK].forEach((c, i) => b.w(-4.4 + i * .28, v0 - .012, P + .3, 0, q => { q.kl(-.045, .045, -.02, .02, -.13, .05, 'gladki', c); q.kl(-.045, .045, -.09, .02, -.17, -.11, 'gladki', c); q.kl(-.046, .046, -.022, .022, .01, .05, 'gladki', BIEL); }));  
       for (let i = 0; i < 6; i++) b.q([-4.5, -1.25 + i * .19, F + .004], [-2.3, -1.25 + i * .19, F + .004], [-2.3, -1.06 + i * .19, F + .004], [-4.5, -1.06 + i * .19, F + .004], 'gladki', i % 2 ? BIEL : GRAN);
-      pudlo(-2.02, SC - .05, -W, -1.62, P + 1.0, P + 1.03, DRC, {pas: 'deski', bez: ''}); for (const u of [-1.98, -1.7]) b.rura([[u, -1.78, P + 1.03], [u, -1.78, P + 1.21]], .008, 5, 'gladki', DRC); for (let i = 0; i < 6; i++) { const q = t => [-1.98 + .28 * t, P + 1.19 - .09 * sin(PI * t)], [a, y] = q(i / 6), [c, z] = q((i + 1) / 6); b.q([a, -1.83, y], [c, -1.83, z], [c, -1.73, z], [a, -1.73, y], 'gladki', i % 2 ? CEG : BIEL); } for (const u of [-1.9, -1.85]) b.kula(u, -1.66, P + 1.05, .022, .02, .02, 7, 5, 'gladki', '#b98254'); }
+      pudlo(-2.02, SC - .05, -W, -1.62, P + 1.0, P + 1.03, DRC, {pas: 'deski', bez: ''}); for (const u of [-1.98, -1.7]) b.rura([[u, -1.78, P + 1.03], [u, -1.78, P + 1.21]], .008, 5, 'gladki', DRC); for (let i = 0; i < 6; i++) { const q = t => [-1.98 + .28 * t, P + 1.19 - .09 * sin(PI * t)], [a, y] = q(i / 6), [c, z] = q((i + 1) / 6); b.q([a, -1.83, y], [c, -1.83, z], [c, -1.73, z], [a, -1.73, y], 'gladki', i % 2 ? CEG : BIEL); } for (const u of [-1.9, -1.85]) b.kula(u, -1.66, P + 1.05, .022, .02, .02, 7, 5, 'gladki', '#b98254'); }  
   });
-
+   
   for (const s of [-1, 1]) { b.zderz(K0, s * 1.93, K1 + .04, s * (s < 0 ? 2.09 : 2.05), G, 'mur', P); ZAS.push([K0, min(s * 1.95, s * 2.08), K1, max(s * 1.95, s * 2.08), P, G]); } b.zderz(K0 - .06, -2.05, K0 + .06, 2.05, G, 'mur', P); b.zderz(K1 - .06, DRZWI[1], K1 + .06, 2.05, G, 'mur', P); b.zderz(K1 - .05, -2.05, K1 + .05, DRZWI[0] - .02, G, 'mur', P);
   ZAS.push([K0 - .05, -2, K0 + .05, 2, P, G], [K1 - .05, DRZWI[1], K1 + .05, 2, P, G], [K1 - .05, -2, K1 + .05, 2, P + H - .15, G], [-5.95, -2.38, 4.32, 2.38, P + H - .04, ZD - .01], [-7, -4, 7, 4, -2, P + .03]);
-  for (const [u, v, r, z1] of [[4.55, -1.55, .22, 1.6], [3.05, -1.78, .16, 1.4], [2.98, 1.85, .14, 1.4], [4.95, 1.55, .1, 2.6], [5.3, -1.25, .16, 1.6], [5.3, -.3, .16, 1.6]] ) b.zderz(u - r, v - r, u + r, v + r, z1, 'sprzet', P); b.zderz(3.12, .66, 3.95, 1.44, 1.4, 'sprzet', P); b.zderz(3.2, -.26, 4.0, .5, 1.4, 'sprzet', P);
+  for (const [u, v, r, z1] of [[4.55, -1.55, .22, 1.6], [3.05, -1.78, .16, 1.4], [2.98, 1.85, .14, 1.4], [4.95, 1.55, .1, 2.6], [5.3, -1.25, .16, 1.6], [5.3, -.3, .16, 1.6]]  ) b.zderz(u - r, v - r, u + r, v + r, z1, 'sprzet', P); b.zderz(3.12, .66, 3.95, 1.44, 1.4, 'sprzet', P); b.zderz(3.2, -.26, 4.0, .5, 1.4, 'sprzet', P);
   b.zderz(LUNETA[0] - .2, LUNETA[1] - .2, LUNETA[0] + .2, LUNETA[1] + .2, ZD + 1.5, 'sprzet', ZD); for (const v of [-.55, .75]) b.zderz(-1.1, v - .3, .7, v + .3, ZD + .6, 'sprzet', ZD);
   return {b, ZAS};
 }
-
+ 
 export const lampaG = () => wGrupie(b => { const h = G - LAMPA[2]; b.rura([[0, 0, 0], [0, 0, -h + .12]], .008, 5, 'gladki', CZ); b.walec(0, 0, -h - .05, .23, .17, .07, 14, 'gladki', '#f3dfb8'); }, () => 1);
-/** ryba: dlugosc ok. 0,5 m, glowa ku u+; [grzbiet, brzuch, pletwy], wz = 'paski' | 'wasy' | 'zeby' | '' */
+ 
 export function ryba([gr, br, pl], wz = '', [dl, wy] = [1, 1]) { return wGrupie(b => {
   const N = 9, M = 10, a = .25 * dl, h = .11 * wy, w = .06, R = t => Math.pow(sin(PI * min(1, .06 + t * .94)), .72) * (1 - .35 * t), q = (i, j) => { const t = i / N, f = j / M * 2 * PI, r = R(t); return [a - t * 2 * a, sin(f) * w * r, cos(f) * h * r]; }, n = j => { const f = j / M * 2 * PI; return [0, sin(f), cos(f)]; };
   for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const z = cos((j + .5) / M * 2 * PI), pas = wz === 'paski' && i % 2 && z > -.35 && i > 1; b.q(q(i + 1, j), q(i, j), q(i, j + 1), q(i + 1, j + 1), 'gladki', pas ? '#3c4a34' : z > .3 ? gr : z > -.35 ? br : '#fff6e2', {N: [n(j), n(j), n(j + 1), n(j + 1)]}); }

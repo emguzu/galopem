@@ -1,14 +1,14 @@
-
-
-
+ 
+ 
+ 
 import * as T from '../../lib/three.module.js';
 export const losy = z => { let s = (z * 7919 + 13) % 2147483647 || 1; const f = () => (s = s * 48271 % 2147483647, s / 2147483647); f(); f(); return f; };
 const {PI, sin, cos, sqrt, max, min, abs} = Math, og = v => max(0, min(255, v * 255)) | 0;
 const C = (t, m = 0, b = 0, a = 1) => `rgba(${og(t)},${og(m)},${og(b)},${a})`;
 export const N = 1024, KR = 64;
 
-
-
+ 
+ 
 function lisc(g, x, y, a, L, W, {t = .8, k = .35, m = 0, b = 0, nerwy = 0, brzeg = 0, polowa = .8, fala = 0, zab = 0, jasny = 1.28} = {}) {
   g.save(); g.translate(x, y); g.rotate(a); const S = u => W * (u < k ? sin(u / k * PI / 2) ** .8 : Math.pow(max(0, cos((u - k) / (1 - k) * PI / 2)), .85)) * (1 + zab * sin(u * 70));
   const p = new Path2D(), M = 22; p.moveTo(0, 0); for (let i = 1; i <= M; i++) p.lineTo(-S(i / M), -L * i / M + fala * sin(i) * L); for (let i = M; i >= 1; i--) p.lineTo(S(i / M), -L * i / M + fala * cos(i) * L); p.closePath();
@@ -18,20 +18,20 @@ function lisc(g, x, y, a, L, W, {t = .8, k = .35, m = 0, b = 0, nerwy = 0, brzeg
   g.strokeStyle = C(min(1, t * jasny), m, jasny > 1.2 ? .55 : .2); g.lineWidth = max(.8, W * .07); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -L * .95);
   for (let i = 1; i <= nerwy; i++) { const u = i / (nerwy + 1.3); for (const z of [-1, 1]) { g.moveTo(0, -L * u * .86); g.quadraticCurveTo(z * W * .5, -L * (u * .86 + .07), z * W * 1.02, -L * (u * .86 + .2)); } } g.stroke(); g.restore(); g.restore();
 }
-
+ 
 function platek(g, x, y, a, L, W, {t = .9, m = 1, b = 0, cien = .72, k = .62, wciecie = 0} = {}) {
   g.save(); g.translate(x, y); g.rotate(a); const gr = g.createLinearGradient(0, 0, 0, -L); gr.addColorStop(0, C(t * cien, m, b)); gr.addColorStop(.55, C(t, m, 0)); gr.addColorStop(1, C(min(1, t * 1.06), m, 0)); g.fillStyle = gr;
   g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-W * .5, -L * .2, -W * 1.25, -L * k, -W * .45, -L * .97); if (wciecie) g.lineTo(0, -L * (1 - wciecie)); else g.quadraticCurveTo(0, -L * 1.05, W * .45, -L * .97); if (wciecie) g.lineTo(W * .45, -L * .97); g.bezierCurveTo(W * 1.25, -L * k, W * .5, -L * .2, 0, 0); g.fill(); g.restore();
 }
 const kropka = (g, x, y, r, t, m = 0, b = 0) => { g.fillStyle = C(t, m, b); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
 const zdzblo = (g, x, y, a, L, w, t, {luk = 0, m = 0, b = 0} = {}) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = C(t, m, b); g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(-w * .9 + luk * .25, -L * .6, luk, -L); g.quadraticCurveTo(w * 1.1 + luk * .25, -L * .6, w, 0); g.fill(); g.fillStyle = C(t * .78, m, b); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(luk * .25, -L * .6, luk, -L); g.quadraticCurveTo(w * 1.1 + luk * .25, -L * .6, w, 0); g.fill(); g.restore(); };
-
+ 
 function stokrotka(g, x, y, r, n, {sr = .3, w = .3, t = .95, los, m = 1, war = 1, sp = 1} = {}) { for (let q = 0; q < war; q++) for (let i = 0; i < n; i++) platek(g, x, y, (i + q * .5) / n * 2 * PI + (los() - .5) * .16, r * (1 - q * .22) * (.9 + los() * .12), r * w, {t: t * (.86 + los() * .16 + q * .05), m, cien: .74}); g.save(); g.translate(x, y); g.scale(1, sp); kropka(g, 0, 0, r * sr, .62, 1, 1); kropka(g, -r * sr * .2, -r * sr * .25, r * sr * .62, .95, 1, 1); g.restore(); }
 
-
+ 
 const R = {
-
-  kula: [4, 4, (g, los, w) => {
+   
+  kula: [4, 4, (g, los, w) => {  
     const c = w / 2, r0 = w * .4, n = 125, F = []; g.fillStyle = C(.56, 1, .55); g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * 2 * PI, r = r0 * (.98 + .04 * sin(a * 5 + 1) + .03 * sin(a * 9)); g.lineTo(c + cos(a) * r, c + sin(a) * r * .95); } g.fill();
     for (let i = 0; i < n; i++) F.push([sqrt((i + .5) / n), i * 2.39996]); F.sort((p, q) => q[0] - p[0]);
     for (const [u, a] of F) {
@@ -39,31 +39,31 @@ const R = {
       g.fillStyle = C(.6, 1, .5); g.beginPath(); g.arc(1.6, 2.6, s * .84, 0, 7); g.fill(); for (let k = 0; k < 4; k++) platek(g, 0, 0, k * PI / 2 + (los() - .5) * .2, s, s * .7, {t: t * (.94 + los() * .1), cien: .8}); kropka(g, 0, 0, s * .1, .7, 1, .9); g.restore();
     }
   }],
-
+   
   stozek: [3, 4, (g, los, w, h) => { const F = []; for (let i = 0; i < 170; i++) { const v = (i + .5) / 170, y = h * (.05 + .84 * v), hw = w * (.08 + .33 * Math.pow(v, .75)) * (v > .9 ? .85 : 1); F.push([w / 2 + (los() * 2 - 1) * hw, y, abs(los() - .5)]); }
     g.fillStyle = C(.52, 1, .5); g.beginPath(); g.moveTo(w / 2, h * .08); g.quadraticCurveTo(w * .12, h * .5, w * .13, h * .86); g.quadraticCurveTo(w / 2, h * .97, w * .87, h * .86); g.quadraticCurveTo(w * .88, h * .5, w / 2, h * .08); g.fill();
     for (const [x, y] of F) { const s = 14 * (.8 + los() * .4), f = los() * 2, t = .8 + los() * .2; g.fillStyle = C(.56, 1, .45); g.beginPath(); g.arc(x + 1, y + 2, s * .75, 0, 7); g.fill(); for (let k = 0; k < 4; k++) platek(g, x, y, k * PI / 2 + f, s, s * .62, {t}); } }],
-
+   
   baldach: [3, 3, (g, los, w) => { const c = w / 2, P = []; for (let i = 0; i < 13; i++) { const u = i ? sqrt(i / 13) : 0, a = i * 2.39996; P.push([c + cos(a) * w * .31 * u, c + sin(a) * w * .3 * u, u, a]); } P.sort((a, b) => b[2] - a[2]);
     kropka(g, c, c, w * .33, .5, 1, 0); for (const [x, y, u, a] of P) { const r = w * .165 * (1 - u * .12); kropka(g, x + 2, y + 3, r * .8, .55, 1); const f = los() * 6; for (let k = 0; k < 5; k++) platek(g, x, y, f + k / 5 * 2 * PI, r, r * .62, {t: .86 + los() * .14, cien: .78}); platek(g, x, y, f, r * .62, r * .24, {t: .9, m: 1, b: 1, cien: 1}); g.strokeStyle = C(.62, 1, .2); g.lineWidth = 1.3; for (let k = 0; k < 5; k++) { const q = f + (k - 2) * .22; g.beginPath(); g.moveTo(x, y); g.lineTo(x + sin(q) * r * .5, y - cos(q) * r * .5); g.stroke(); } } }],
-
+   
   roza: [2, 2, (g, los, w) => { const c = w / 2, r = w * .44; for (const [n, q, t] of [[6, 1, .82], [6, .84, .93], [5, .66, .84], [5, .5, .96], [4, .33, .8], [3, .2, .66]]) for (let i = 0; i < n; i++) { const a = i / n * 2 * PI + q * 5 + los() * .3, x = c + sin(a) * r * q * .42, y = c - cos(a) * r * q * .42; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = C(t * .46, 1); g.beginPath(); g.ellipse(0, 2.4, r * q * .55, r * q * .54, 0, 0, 7); g.fill(); g.fillStyle = C(t * (.92 + los() * .1), 1); g.beginPath(); g.ellipse(0, -1, r * q * .52, r * q * .5, 0, 0, 7); g.fill(); g.restore(); } }],
   piwonia: [2, 2, (g, los, w) => { const c = w / 2; for (let q = 1; q > .1; q -= .13) { const n = 5 + q * 9 | 0; for (let i = 0; i < n; i++) platek(g, c, c, i / n * 2 * PI + q * 7 + los() * .3, w * .46 * q * (.88 + los() * .16), w * .13 * (.5 + q * .6), {t: .78 + los() * .22, cien: .55, wciecie: .1}); } }],
-
+   
   lilia: [2, 2, (g, los, w) => { const c = w / 2; for (const [o, s, t] of [[0, 1, .84], [.5, .95, .97]]) for (let i = 0; i < 3; i++) { const a = (i + o) / 3 * 2 * PI + .3; platek(g, c, c, a, w * .48 * s, w * .15, {t, cien: .6, b: .75, k: .5}); g.strokeStyle = C(t * .8, 1, 0); g.lineWidth = 1.5; g.beginPath(); g.moveTo(c, c); g.lineTo(c + sin(a) * w * .4, c - cos(a) * w * .4); g.stroke(); } for (let i = 0; i < 6; i++) { const a = i * 1.05 + .5, x = c + sin(a) * w * .15, y = c - cos(a) * w * .15; g.strokeStyle = C(.9, 1, 1); g.lineWidth = 1.4; g.beginPath(); g.moveTo(c, c); g.lineTo(x, y); g.stroke(); kropka(g, x, y, 2.6, .5, 1, 1); } }],
-
+   
   tulipan: [2, 2, (g, los, w, h) => { const c = w / 2; g.save(); g.translate(c, h * .95); for (const [a, l, s, t] of [[-.26, .8, .2, .7], [.26, .8, .2, .74], [0, .86, .24, .82], [-.36, .84, .19, .92], [.36, .84, .19, .86], [-.02, .77, .25, 1]]) { g.save(); g.rotate(a * .62); g.translate(a * w * .3, 0); const gr = g.createLinearGradient(0, 0, 0, -h * l); gr.addColorStop(0, C(t * .72, 1, .3)); gr.addColorStop(.4, C(t, 1)); gr.addColorStop(1, C(min(1, t * 1.04), 1)); g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-w * s * 1.5, -h * .12, -w * s * 1.35, -h * l * .72, 0, -h * l); g.bezierCurveTo(w * s * 1.35, -h * l * .72, w * s * 1.5, -h * .12, 0, 0); g.fill(); g.strokeStyle = C(t * .82, 1); g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -6); g.lineTo(0, -h * l * .85); g.stroke(); g.restore(); } g.restore(); }],
   rudbekia: [2, 2, (g, los, w) => stokrotka(g, w / 2, w / 2, w * .47, 13, {sr: .25, w: .19, los, war: 1})],
   nagietek: [2, 2, (g, los, w) => stokrotka(g, w / 2, w / 2, w * .46, 17, {sr: .15, w: .15, los, war: 2})],
-
+   
   jezowka: [2, 2, (g, los, w, h) => { const c = w / 2, y = h * .42; for (const [a, l, t] of [[1.9, .4, .8], [-1.9, .4, .8], [2.2, .43, .9], [-2.2, .43, .86], [2.5, .45, .96], [-2.5, .45, .92], [2.85, .44, .98], [-2.85, .44, 1], [PI, .43, .94]]) platek(g, c + sin(a) * w * .1, y, a, h * l, w * .1, {t, cien: .72}); g.fillStyle = C(.55, 1, 1); g.beginPath(); g.ellipse(c, y - 4, w * .2, h * .19, 0, 0, 7); g.fill(); for (let i = 0; i < 60; i++) { const a = i * 2.4, u = sqrt(i / 60); kropka(g, c + cos(a) * w * .185 * u, y - 5 + sin(a) * h * .17 * u, 2.1, .75 + los() * .25, 1, 1); } }],
-
+   
   marcinki: [3, 3, (g, los, w, h) => { for (let i = 0; i < 44; i++) { const a = los() * 6.3, u = sqrt(los()); lisc(g, w / 2 + cos(a) * w * .34 * u, h / 2 + sin(a) * h * .34 * u, a + PI / 2 + (los() - .5), 27, 3.6, {t: .3 + los() * .34}); } for (let i = 0; i < 18; i++) { const u = sqrt((i + .4) / 18), a = i * 2.39996, r = 16 + los() * 6, x = w / 2 + cos(a) * w * .405 * u + (los() - .5) * 11, y = h / 2 + sin(a) * h * .405 * u + (los() - .5) * 11, bok = .62 + los() * .38; g.save(); g.translate(x, y); g.rotate(los() * 3); g.scale(1, bok); stokrotka(g, 0, 0, r, 13, {sr: .19, w: .135, los, t: [.7, .9, 1.02, 1.12][i * 7 % 4]}); g.restore(); } }],
-
+   
   drobne: [2, 2, (g, los, w, h) => { for (let i = 0; i < 26; i++) { const a = i * 2.4, u = sqrt(i / 26); const x = w / 2 + cos(a) * w * .41 * u, y = h / 2 + sin(a) * h * .41 * u, r = 11 + los() * 4; kropka(g, x + 1, y + 2, r * .8, .55, 1); for (let k = 0; k < 5; k++) platek(g, x, y, k * 1.257 + i, r, r * .6, {t: .84 + los() * .16, b: .3}); kropka(g, x, y, 2.2, .9, 1, 1); } }],
-
+   
   klosy: [3, 4, (g, los, w, h) => { for (let i = 0; i < 9; i++) { const x0 = w * (.38 + i / 8 * .24), a = (i / 8 - .5) * .95 + (los() - .5) * .1, L = h * (.7 + los() * .22), n = 26; g.save(); g.translate(x0, h); g.rotate(a); g.strokeStyle = C(.6); g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -L); g.stroke(); for (let j = 0; j < 5; j++) for (const z of [-1, 1]) lisc(g, 0, -L * (.08 + j * .075), z * (1 + los() * .3), 17, 4.2, {t: .62 + los() * .3}); for (let j = 0; j < n; j++) { const u = j / n, y = -L * (.42 + u * .58), s = 6.2 * (1 - u * .62); for (const z of [-1, 0, 1]) kropka(g, z * s * 1.05 + (los() - .5) * 2, y + (los() - .5) * 3, s * (.62 + los() * .3), .66 + los() * .34, 1, los() < .12 ? .5 : 0); } g.restore(); } }],
-
+   
   malwa: [2, 6, (g, los, w, h) => {
     const X = y => w / 2 + sin(y / h * 5) * 5; g.strokeStyle = C(.62); g.lineWidth = 4; g.beginPath(); g.moveTo(w / 2, h); for (let y = h; y > 5; y -= 12) g.lineTo(X(y), y); g.stroke();
     for (let i = 0; i < 7; i++) lisc(g, X(h * .6), h * (.6 + i * .055), (i % 2 ? 1 : -1) * (1.15 + los() * .5), 40 + i * 3, 17, {t: .6 + los() * .3, nerwy: 3, zab: .05, jasny: 1.12});
@@ -74,32 +74,32 @@ const R = {
   czosnek: [2, 2, (g, los, w) => { const c = w / 2; kropka(g, c, c, w * .33, .45, 1); for (let i = 0; i < 150; i++) { const u = sqrt((149 - i) / 150), a = i * 2.39996, x = c + cos(a) * w * .4 * u, y = c + sin(a) * w * .4 * u, s = 7; for (let k = 0; k < 6; k++) { g.strokeStyle = C(.62 + los() * .38, 1, 0); g.lineWidth = 1.7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + cos(k * 1.05 + i) * s, y + sin(k * 1.05 + i) * s); g.stroke(); } } }],
   irys: [2, 2, (g, los, w, h) => { const c = w / 2; for (const [a, l, s, t] of [[-.35, .46, .13, .8], [.35, .46, .13, .86], [0, .5, .14, .95]]) platek(g, c, h * .52, a, h * l, w * s, {t}); for (const [a, t] of [[2.1, .82], [-2.1, .9], [PI, 1]]) { platek(g, c, h * .5, a, h * .47, w * .2, {t, cien: .8}); platek(g, c, h * .5, a, h * .24, w * .07, {t: 1, b: 1, cien: 1}); } }],
   krokus: [1, 1, (g, los, w, h) => { for (const [a, t] of [[-.5, .72], [.5, .76], [-.24, .9], [.24, .86], [0, 1]]) platek(g, w / 2, h * .96, a, h * .9, w * .2, {t, cien: .7, k: .6}); platek(g, w / 2, h * .5, 0, h * .3, w * .05, {t: 1, b: 1, cien: 1}); }],
-
+   
   wiecha: [2, 3, (g, los, w, h) => { g.strokeStyle = C(.6); g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2, h); g.lineTo(w / 2, h * .1); g.stroke(); for (let i = 0; i < 260; i++) { const v = Math.pow(los(), .7), y = h * (.04 + v * .72), hw = w * (.03 + .36 * v * (v > .85 ? .8 : 1)), x = w / 2 + (los() * 2 - 1) * hw; kropka(g, x, y + abs(x - w / 2) * -.35, 2.2 + los() * 2, .6 + los() * .4, 1); } }],
-
+   
   kita: [1, 4, (g, los, w, h) => { g.strokeStyle = C(.75); g.lineWidth = 5; g.beginPath(); g.moveTo(w / 2, h); g.lineTo(w / 2, 20); g.stroke(); for (let i = 0; i < 150; i++) { const v = los(), y = h * (.03 + v * .5), s = w * .22 * sin(PI * min(1, v * .9 + .12)); zdzblo(g, w / 2 + (los() * 2 - 1) * s * .5, y + 10, (los() - .5) * 1.1, 13, 1.3, .55 + los() * .45, {m: 1}); } }],
   pioropusz: [3, 3, (g, los, w, h) => { for (let i = 0; i < 9; i++) { const a = (i / 8 - .5) * 1.5, L = h * (.82 - abs(a) * .12); for (let j = 0; j < 20; j++) { const u = j / 20, x = w / 2 + sin(a * u * 1.1) * L * u, y = h * .97 - cos(a * u) * L * u; g.strokeStyle = C(.62 + los() * .38, 1); g.lineWidth = 2.6 * (1 - u * .5); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (los() - .5) * 13 + a * 4, y - 10 - los() * 7); g.stroke(); } } }],
   rozchodnik: [3, 2, (g, los, w, h) => { for (let i = 0; i < 22; i++) { const x = w * (.1 + los() * .8); g.strokeStyle = C(.6); g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2, h); g.lineTo(x, h * .45); g.stroke(); } for (let i = 0; i < 190; i++) { const a = los() * 6.3, u = sqrt(los()), x = w / 2 + cos(a) * w * .43 * u, y = h * .42 + sin(a) * h * .3 * u; kropka(g, x, y, 3.4 + los() * 1.6, .55 + los() * .45 - (y / h) * .15, 1, los() < .1 ? .6 : 0); } }],
-
-
+   
+   
   galaz_h: [3, 3, (g, los, w, h) => { for (const [x, y, a, s, t] of [[.5, .42, .3, .72, .6], [.47, .5, -1.25, .92, .66], [.53, .5, 1.3, .92, .72], [.45, .55, -2.3, .84, .8], [.56, .56, 2.2, .86, .86], [.5, .62, .12, 1.12, .97]]) { lisc(g, w * x + 2, h * y + 4, a, h * .46 * s, w * .2 * s, {t: t * .5, k: .4}); lisc(g, w * x, h * y, a, h * .46 * s, w * .195 * s, {t, k: .4, nerwy: 5, zab: .03, polowa: .86, jasny: 1.12}); } }],
   galaz_r: [2, 2, (g, los, w, h) => { for (let q = 0; q < 2; q++) for (let i = 0; i < 9 - q * 3; i++) lisc(g, w / 2, h * .52, i / (9 - q * 3) * 2 * PI + q * .3 + los() * .2, w * (.48 - q * .12), w * .085, {t: (q ? .92 : .68) + los() * .1, k: .6, polowa: .74}); }],
   galaz_d: [2, 2, (g, los, w, h) => { for (let i = 0; i < 120; i++) { const u = sqrt((120 - i) / 120), a = i * 2.39996, x = w / 2 + cos(a) * w * .36 * u, y = h / 2 + sin(a) * h * .36 * u; lisc(g, x, y, a + PI / 2 + (los() - .5) * 2.6 - (u < .4 ? 1.2 : .5), 17 + los() * 5, 4.6, {t: .45 + los() * .3 + (1 - u) * .28}); } }],
   galaz_z: [2, 2, (g, los, w, h) => { for (const [x, y, a] of [[.5, .98, 0], [.5, .75, -1.0], [.5, .7, 1.0]]) { const L = h * (a ? .44 : .92); g.save(); g.translate(w * x, h * y); g.rotate(a); g.strokeStyle = C(.55); g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -L * .8); g.stroke(); for (let i = 0; i < 3; i++) for (const z of [-1, 1]) lisc(g, 0, -L * (.2 + i * .24), z * 1.05, L * (a ? .42 : .3), L * (a ? .15 : .105), {t: .66 + los() * .3, zab: .05, nerwy: 2}); lisc(g, 0, -L * .72, 0, L * .32, L * .12, {t: .95, zab: .05, nerwy: 2}); g.restore(); } }],
-
+   
   galaz_ro: [2, 2, (g, los, w, h) => { for (const [a, s] of [[-1.05, .8], [1.05, .82], [0, 1]]) { const L = h * .9 * s; g.save(); g.translate(w / 2, h * .97); g.rotate(a); g.strokeStyle = C(.5); g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -L * .8); g.stroke(); for (let i = 0; i < 3; i++) for (const z of [-1, 1]) lisc(g, 0, -L * (.3 + i * .19), z * 1.15, L * .235, L * .08, {t: .6 + los() * .32, k: .45, zab: .05, jasny: 1.1}); lisc(g, 0, -L * .74, 0, L * .26, L * .09, {t: .95, k: .45, zab: .05, jasny: 1.1}); g.restore(); } }],
   hosta: [2, 3, (g, los, w, h) => lisc(g, w / 2, h * .98, 0, h * .95, w * .44, {t: .84, k: .36, brzeg: .84, nerwy: 0, polowa: .84}) || (() => { g.save(); g.globalCompositeOperation = 'source-atop'; g.lineWidth = 1.7; for (let i = 1; i < 6; i++) for (const z of [-1, 1]) { g.strokeStyle = C(.62, 0, 0); g.beginPath(); g.moveTo(w / 2, h * .95); g.bezierCurveTo(w / 2 + z * w * .082 * i, h * .78, w / 2 + z * w * .075 * i, h * .4, w / 2, h * (.1 + .02 * i)); g.stroke(); } g.restore(); })()],
   brunera: [2, 2, (g, los, w, h) => { const P = t => { g.beginPath(); g.moveTo(w / 2, h * .8); g.bezierCurveTo(w * .1 * t, h * 1.12, -w * .02 + 6, h * .5, w * .5, h * .03); g.bezierCurveTo(w * 1.02 - 6, h * .5, w * (1 - .1 * t), h * 1.12, w / 2, h * .8); }; P(1); g.fillStyle = C(.92, 1); g.fill(); g.save(); g.clip(); g.strokeStyle = C(.62, 0); g.lineWidth = 3; g.beginPath(); g.moveTo(w / 2, h * .82); g.lineTo(w / 2, h * .08); for (const [q, z] of [[.75, .95], [.6, .85], [.42, .55]]) for (const s of [-1, 1]) { g.moveTo(w / 2, h * q); g.quadraticCurveTo(w / 2 + s * w * .2, h * (q - .02), w / 2 + s * w * .5 * z, h * (q - .2)); } g.stroke(); g.lineWidth = 7; g.strokeStyle = C(.7, 0); P(1); g.stroke(); g.restore(); }],
   zurawka: [2, 2, (g, los, w, h) => { const c = w / 2, y0 = h * .55; const P = k => { g.beginPath(); for (let i = 0; i <= 90; i++) { const a = -PI * .5 + (i / 90 - .5) * 5.6, r = w * .45 * k * (.8 + .2 * abs(sin((i / 90) * PI * 7)) ** .5 + .025 * sin(i * 2.1)); g.lineTo(c + cos(a) * r, y0 + sin(a) * r); } g.lineTo(c, y0 + 5); g.closePath(); }; P(1); g.fillStyle = C(.7); g.fill(); P(.8); g.fillStyle = C(.9); g.fill(); g.strokeStyle = C(.5); g.lineWidth = 2.4; for (let i = 0; i < 7; i++) { const a = -PI * .5 + ((i + .5) / 7 - .5) * 5.6; g.beginPath(); g.moveTo(c, y0); g.lineTo(c + cos(a) * w * .4, y0 + sin(a) * w * .4); g.stroke(); } }],
   wstega: [1, 4, (g, los, w, h) => { g.fillStyle = C(.86); g.beginPath(); g.moveTo(w * .28, h); g.bezierCurveTo(w * .04, h * .6, w * .16, h * .25, w * .5, 3); g.bezierCurveTo(w * .84, h * .25, w * .96, h * .6, w * .72, h); g.fill(); g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = C(.66); g.fillRect(w / 2, 0, w, h); g.strokeStyle = C(1, 0, .5); g.lineWidth = 2.5; g.beginPath(); g.moveTo(w / 2, h); g.lineTo(w / 2, 6); g.stroke(); g.lineWidth = 1; g.strokeStyle = C(.6); for (const z of [.3, .7]) { g.beginPath(); g.moveTo(w * z, h); g.lineTo(w * (.5 + (z - .5) * .6), h * .12); g.stroke(); } g.restore(); }],
   zdzbla: [3, 3, (g, los, w, h) => { for (let i = 0; i < 46; i++) { const f = i / 45 - .5 + (los() - .5) * .1; zdzblo(g, w * (.5 + f * .3), h, f * 1.25, h * (.62 + los() * .34) * (1 - abs(f) * .25), 2.6 + los() * 1.6, .5 + los() * .5, {luk: f * w * .22}); } }],
-
+   
   igly: [2, 2, (g, los, w, h) => { for (let i = 0; i < 74; i++) { const f = (i / 73 - .5) * 2 + (los() - .5) * .08, a = f * 1.36, L = h * (.7 + los() * .24), t = .42 + los() * .58, s = los() < .14; zdzblo(g, w / 2 + f * 9, h * .99, a, L * (1 - abs(f) * .3), 1.5, t); if (s) zdzblo(g, w / 2 + f * 9 + sin(a) * L * .62 * (1 - abs(f) * .3), h * .99 - cos(a) * L * .62 * (1 - abs(f) * .3), a, L * .38 * (1 - abs(f) * .3), 1.4, .8, {m: 1}); } }],
   paproc: [2, 4, (g, los, w, h) => { g.strokeStyle = C(.62); g.lineWidth = 3; g.beginPath(); g.moveTo(w / 2, h); g.lineTo(w / 2, 8); g.stroke(); const n = 21; for (let i = 0; i < n; i++) { const u = i / (n - 1), y = h * (.9 - u * .86), L = w * .47 * sin(PI * min(1, .22 + (1 - u) * .62)) * (1 - u * .35) * (u > .93 ? .5 : 1); for (const z of [-1, 1]) { const a = z * (1.25 - u * .5); g.save(); g.translate(w / 2, y); g.rotate(a); for (let j = 0; j < 7; j++) { const v = j / 7, s = L * .2 * (1 - v * .75); g.fillStyle = C(.62 + los() * .3 + v * .1); for (const q of [-1, 1]) { g.beginPath(); g.ellipse(q * s * .5, -L * (.08 + v * .92), s * .78, L * .075, q * .5, 0, 7); g.fill(); } } g.restore(); } } }],
   klon: [3, 3, (g, los, w, h) => { const K = (x, y, a, s, t) => { g.save(); g.translate(x, y); g.rotate(a); for (const [q, l] of [[-2.1, .5], [2.1, .5], [-1.2, .8], [1.2, .8], [-.55, .95], [.55, .95], [0, 1]]) { g.save(); g.rotate(q); g.fillStyle = C(t * (q > 0 ? .84 : 1)); g.beginPath(); g.moveTo(-s * .05, s * .05); g.quadraticCurveTo(-s * .24, -s * l * .5, 0, -s * l); g.quadraticCurveTo(s * .24, -s * l * .5, s * .05, s * .05); g.fill(); g.restore(); } g.restore(); }; for (let i = 0; i < 24; i++) { const u = i < 6 ? .12 * i / 6 : sqrt((24.4 - i) / 18), a = i * 2.39996; K(w / 2 + cos(a) * w * .32 * u, h / 2 + sin(a) * h * .32 * u, a + PI / 2 + (los() - .5), w * .17, .6 + los() * .4); } }],
   piwo_l: [2, 2, (g, los, w, h) => { for (const [x, y, a, s] of [[.5, .8, -1.25, .62], [.5, .8, 1.25, .62], [.5, .72, -.55, .78], [.5, .72, .55, .78], [.5, .78, 0, .84]]) for (const q of [-.42, .42, 0]) lisc(g, w * x + sin(a) * 14, h * y - cos(a) * 14, a + q, h * .62 * s * (q ? .8 : 1), w * .062, {t: .66 + los() * .32}); g.strokeStyle = C(.55); g.lineWidth = 3; g.beginPath(); g.moveTo(w / 2, h); g.lineTo(w / 2, h * .74); g.stroke(); }],
   tarcza: [2, 2, (g, los, w, h) => { const c = w / 2; g.fillStyle = C(.66); g.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * 2 * PI + PI / 2, r = w * .45 * (.9 + .09 * abs(sin(i / 60 * PI * 9))) * (1 - .28 * Math.exp(-((i > 30 ? 60 - i : i) ** 2) / 8)); g.lineTo(c + cos(a) * r, c + sin(a) * r); } g.fill(); g.save(); g.globalCompositeOperation = 'source-atop'; const q = g.createRadialGradient(c, c, 4, c, c, w * .45); q.addColorStop(0, C(1, 0, .2)); q.addColorStop(1, C(.76)); g.fillStyle = q; g.fillRect(4, 4, w - 8, h * .82); g.strokeStyle = C(.6); g.lineWidth = 1.8; for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * PI + PI / 2 + .35; g.beginPath(); g.moveTo(c, h * .62); g.lineTo(c + cos(a) * w * .42, c + sin(a) * w * .42); g.stroke(); } g.restore(); }],
-
+   
   kora: [4, 4, (g, los, w, h) => { g.fillStyle = C(.4); g.fillRect(0, 0, w, h); for (let i = 0; i < 520; i++) { const x = los() * w, y = los() * h, a = los() * 3.14, L = 6 + los() * 13, s = 2.4 + los() * 4, t = .28 + los() * .55; for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { if (x + dx < -20 || x + dx > w + 20 || y + dy < -20 || y + dy > h + 20) continue; g.save(); g.translate(x + dx, y + dy); g.rotate(a); g.fillStyle = C(t * .5); g.fillRect(-L / 2 + 1.5, -s / 2 + 2, L, s); g.fillStyle = C(t); g.beginPath(); g.moveTo(-L / 2, -s / 2); g.lineTo(L / 2 * .9, -s / 2 * .7); g.lineTo(L / 2, s / 2); g.lineTo(-L / 2 * .85, s / 2 * .8); g.fill(); g.restore(); } } }, 1],
   kamien: [2, 2, (g, los, w, h) => { g.fillStyle = C(.8); g.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { g.fillStyle = C(.55 + los() * .45, 0, 0, .5); g.beginPath(); g.ellipse(los() * w, los() * h, 2 + los() * 14, 1 + los() * 5, los() * 3, 0, 7); g.fill(); } for (let i = 0; i < 160; i++) kropka(g, los() * w, los() * h, .8 + los() * 1.4, los() < .5 ? .4 : 1); }, 1],
   kostka: [4, 1, (g, los, w, h) => { g.fillStyle = C(.34); g.fillRect(0, 0, w, h); let x = 2; while (x < w - 6) { const s = min(w - 2 - x, 36 + los() * 20); const t = .66 + los() * .3; g.fillStyle = C(t * .8); g.beginPath(); g.roundRect(x, 5, s - 4, h - 7, 8); g.fill(); g.fillStyle = C(t); g.beginPath(); g.roundRect(x + 1, 4, s - 8, h - 14, 8); g.fill(); for (let i = 0; i < 14; i++) kropka(g, x + los() * (s - 6), 6 + los() * (h - 14), 1 + los(), .5 + los() * .5); x += s; } }, 1],
@@ -115,7 +115,7 @@ export function atlas() {
     const e = (pelne ? 1.5 : 3) / N; UV[n] = [i * KR / N + e, (j + h) * KR / N - e, (i + w) * KR / N - e, j * KR / N + e]; M.push([i * KR, j * KR, w * KR, h * KR, pelne]);
     g.save(); g.beginPath(); g.rect(i * KR + (pelne ? 0 : 2), j * KR + (pelne ? 0 : 2), w * KR - (pelne ? 0 : 4), h * KR - (pelne ? 0 : 4)); g.clip(); g.translate(i * KR + (pelne ? 0 : 3), j * KR + (pelne ? 0 : 3)); const k = pelne ? [1, 1] : [(w * KR - 6) / (w * KR), (h * KR - 6) / (h * KR)]; g.scale(...k); f(g, losy(z += 17), w * KR, h * KR); g.restore();
   }
-  const I = g.getImageData(0, 0, N, N), d = I.data;
+  const I = g.getImageData(0, 0, N, N), d = I.data;  
   for (const [X, Y, w, h] of M) { let s = 0, q = [0, 0, 0]; for (let y = Y; y < Y + h; y += 2) for (let x = X; x < X + w; x += 2) { const i = (y * N + x) * 4; if (d[i + 3] > 200) { s++; for (let k = 0; k < 3; k++) q[k] += d[i + k]; } } q = q.map(v => v / max(1, s)); for (let y = Y; y < Y + h; y++) for (let x = X; x < X + w; x++) { const i = (y * N + x) * 4; if (d[i + 3] < 128) for (let k = 0; k < 3; k++) d[i + k] = q[k]; } }
   tex = new T.DataTexture(new Uint8Array(d.buffer.slice(0)), N, N, T.RGBAFormat); tex.magFilter = T.LinearFilter; tex.minFilter = T.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true; tex.userData = {plotno: c, wolne: zaj.filter(v => !v).length}; return tex;
 }

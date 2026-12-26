@@ -1,10 +1,10 @@
-
-
-
-
-
-
-
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 import * as T from '../lib/three.module.js';
 import {OX, OY} from '../swiat/kit.js';
 import * as S from '../swiat/styl.js';
@@ -12,7 +12,7 @@ import {Lalka, Spr, Lancuch, ik2, ik3, kl, mix, gl} from './lalka.js';
 const {sin, cos, PI, max, min, abs, atan2, hypot, floor, sqrt} = Math, V = (x, y, z) => new T.Vector3(x, y, z), frac = q => q - floor(q);
 const kotw = (rodzic, x, y, z) => { const o = new T.Object3D(); const p = rodzic.isBone ? rodzic.userData.sw : [0, 0, 0]; o.position.set(x - p[0], y - p[1], z - p[2]); rodzic.add(o); return o; };
 
-
+ 
 const CHODY = [
   {f: [0, .25, .5, .75], d: .9, u: .02, b: 0, bn: 2, r: 0, n: .015}, {f: [0, .25, .5, .75], d: .62, u: .13, b: .014, bn: 2, r: .01, n: .07}, {f: [0, .5, .5, 1], d: .42, u: .22, b: .055, bn: 2, r: .012, n: .03}, {f: [0, .32, .3, .56], d: .34, u: .27, b: .075, bn: 1, r: .085, n: .1}, {f: [0, .4, .1, .5], d: .25, u: .32, b: .085, bn: 1, r: .11, n: .15}];
 export const MASCIE = {kasztan: {s: '#b8622e', b: '#d18a4e', g: '#f3dba6', n: '#8a4526', skarp: '#fbf1de'}, gniady: {s: '#7d4427', b: '#9a5f38', g: '#2d2230', n: '#33242c', skarp: '#33242c'}, siwy: {s: '#cfcad6', b: '#ece6e2', g: '#8f8aa6', n: '#8b86a0', skarp: '#ece6e2'}, kary: {s: '#3d3550', b: '#544a6a', g: '#231d33', n: '#2a2338', skarp: '#f3ead6'}, bulany: {s: '#d8ae62', b: '#edcf92', g: '#3b2a2c', n: '#5a3d30', skarp: '#4b3430'}};
@@ -25,20 +25,20 @@ function zrobKonia({masc = 'kasztan', czaprak = '#2f7f8c', przezr = 0} = {}) {
   const cialo = f => sin(f) < -.55 ? m.b : m.s, w = (x) => { const t = gl((x + .3) / .6); return [['tulow', 1 - abs(t - .5) * 1.2], [t < .5 ? 'zad' : 'klatka', abs(t - .5) * 2 + .01]]; };
   L.rura([[-.73, 1.1, .07, .08], [-.68, 1.09, .19, .2], [-.55, 1.07, .28, .29], [-.36, 1.04, .3, .3], [-.12, 1.0, .295, .3], [.12, .985, .295, .31], [.32, 1.0, .275, .315], [.48, 1.04, .235, .29], [.6, 1.09, .165, .21], [.66, 1.12, .07, .1]].map(([x, y, a, b]) => ({p: [x, y, 0], a, b, k: cialo, w: w(x)})), 14, {kat0: PI / 14});
   L.rura([{p: [.34, 1.05, 0], a: .17, b: .27, k: m.s, w: 'klatka'}, {p: [.5, 1.22, 0], a: .155, b: .235, k: m.s, w: [['klatka', .5], ['szyja', .5]]}, {p: [.63, 1.4, 0], a: .125, b: .19, k: m.s, w: 'szyja'}, {p: [.74, 1.57, 0], a: .108, b: .16, k: m.s, w: [['szyja', .5], ['szyja2', .5]]}, {p: [.83, 1.73, 0], a: .1, b: .145, k: m.s, w: 'szyja2'}, {p: [.88, 1.83, 0], a: .09, b: .11, k: m.s, w: 'glowa'}], 12);
-  const lys = f => sin(f) > .8 ? '#fbf1de' : m.s;
+  const lys = f => sin(f) > .8 ? '#fbf1de' : m.s;  
   L.rura([{p: [.76, 1.86, 0], a: .08, b: .09, k: m.s, w: 'glowa'}, {p: [.86, 1.86, 0], a: .138, b: .15, k: m.s, w: 'glowa'}, {p: [.99, 1.79, 0], a: .145, b: .155, k: lys, w: 'glowa'}, {p: [1.13, 1.68, 0], a: .112, b: .12, k: lys, w: 'glowa'}, {p: [1.25, 1.58, 0], a: .096, b: .1, k: lys, w: 'glowa'}, {p: [1.35, 1.5, 0], a: .108, b: .105, k: m.b, w: 'glowa'}, {p: [1.43, 1.44, 0], a: .07, b: .07, k: m.b, w: 'glowa'}], 12);
   for (const s of [-1, 1]) {
     L.kula([1.005, 1.835, s * .118], [.058, .072, .042], '#fffaf0', 'glowa', {nx: 10, ny: 7, obr: [0, s * -.35, -.3]}); L.kula([1.022, 1.832, s * .134], [.042, .056, .034], '#2a1d2c', 'glowa', {nx: 9, ny: 6, obr: [0, s * -.35, -.3]}); L.kula([1.04, 1.855, s * .158], [.013, .016, .01], '#ffffff', 'glowa', {nx: 6, ny: 4}); L.kula([1.41, 1.49, s * .062], [.02, .026, .014], m.n, 'glowa', {nx: 6, ny: 4});
     L.rura([{p: [.85, 1.93, s * .075], a: .05, b: .035, k: m.s, w: s < 0 ? 'uchoL' : 'uchoP'}, {p: [.87, 2.03, s * .1], a: .052, b: .03, k: m.s, w: s < 0 ? 'uchoL' : 'uchoP'}, {p: [.9, 2.13, s * .1], a: .012, b: .01, k: m.n, w: s < 0 ? 'uchoL' : 'uchoP'}], 6, {zam: [0, 1]});
   }
-
+   
   for (let i = 0; i < 9; i++) { const t = i / 8, x = mix(.42, .84, t), y = mix(1.42, 1.96, t) + sin(t * PI) * .02, k = t < .4 ? 'szyja' : t < .75 ? 'szyja2' : 'glowa', s = i % 2 ? 1 : -1; L.rura([{p: [x + .02, y - .04, 0], a: .05, b: .07, k: m.g, w: k}, {p: [x - .07, y + .035, s * .05], a: .055, b: .075, k: m.g, w: k}, {p: [x - .15, y - .05, s * .12], a: .04, b: .05, k: m.g, w: k}, {p: [x - .17, y - .17, s * .15], a: .01, b: .012, k: m.g, w: k}], 6); }
   for (const s of [-1, 0, 1]) L.rura([{p: [.84, 1.98, s * .03], a: .045, b: .05, k: m.g, w: 'glowa'}, {p: [.97, 1.97, s * .05], a: .042, b: .035, k: m.g, w: 'glowa'}, {p: [1.07, 1.88, s * .075], a: .01, b: .01, k: m.g, w: 'glowa'}], 6);
   L.rura([{p: [-.62, 1.22, 0], a: .05, b: .05, k: m.g, w: 'ogon'}, {p: [-.74, 1.19, 0], a: .08, b: .075, k: m.g, w: 'ogon'}, {p: [-.84, 1.05, 0], a: .11, b: .1, k: m.g, w: 'ogon2'}, {p: [-.91, .85, 0], a: .125, b: .115, k: m.g, w: 'ogon3'}, {p: [-.95, .62, 0], a: .1, b: .1, k: m.g, w: 'ogon4'}, {p: [-.93, .42, 0], a: .02, b: .02, k: m.g, w: 'ogon4'}], 8);
-
+   
   for (const [i, t] of [['0', 1], ['1', 0], ['2', 1], ['3', 0]]) { const z = L.R.get('g' + i)[2], s = z < 0 ? -1 : 1, g = 'g' + i, d = 'd' + i, k = 'k' + i, X = t ? [[-.42, 1.12, .12, .2, [['zad', .7], [g, .3]]], [-.45, .92, .125, .17, g], [-.51, .74, .088, .105, g], [-.565, .57, .06, .068, [[g, .5], [d, .5]]], [-.55, .4, .046, .05, d], [-.52, .24, .046, .05, d]] : [[.42, 1.12, .11, .16, [['klatka', .7], [g, .3]]], [.43, .92, .1, .125, g], [.44, .74, .07, .078, g], [.45, .58, .062, .064, [[g, .5], [d, .5]]], [.445, .4, .045, .047, d], [.435, .24, .046, .05, d]];
     const bz = z * .93, sk = i === '2' ? m.s : m.skarp; L.rura([...X.map(([x, y, a, b, w], q) => ({p: [x, y, mix(z * .92, bz, q / 5)], a, b, k: q > 3 ? sk : m.s, w})), {p: [t ? -.5 : .43, .15, bz], a: .062, b: .066, k: sk, w: [[d, .4], [k, .6]]}, {p: [t ? -.475 : .455, .095, bz], a: .075, b: .08, k: sk, w: k}, {p: [t ? -.465 : .465, .08, bz], a: .072, b: .078, k: '#4a3a42', w: k}, {p: [t ? -.45 : .48, 0, bz], a: .088, b: .1, k: '#3b2d38', w: k}], 9); }
-
+   
   const pol = (x0, x1, a, b, y, k, n = 4) => { const P = []; for (let i = 0; i <= n; i++) { const x = mix(x0, x1, i / n), e = 1 - .03 * abs(i - n / 2); P.push({p: [x, y, 0], a: a * e, b: b * e, k, w: 'tulow'}); } L.rura(P, 14, {kat0: PI / 14}); };
   pol(-.27, .25, .312, .322, 1.0, f => sin(f) < -.35 ? m.s : czaprak); pol(.1, .17, .318, .335, .985, skora, 1);
   L.rura([{p: [-.2, 1.42, 0], a: .16, b: .05, k: skora, w: 'tulow'}, {p: [-.14, 1.385, 0], a: .17, b: .055, k: skora, w: 'tulow'}, {p: [.0, 1.35, 0], a: .13, b: .055, k: '#8a4c31', w: 'tulow'}, {p: [.12, 1.365, 0], a: .11, b: .06, k: skora, w: 'tulow'}, {p: [.18, 1.42, 0], a: .06, b: .04, k: skora, w: 'tulow'}], 9);
@@ -55,7 +55,7 @@ function zrobKonia({masc = 'kasztan', czaprak = '#2f7f8c', przezr = 0} = {}) {
       const by = (-cos((F * G.bn + (G.bn > 1.5 ? .14 : .1)) * 2 * PI) * G.b) * (1 - lot), kiw = sin((F + .02) * 2 * PI) * G.r * (1 - lot), prz = s.przysiad * .55 + (s.miekko || 0), deb = s.deba > 0 ? sin(min(1, (0.95 - s.deba) / .95) * PI) : 0, pot = s.potk > 0 ? sin(min(1, s.potk / .75) * PI) : 0;
       const T0 = K.tulow, py = by + prz + oddech - pot * .16 + deb * .22; T0.position.y = 1.02 + py; const pit = kiw + deb * .5 - pot * .2 + (lot > .02 ? kl(s.vz * .02, -.12, .12) * lot : 0); T0.rotation.z = pit; T0.scale.set(1 + prz * -.18, 1 + prz * .3, 1 + prz * -.18);
       K.zad.rotation.z = -kiw * .7 - lot * .1; K.klatka.rotation.z = kiw * .5 + lot * .06; K.klatka.rotation.y = -s.skret * .1; K.zad.rotation.y = s.skret * .1;
-
+       
       for (let i = 0; i < 4; i++) {
         const o = r[i], tyl = i % 2 === 0, f = frac(F - G.f[i]), poprz = pop[i]; pop[i] = f; if (poprz > .75 && f < .25 && !s.wPow && s.v > .3) M.naKopyto?.(i, kl(.35 + s.v / 12, .3, 1)); let x, y, zg = 0; const x0 = o.k[0] + (tyl ? .02 : .02);
         if (s.v < .15 && s.v > -.15) { x = x0 + (i === 2 ? .05 : 0); y = .14; if (s.niecierpliwy > 0 && i === 1) { const g = max(0, sin(s.niecierpliwy * 9)); x += g * .16; y += g * .2; zg = -g * .7; } } else if (f < G.d) { x = x0 + dl * (.5 - f / G.d); y = .14; zg = -max(0, f / G.d - .75) * 1.6; } else { const u = (f - G.d) / (1 - G.d); x = x0 + dl * (gl(u) - .5) - sin(u * PI) * .1; y = .14 + sin(PI * u ** .8) * G.u * (tyl ? .8 : 1); zg = -sin(PI * min(1, u * 1.15)) * (tyl ? .9 : 1.25); }
@@ -63,7 +63,7 @@ function zrobKonia({masc = 'kasztan', czaprak = '#2f7f8c', przezr = 0} = {}) {
         if (deb > 0 && !tyl) { x = mix(x, .55 + (i > 1 ? .1 : 0), deb); y = mix(y, .75 + .1 * sin(t * 14 + i), deb); zg = mix(zg, -1.4, deb); } if (s.gleb > .3) y += min(.12, s.gleb * .1) * (f > G.d ? 1 : 0);
         const cx = T0.position.x, cy = T0.position.y, par = tyl ? K.zad : K.klatka, ap = pit + par.rotation.z, px = L.R.get(tyl ? 'zad' : 'klatka'), sc = T0.scale.y, ox = px[0], oy = (px[1] - 1.02) * sc, bx = cx + ox * cos(pit) - oy * sin(pit), byy = cy + ox * sin(pit) + oy * cos(pit), gx = o.g[0] - px[0], gy = (o.g[1] - px[1]) * sc, hx = bx + gx * cos(ap) - gy * sin(ap), hy = byy + gx * sin(ap) + gy * cos(ap), dx = x - hx, dy = (y - hy) / sc; const [a, b, sum] = ik2(dx * cos(-ap) - dy * sin(-ap), dx * sin(-ap) + dy * cos(-ap), o.L1, o.L2, o.a, o.b, tyl ? -1 : 1); K['g' + i].rotation.z = a; K['d' + i].rotation.z = b; K['k' + i].rotation.z = zg - sum - ap;
       }
-
+       
       const gal = kl((s.v - 5) / 6, 0, 1), zuje = s.pasie || 0, sz = szy.krok(-gal * .3 + (-sin((F + .1) * 2 * PI * (G.bn > 1.5 ? 2 : 1)) * G.n) * (1 - lot) + lot * kl(-s.vz * .05, -.2, .22) - s.pochyl * .35 + deb * .35 - (s.zbiera ? .12 : 0) - pot * .35 - zuje * 1.25 + (s.hamuje ? .16 : 0), dt); K.szyja.rotation.z = sz; K.szyja2.rotation.z = sz * .35 + (s.v < .3 ? sin(t * .9) * .03 : 0); K.glowa.rotation.z = -sz * .75 + gal * .28 + (s.hamuje ? -.2 : 0) + zuje * .35; const sb = szyB.krok(-s.skret * .34 + (s.patrz || 0) + (s.v < .3 && !zuje ? sin(t * .53) * .2 + sin(t * .31) * .14 : 0), dt); K.szyja.rotation.y = sb * .55; K.szyja2.rotation.y = sb * .4; K.glowa.rotation.y = sb * .35; K.szczeka.rotation.z = 0;
       mrug -= dt; if (mrug < 0) { mrug = 1.4 + (sin(t * 13.7) + 1) * 2; ucho.v += 5; } const u = ucho.krok(0, dt); K.uchoL.rotation.set(-u * .5, 0, .5 * gal + u * .4); K.uchoP.rotation.set(u * .12, 0, .5 * gal);
       ogon.krok(dt, -.12 - kl(s.v * .085, 0, .82) - lot * .25 - (s.vz || 0) * .02, s.skret * .45 + (s.v < .5 ? max(0, sin(t * 1.3)) ** 6 * sin(t * 9) * .7 : 0), t, .06 + min(.1, s.v * .01), 3 + s.v * .55);
@@ -88,12 +88,12 @@ function zrobJezdzca({stroj = 'mania', przezr = 0} = {}) {
   const U = typeof stroj === 'string' ? UBRANIA[stroj] : stroj, L = new Lalka(); L.kosc('biodra', null, 0, .6).kosc('tulow', 'biodra', 0, .7).kosc('piers', 'tulow', 0, .86).kosc('glowa', 'piers', .01, 1.04).kosc('w1', 'glowa', -.17, 1.12).kosc('w2', 'w1', -.25, 1.0).kosc('w3', 'w2', -.27, .86).kosc('s1', 'piers', -.1, 1.0).kosc('s2', 's1', -.24, .97).kosc('s3', 's2', -.38, .93);
   for (const [n, s] of [['L', -1], ['P', 1]]) L.kosc('ra' + n, 'piers', 0, .95, s * .16).kosc('pr' + n, 'ra' + n, 0, .75, s * .16).kosc('dl' + n, 'pr' + n, 0, .56, s * .16).kosc('ud' + n, 'biodra', 0, .58, s * .085).kosc('ly' + n, 'ud' + n, 0, .33, s * .085).kosc('st' + n, 'ly' + n, 0, .08, s * .085);
   L.rura([{p: [0, .53, 0], a: .1, b: .09, k: U.spodnie, w: 'biodra'}, {p: [0, .6, 0], a: .145, b: .115, k: U.spodnie, w: 'biodra'}, {p: [0, .655, 0], a: .135, b: .105, k: U.buty, w: [['biodra', .7], ['tulow', .3]]}, {p: [0, .69, 0], a: .14, b: .11, k: U.bluza, w: 'tulow'}, {p: [.01, .82, 0], a: .155, b: .118, k: U.bluza, w: [['tulow', .5], ['piers', .5]]}, {p: [0, .93, 0], a: .165, b: .11, k: U.bluza, w: 'piers'}, {p: [0, 1.0, 0], a: .1, b: .08, k: U.bluza, w: 'piers'}, {p: [0, 1.04, 0], a: .05, b: .05, k: U.skora, w: 'glowa'}], 11);
-
+   
   L.rura([{p: [0, .97, 0], a: .115, b: .105, k: U.szalik, w: 'piers'}, {p: [0, 1.02, 0], a: .118, b: .112, k: U.szalik, w: 'piers'}, {p: [0, 1.06, 0], a: .085, b: .085, k: U.szalik, w: 'piers'}], 10); L.rura([{p: [-.08, 1.01, .03], a: .045, b: .02, k: U.szalik, w: 's1'}, {p: [-.2, .98, .03], a: .06, b: .016, k: U.szalik, w: 's1'}, {p: [-.33, .945, .03], a: .065, b: .014, k: U.szalik, w: 's2'}, {p: [-.47, .905, .03], a: .07, b: .012, k: U.szalik, w: 's3'}, {p: [-.52, .89, .03], a: .06, b: .01, k: U.pas, w: 's3'}], 6);
-
+   
   L.kula([.025, 1.215, 0], [.178, .185, .175], U.skora, 'glowa', {nx: 14, ny: 10}); for (const s of [-1, 1]) { L.kula([.176, 1.225, s * .068], [.028, .046, .034], '#fffaf2', 'glowa', {nx: 8, ny: 6, obr: [0, s * -.35, 0]}); L.kula([.193, 1.222, s * .068], [.017, .032, .022], '#33222c', 'glowa', {nx: 8, ny: 6, obr: [0, s * -.35, 0]}); L.kula([.207, 1.237, s * .073], .007, '#ffffff', 'glowa', {nx: 5, ny: 4}); L.kula([.165, 1.165, s * .098], [.02, .022, .03], '#ee9a83', 'glowa', {nx: 7, ny: 5, obr: [0, s * -.6, 0]}); L.kula([.187, 1.288, s * .068], [.012, .009, .032], U.wlosy, 'glowa', {nx: 6, ny: 4, obr: [s * -.15, s * -.3, 0]}); L.kula([.02, 1.2, s * .172], [.035, .045, .02], U.skora, 'glowa', {nx: 7, ny: 5}); }
   L.kula([.205, 1.187, 0], [.02, .018, .02], '#e9a27e', 'glowa', {nx: 7, ny: 5}); L.rura([[-.045, .01], [-.02, 0], [.02, 0], [.045, .01]].map(([z, y], i) => ({p: [.187 - abs(z) * .25, 1.128 + y, z], a: .008, b: .008 + (i % 3 ? .004 : 0), k: '#8e3b34', w: 'glowa', bok: [1, 0, 0]})), 5);
-
+   
   L.kula([-.03, 1.2, 0], [.175, .19, .188], U.wlosy, 'glowa', {nx: 12, ny: 8, obr: [0, 0, .5], f1: PI * .72}); const czapa = (x, y, z) => abs(z) < .16 && y > .05 ? U.pas : U.kask; L.kula([-.005, 1.275, 0], [.205, .175, .2], czapa, 'glowa', {nx: 14, ny: 7, f1: PI * .52, obr: [0, 0, .06]}); L.rura([{p: [.12, 1.285, 0], a: .165, b: .018, k: U.kask, w: 'glowa'}, {p: [.21, 1.278, 0], a: .13, b: .016, k: U.kask, w: 'glowa'}, {p: [.275, 1.262, 0], a: .06, b: .012, k: U.kask, w: 'glowa'}], 9); L.kula([-.01, 1.455, 0], .022, U.pas, 'glowa', {nx: 6, ny: 4});
   if (!U.bezWarkocza) { L.rura([{p: [-.15, 1.14, 0], a: .05, b: .05, k: U.wlosy, w: 'w1'}, {p: [-.21, 1.07, 0], a: .062, b: .055, k: U.wlosy, w: 'w1'}, {p: [-.245, 1.0, 0], a: .045, b: .042, k: U.wlosy, w: 'w2'}, {p: [-.26, .93, 0], a: .056, b: .05, k: U.wlosy, w: 'w2'}, {p: [-.268, .87, 0], a: .028, b: .028, k: U.szalik, w: 'w3'}, {p: [-.27, .81, 0], a: .048, b: .044, k: U.wlosy, w: 'w3'}, {p: [-.27, .73, 0], a: .008, b: .008, k: U.wlosy, w: 'w3'}], 7); }
   for (const [n, s] of [['L', -1], ['P', 1]]) {
@@ -114,7 +114,7 @@ function zrobJezdzca({stroj = 'mania', przezr = 0} = {}) {
         }
         const pk = frac(F * 2 + .25); if (pf > .7 && pk < .3 && s.v > .3 && !s.wPow) M.naKrok?.(kl(s.v / 4.4, .3, 1)); pf = pk;
       } else {
-        const kon = poza === 'kon'; if (kon) {
+        const kon = poza === 'kon'; if (kon) {  
           const an = s.chod === 2 ? max(0, sin((F * 2 + .15) * PI * 1)) * .1 : 0, ps = gal * .07 + lot * .1; B.position.set(ps * .3 + .02, .6 + .02 + pod.krok(an + ps - s.przysiad * .35 + sin((F + .3) * 2 * PI) * gal * .035, dt), 0); const po = tul.krok(-.06 - gal * .42 - lot * kl(.25 + s.vz * .05, 0, .5) + (s.hamuje ? .35 : 0) - (s.deba > 0 ? .5 : 0) - s.pochyl * .55 + (s.potk > 0 ? .3 : 0) - (s.zbiera ? .12 : 0), dt); B.rotation.set(0, 0, po * .55); K.tulow.rotation.set(0, 0, po * .35); K.piers.rotation.set(0, -s.skret * .16, po * .2); }
         else { const st = lot * .13 + kl(s.v / 40, 0, .05) + (s.naKole > 0 ? -.04 : 0); B.position.set(-lot * .06 - (s.gaz || 0) * .03, .6 - .02 + pod.krok(st - s.przysiad * .4, dt), 0); const po = tul.krok(-.32 - kl(s.v / 40, 0, .3) - (s.gaz || 0) * .1 + (s.hamuje ? .22 : 0) - s.pochyl * .5, dt); B.rotation.set(0, 0, po * .6); K.tulow.rotation.set(0, 0, po * .3); K.piers.rotation.set(0, -s.skret * .12, po * .1); }
         const bo = bok.krok(s.skret, dt); B.rotation.x = -(s.przechyl || 0) * (kon ? .3 : .55); K.tulow.rotation.x = -(s.przechyl || 0) * .3; const su = B.rotation.z + K.tulow.rotation.z + K.piers.rotation.z; K.glowa.rotation.set(-(s.przechyl || 0) * .3, -bo * .38 + (s.patrz || 0) + (s.v < .4 ? sin(t * .7) * .22 : 0), -su * .8 - s.pochyl * .5); grupa.updateWorldMatrix(true, true);
@@ -136,5 +136,5 @@ function zrobOwce({ile = 60} = {}) {
   const Q = new T.Quaternion(), p = V(0, 0, 0), sk = V(1, 1, 1), M4 = new T.Matrix4(); let ost = -1; const kon = m.children[0];
   return {grupa: m, zniszcz() { g.dispose(); }, ustaw(ST, t) { let n = 0; for (const st of ST) for (const o of st.o) { if (n >= ile) break; const w = sin(o.faza * 2 * PI), b = o.v > 1.6 ? 1 : o.v > .1 ? .45 : 0, od = max(0, o.skok), sq = od > 0 ? 1.06 : 1 + w * .05 * b, jed = o.v < .15 && o.strach < .2 ? max(0, sin(t * .5 + o.sk * 40)) * .22 : 0; Q.setFromEuler(E.set(w * .09 * b * (o.v > 1.6 ? .4 : 1), o.kat, (o.v > 1.6 ? w * .2 : 0) + kl(o.vs * .06, -.3, .3) - jed, 'YZX')); M4.compose(p.set(o.x - OX, o.z + od + abs(w) * .09 * b, -(o.y - OY)), Q, sk.set(o.sk * (2 - sq), o.sk * sq, o.sk * (2 - sq))); m.setMatrixAt(n, M4); if (ost !== ST) m.setColorAt(n, o.wariant ? cie : bia); n++; } m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; if (ost !== ST) { m.instanceColor.needsUpdate = true; ost = ST; } if (kon) { kon.count = n; kon.visible = n > 0; } }};
 }
-/** Tu podmienia sie prawdziwe modele: import {MODELE} from './postac.js'; MODELE.kon = opcje => ({grupa, ustaw, kotwice, zniszcz}) */
+ 
 export const MODELE = {kon: zrobKonia, motor: zrobMotor, jezdziec: zrobJezdzca, owce: zrobOwce};

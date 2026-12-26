@@ -1,5 +1,5 @@
-
-
+ 
+ 
 import * as T from '../../lib/three.module.js';
 import * as S from '../styl.js';
 import {OX, OY} from '../kit.js';
@@ -9,24 +9,24 @@ import {losy, mix, kolor} from '../miejsca/baza.js';
 const {sin, cos, PI, min, max, hypot, round, floor, abs} = Math;
 
 export class Karty {
-  
+   
   constructor(nazwa, zasieg = 40) { Object.assign(this, {nazwa, zasieg, p: [], n: [], u: [], x: [], t: [], k: [], i: [], l: losy(nazwa.length * 131 + nazwa.charCodeAt(6))}); }
   los(a = 0, b = 1) { return a + (b - a) * this.l(); }
-  
+   
   pas(z, rys, L, N, c, {dol = .6, lis = 1, w = .2, j = .22, odwr = this.l() < .5} = {}) {
     const [u0, v0, u1, v1] = UV[rys] || (atlas(), UV[rys]), k = kolor(c), m = z.M.elements, o = this.p.length / 3, s = 1 + (this.l() - .5) * j, nx = m[0] * N[0] + m[4] * N[1] + m[8] * N[2], ny = m[1] * N[0] + m[5] * N[1] + m[9] * N[2], nz = m[2] * N[0] + m[6] * N[1] + m[10] * N[2], nl = hypot(nx, ny, nz) || 1;
     L.forEach(([a, b, v], q) => { for (const [e, i] of [[a, 0], [b, 1]]) { const [X, Y, Z] = z.plan(...e), t = s * mix(dol, 1, v); this.p.push(X - OX, Z, OY - Y); this.n.push(nx / nl, nz / nl, -ny / nl); this.u.push((odwr ? 1 - i : i) ? u1 : u0, mix(v0, v1, v)); this.x.push(w * v * v, lis, 0, 0); this.t.push(k[0] * t, k[1] * t, k[2] * t); } if (q) { const f = o + q * 2; this.i.push(f - 2, f - 1, f + 1, f - 2, f + 1, f); } }); return this;
   }
-  
+   
   lisc(z, rys, x, y, h, az, e0, e1, dl, sz, c, o = {}) {
     const ca = cos(az), sa = sin(az), P = [[x, y, h]], maly = dl < .37; for (const e of maly ? [(e0 + e1) / 2] : [e0, e1]) { const p = P.at(-1); const d = maly ? dl : dl / 2; P.push([p[0] + ca * cos(e) * d, p[1] + sa * cos(e) * d, p[2] + sin(e) * d]); } const e = (e0 + e1) / 2, r = q => [[q[0] + sa * sz / 2, q[1] - ca * sz / 2, q[2]], [q[0] - sa * sz / 2, q[1] + ca * sz / 2, q[2]]];
     return this.pas(z, rys, P.map((q, i) => [...r(q), i / (P.length - 1)]), [ca * (.35 - sin(e) * .4), sa * (.35 - sin(e) * .4), .55 + cos(e) * .4], c, {lis: 2, ...o});
   }
-  
+   
   kepka(z, rys, x, y, h, n, dl, sz, K, e0 = .5, e1 = 1.2, o = {}) { const f = this.los(0, 6); for (let i = 0; i < n; i++) { const e = mix(e1, e0, (i + .5) / n); this.lisc(z, rys, x, y, h, f + i * 2.4, e, e - .5, dl * this.los(.82, 1.12), sz, K[floor(this.l() * K.length) % K.length], o); } return this; }
-  
+   
   krzyz(z, rys, x, y, h, n, wys, sz, c, o = {}) { const f = this.los(0, PI); for (let i = 0; i < n; i++) { const a = f + i / n * PI, dx = cos(a) * sz / 2, dy = sin(a) * sz / 2; this.pas(z, rys, [[[x - dx, y - dy, h], [x + dx, y + dy, h], 0], [[x - dx, y - dy, h + wys], [x + dx, y + dy, h + wys], 1]], [dy, -dx, .6], c, o); } return this; }
-  
+   
   tarcza(z, rys, p, N, s, c, o = {}) {
     const l = hypot(...N) || 1, n = N.map(q => q / l), a = abs(n[2]) > .9 ? [1, 0, 0] : [-n[1], n[0], 0], al = hypot(...a), A = a.map(q => q / al), B = [n[1] * A[2] - n[2] * A[1], n[2] * A[0] - n[0] * A[2], n[0] * A[1] - n[1] * A[0]], f = this.los(0, 6.28), cf = cos(f) * s / 2, sf = sin(f) * s / 2, q = (i, j) => p.map((v, e) => v + A[e] * (i * cf - j * sf) + B[e] * (i * sf + j * cf)), N2 = [n[0], n[1], n[2] + .35];
     return this.pas(z, rys, [[q(-1, -1), q(1, -1), 0], [q(-1, 1), q(1, 1), 1]], N2, c, {dol: .85, w: .1, ...o});
@@ -38,10 +38,10 @@ export class Karty {
   widac(k, skala = 1) { const d = this.box.distanceToPoint(k), z = this.zasieg * skala; this.q.visible = d < z + (this.q.visible ? 1.5 : 0); }
 }
 
-
-const W = 7, H = 1.75, PX = 1024 / W, KAM = ['#8f867a', '#77736e', '#a2947e', '#87796f', '#97796a', '#ab9d86', '#6f706e', '#998672', '#7f6b5d'], ZAPR = '#dccfb6';
+ 
+const W = 7, H = 1.75, PX = 1024 / W, KAM = ['#8f867a', '#77736e', '#a2947e', '#87796f', '#97796a', '#ab9d86', '#6f706e', '#998672', '#7f6b5d'], ZAPR = '#dccfb6';  
 let KOM; const l0 = losy(5222);
-
+ 
 function komorki() {
   if (KOM) return KOM; const Z = []; for (const [r, prob] of [[.25, 26], [.19, 70], [.135, 160], [.09, 420], [.06, 700]]) for (let i = 0; i < prob; i++) { const x = l0() * W, y = l0() * H; if (Z.every(q => { const dx = abs(q.x - x), d = hypot(min(dx, W - dx), q.y - y); return d > (q.r + r) * .93; })) Z.push({x, y, r}); }
   return KOM = Z.map(a => { let P = [[a.x - .6, max(-.02, a.y - .6)], [a.x + .6, max(-.02, a.y - .6)], [a.x + .6, min(H + .02, a.y + .6)], [a.x - .6, min(H + .02, a.y + .6)]]; for (const b of Z) for (const o of [-W, 0, W]) { const dx = b.x + o - a.x, dy = b.y - a.y, d = hypot(dx, dy); if (d < 1e-6 || d > 1.2) continue; const t = min(d * .8, (d * d + a.r * a.r - b.r * b.r) / 2 / d) - .011, nx = dx / d, ny = dy / d, w = p => (p[0] - a.x) * nx + (p[1] - a.y) * ny - t, N = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], u = w(p), v = w(q); if (u <= 0) N.push(p); if (u * v < 0) { const f = u / (u - v); N.push([p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]); } }); P = N; if (!P.length) break; }
@@ -57,12 +57,12 @@ let TEX; function rysunek() {
     g.lineWidth = 5; g.strokeStyle = 'rgba(58,44,50,.42)'; g.stroke(sc(-2.2)); g.lineWidth = 2.6; g.strokeStyle = 'rgba(255,246,224,.42)'; g.stroke(sc(1.4)); g.restore(); }
   TEX = new T.CanvasTexture(c); TEX.wrapS = TEX.wrapT = T.RepeatWrapping; TEX.colorSpace = T.SRGBColorSpace; TEX.anisotropy = 4; return TEX;
 }
-
+ 
 function materialMuru() { const m = S.malowany({name: 'ogrod_mur', map: rysunek(), vertexColors: true, rim: .15}), st = m.onBeforeCompile; m.onBeforeCompile = s => { st(s); s.fragmentShader = s.fragmentShader.replace('vec2 uv=vMapUv+vec2(b.g,b.r)*.012;', 'vec2 uv=vMapUv+vec2(b.g,b.r)*.0022;').replace('texture2D(map,uv,4.5)', 'texture2D(map,uv,2.)'); }; m.customProgramCacheKey = () => 'malowany-ogrod-mur'; return m; }
 export class Lico {
   constructor() { Object.assign(this, {p: [], n: [], u: [], c: [], i: [], nr: 0}); }
   w(z, P, N, u, v, t) { const [X, Y, Z] = z.plan(...P), m = z.M.elements; this.p.push(X - OX, Z, OY - Y); this.n.push(m[0] * N[0] + m[4] * N[1], N[2], -(m[1] * N[0] + m[5] * N[1])); this.u.push(u / W, v / H); this.c.push(t, t, t); return this.p.length / 3 - 1; }
-  
+   
   sciana(z, f, L, h0, h1, n, {dziury = [], ile = 0, gr = () => h0} = {}) {
     const ds = this.nr++ * 2.9, N = [...n, 0], dz = dziury[0], R = dz ? [[0, dz[0], h0, h1], [dz[1], L, h0, h1], [dz[0], dz[1], h0, dz[2]], [dz[0], dz[1], dz[3], h1]] : [[0, L, h0, h1]], t = (s, h) => mix(.62, 1.02, max(0, min(1, (h - gr(s)) / .55)));
     for (const [a, b, c, d] of R) { const m = max(1, round((b - a) / 2.5)), q = [c, ...[.25, .8].map(e => mix(h0, h1, e)).filter(e => e > c + .1 && e < d - .1), d]; for (let i = 0; i < m; i++) for (let j = 0; j < q.length - 1; j++) { const s0 = mix(a, b, i / m), s1 = mix(a, b, (i + 1) / m), I = [[s0, q[j]], [s1, q[j]], [s1, q[j + 1]], [s0, q[j + 1]]].map(([s, h]) => this.w(z, f(s, h, 0), N, s + ds, h - h0, t(s, h))); this.i.push(I[0], I[1], I[2], I[0], I[2], I[3]); } }

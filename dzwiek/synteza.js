@@ -1,32 +1,32 @@
-
+ 
 export const SR = 32000, TAU = Math.PI * 2, kl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, los = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), mtof = m => 440 * 2 ** ((m - 69) / 12), db = d => 10 ** (d / 20);
 export const wybierz = L => L[Math.random() * L.length | 0];
 export function ziarno(s = 1) { return () => (s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0, ((s ^ s >>> 13) >>> 0) / 4294967296); }
-const PAM = new WeakMap(); export const WGRZE = [];
+const PAM = new WeakMap(); export const WGRZE = [];  
 export function bufor(ctx, klucz, sek, f, kanaly = 1, sr = SR) { let m = PAM.get(ctx); if (!m) PAM.set(ctx, m = new Map()); if (m.has(klucz)) return m.get(klucz); const n = Math.ceil(sek * sr), b = ctx.createBuffer(kanaly, n, sr); for (let k = 0; k < kanaly; k++) f(b.getChannelData(k), n, k); if (ctx.nowy) ctx.nowy(klucz, b); else { m.set(klucz, b); WGRZE.push(klucz); } return b; }
 export const jestBufor = (ctx, k) => !!PAM.get(ctx)?.has(k), usunBufor = (ctx, k) => PAM.get(ctx)?.delete(k);
 export function wstaw(ctx, k, D, sr) { let m = PAM.get(ctx); if (!m) PAM.set(ctx, m = new Map()); if (m.has(k)) return; const b = ctx.createBuffer(D.length, D[0].length, sr); D.forEach((d, i) => b.getChannelData(i).set(d)); m.set(k, b); }
 export function normuj(d, szczyt = .9) { let m = 1e-9; for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > m) m = a; } const k = szczyt / m; for (let i = 0; i < d.length; i++) d[i] *= k; return d; }
-
+ 
 export function filtr(d, typ, f, q = .7) { const w = TAU * Math.min(f, SR * .45) / SR, c = Math.cos(w), al = Math.sin(w) / 2 / q, a0 = 1 + al, a1 = -2 * c / a0, a2 = (1 - al) / a0; let b0, b1, b2; if (typ === 'lp') { b0 = b2 = (1 - c) / 2 / a0; b1 = (1 - c) / a0; } else if (typ === 'hp') { b0 = b2 = (1 + c) / 2 / a0; b1 = -(1 + c) / a0; } else { b0 = al / a0; b1 = 0; b2 = -b0; } let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < d.length; i++) { const x = d[i], y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; d[i] = y; } return d; }
 export const bialy = (n, r = Math.random) => { const d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = r() * 2 - 1; return d; };
-
+ 
 export function petla(ctx, klucz, sek, f) { return bufor(ctx, klucz, sek, (d, n) => { const k = Math.min(n >> 1, SR * .4 | 0), y = f(n + k); for (let i = 0; i < n; i++) d[i] = i < k ? y[i] * Math.sqrt(i / k) + y[n + i] * Math.sqrt(1 - i / k) : y[i]; normuj(d, .8); }); }
 export const szum = ctx => petla(ctx, 'szum', 3, n => bialy(n));
 export const szumRozowy = ctx => petla(ctx, 'rozowy', 5, n => { const d = bialy(n); let a = 0, b = 0, c = 0; for (let i = 0; i < n; i++) { const w = d[i]; a = .99765 * a + w * .099; b = .963 * b + w * .2965; c = .57 * c + w * 1.0527; d[i] = a + b + c + w * .1848; } return d; });
-
+ 
 export const zwirek = ctx => petla(ctx, 'zwirek', 2.5, n => { const y = new Float32Array(n), ile = n / SR * 420; for (let k = 0; k < ile; k++) { const p = Math.random() * n | 0, f = los(900, 5200), a = Math.random() ** 3, t = los(.002, .008) * SR; for (let i = 0; i < t * 5 && p + i < n; i++) y[p + i] += a * Math.sin(TAU * f * i / SR) * Math.exp(-i / t); } const s = filtr(bialy(n), 'bp', 1700, .6); for (let i = 0; i < n; i++) y[i] += s[i] * .3; return y; });
-export function poglos(ctx, sek = 1.5) { return bufor(ctx, 'poglos', sek, (d, n) => { const s = bialy(n); let l = 0; for (let i = 0; i < n; i++) { const t = i / n, k = .75 * (1 - t) + .08; l += (s[i] - l) * k; d[i] = l * (1 - t) ** 3.2 * Math.min(1, i / 180); } for (let j = 0; j < 9; j++) d[los(.008, .075) * ctx.sampleRate | 0] += los(-.8, .8); normuj(d, .5); }, 2, ctx.sampleRate); }
-
+export function poglos(ctx, sek = 1.5) { return bufor(ctx, 'poglos', sek, (d, n) => { const s = bialy(n); let l = 0; for (let i = 0; i < n; i++) { const t = i / n, k = .75 * (1 - t) + .08; l += (s[i] - l) * k; d[i] = l * (1 - t) ** 3.2 * Math.min(1, i / 180); } for (let j = 0; j < 9; j++) d[los(.008, .075) * ctx.sampleRate | 0] += los(-.8, .8); normuj(d, .5); }, 2, ctx.sampleRate); }  
+ 
 export const parsk = (ctx, w) => bufor(ctx, 'parsk' + w, .95, (d, n) => { const s = filtr(bialy(n), 'bp', 620 + w * 90, .5), h = filtr(bialy(n), 'bp', 2300, .8); let f = 0; for (let i = 0; i < n; i++) { const t = i / n, ob = Math.min(1, t * 14) * (1 - t) ** 1.3, wf = (27 - 13 * t + Math.sin(i * .0011) * 2); f += wf / SR; const u = f % 1, warga = Math.exp(-u * 5.5) * 1.35 + .1; d[i] = ob * warga * (s[i] * 1.6 + h[i] * .5 * (1 - t)) + ob * .28 * Math.sin(TAU * 92 * i / SR) * Math.exp(-u * 7); } normuj(d); });
 export const oddech = (ctx, w) => bufor(ctx, 'oddech' + w, .42, (d, n) => { const a = filtr(bialy(n), 'bp', w % 2 ? 760 : 980, .8), b = filtr(bialy(n), 'bp', w % 2 ? 1900 : 2500, 1.1); for (let i = 0; i < n; i++) { const t = i / n; d[i] = (a[i] + b[i] * .45) * Math.sin(Math.PI * t ** .55) ** 1.6; } normuj(d); });
 export const gluchy = (ctx, f0 = 74) => bufor(ctx, 'gluchy' + f0, .28, (d, n) => { const s = filtr(bialy(n), 'lp', 460, .7); let f = 0; for (let i = 0; i < n; i++) { const t = i / SR; f += (f0 * (1 + .8 * Math.exp(-t * 60))) / SR; d[i] = .8 * Math.sin(TAU * f) * Math.exp(-t * 21) + .55 * Math.sin(TAU * f * 2.6) * Math.exp(-t * 30) + .42 * Math.sin(TAU * f * 4.7) * Math.exp(-t * 44) + s[i] * 2 * Math.exp(-t * 42); } normuj(d); });
 export const brzdek = ctx => bufor(ctx, 'brzdek', .35, (d, n) => { for (const [f, a, t] of [[3150, 1, 26], [4720, .7, 34], [6900, .45, 45], [5380, .4, 30]]) for (let i = 0; i < n; i++) d[i] += a * Math.sin(TAU * f * i / SR) * Math.exp(-i / SR * t); normuj(d); });
-
+ 
 export const mruczenie = ctx => bufor(ctx, 'mruczenie', 3.2, (d, n) => { const a = filtr(bialy(n), 'bp', 210, .7), b = filtr(bialy(n), 'bp', 620, .7); let f = 0; for (let i = 0; i < n; i++) { const t = i / n, wd = t > .55, u = wd ? (t - .55) / .45 : t / .55; f += (wd ? 27 : 24) / SR; const p = Math.exp(-(f % 1) * 5); d[i] = Math.sin(Math.PI * u) ** .7 * (wd ? .65 : 1) * p * (a[i] * 2 + b[i] * (wd ? 1.2 : .7) + .3 * Math.sin(TAU * 130 * i / SR)); } normuj(d); });
-
+ 
 export const klekot = ctx => bufor(ctx, 'klekot', 3.4, (d, n) => { const r = ziarno(5); let t = .03; while (t < 3.1) { const u = t / 3.1, g = Math.min(1, u * 5) * (1 - u * .55), p = t * SR | 0, f = 1180 + 260 * Math.sin(u * 5) + r() * 90; for (let i = 0; i < SR * .035 && p + i < n; i++) { const e = Math.exp(-i / SR * 170); d[p + i] += g * e * (Math.sin(TAU * f * i / SR) + .7 * Math.sin(TAU * f * 2.31 * i / SR) + .5 * (r() * 2 - 1) * Math.exp(-i / SR * 700)); } t += .112 - .052 * Math.sin(Math.PI * Math.min(1, u * 1.25)) + r() * .008; } normuj(d); });
-
+ 
 const KR = {kopyto: [520, .09, .8], kamien: [900, .06, .5], drag: [330, .12, .7], drag2: [420, .12, .7], deska: [210, .14, .8], lad_deska: [150, .2, .9], lad_trawa: [90, .18, .9], trawa: [2600, .16, .15], zwir: [2300, .2, .1], liscie: [3400, .28, .1], bloto: [500, .22, .3], kaluza: [1500, .35, .15], plusk: [1100, .5, .15], skora: [900, .2, .3], kartka: [4200, .25, .05], migawka: [2900, .08, .2], skrzydla: [1400, .5, .1]};
 const GL = {owca: [430, .75, 9], rzenie: [820, 1.4, 11], kaczka: [360, .3, 0], ges: [520, .5, 3], zaba: [260, .5, 26], kogut: [620, 1.4, 5], wrona: [480, .5, 30], sowa: [390, .9, 5], pszczola: [215, 1.6, 7], brama: [240, 1.4, 17]};
 export function zastepnik(ctx, n) {

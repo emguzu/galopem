@@ -1,6 +1,6 @@
-
-
-
+ 
+ 
+ 
 import * as T from '../../lib/three.module.js';
 import * as S from '../styl.js';
 let MAT; const mat = () => MAT ||= new T.ShaderMaterial({name: 'nj_szklo', uniforms: S.U, transparent: true, depthWrite: false, side: T.DoubleSide,

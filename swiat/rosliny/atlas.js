@@ -1,14 +1,14 @@
-
-
-
+ 
+ 
+ 
 import * as T from '../../lib/three.module.js';
 import {gotowiec, klucz} from '../wypiek.js';
 export const losy = z => () => (z = Math.imul(z, 48271) % 2147483647, (z & 0x7fffffff) / 2147483647);
 const {PI, sin, cos, sqrt, max, min, abs} = Math, D = PI / 180;
 const C = (t, m = 0, b = 0) => `rgb(${max(0, min(255, t * 255)) | 0},${max(0, min(255, m * 255)) | 0},${max(0, min(255, b * 255)) | 0})`;
 
-
-
+ 
+ 
 function dlon(kl, {zat = .45, b = 14, zab = 0, c = .3} = {}) {
   const p = new Path2D(), n = kl.length, sk = 1 / (c + max(...kl.map(k => k[0] === 0 ? k[1] : 0))), Q = (a, r) => [sin(a * D) * r * sk, (-c - cos(a * D) * r) * sk], zyl = [];
   p.moveTo(...Q(180, c * .25));
@@ -21,19 +21,19 @@ function dlon(kl, {zat = .45, b = 14, zab = 0, c = .3} = {}) {
   });
   p.closePath(); return {p, zyl};
 }
-
+ 
 function blaszka(f, {n = 5, wystaje = 0} = {}) {
   const p = new Path2D(), N = 26, Y = t => -t + (wystaje ? wystaje * max(0, 1 - t * 3) * f(t) : 0); p.moveTo(0, 0); for (let i = 0; i <= N; i++) p.lineTo(-f(i / N), Y(i / N)); for (let i = N; i >= 0; i--) p.lineTo(f(i / N), Y(i / N)); p.closePath();
   const zyl = [[[0, 0], [0, -.93]]]; for (let i = 1; i <= n; i++) { const t = i / (n + 1.4), w = f(min(1, t + .16)) * .8; zyl.push([[0, -t], [-w, -t - .15]], [[0, -t], [w, -t - .15]]); } return {p, zyl};
 }
 const owal = (w, k = 1) => t => w * Math.pow(max(0, sin(PI * Math.pow(t, k))), .85);
 const serce = w => t => w * (t < .22 ? sqrt(max(0, t / .22)) * .97 : Math.pow(max(0, 1 - (t - .22) / .78), .72) * (1 + .1 * sin(t * 5)));
-
+ 
 function pierzasty(par, L = .34, w = .2, od = .24) {
   const p = new Path2D(), zyl = [[[0, 0], [0, -.8]]], g = (x, y, a, l) => { const ux = sin(a), uy = -cos(a), q = l * w; p.moveTo(x, y); p.quadraticCurveTo(x + ux * l * .45 - uy * q * 1.7, y + uy * l * .45 + ux * q * 1.7, x + ux * l, y + uy * l); p.quadraticCurveTo(x + ux * l * .45 + uy * q * 1.7, y + uy * l * .45 - ux * q * 1.7, x, y); };
   for (let i = 0; i < par; i++) { const y = -od - (.82 - od) * i / (par - .4), l = L * (1 - .35 * abs(i / (par - 1) - .4)); g(0, y, 62 * D, l); g(0, y, -62 * D, l); } g(0, -.78, 0, .24); return {p, zyl};
 }
-
+ 
 function kasztan() {
   const p = new Path2D(), zyl = [], c = [0, -.3];
   for (const [a, l] of [[-105, .4], [-70, .56], [-35, .66], [0, .7], [35, .66], [70, .56], [105, .4]]) { const q = (r, s) => [c[0] + sin(a * D) * r + cos(a * D) * s, c[1] - cos(a * D) * r + sin(a * D) * s]; p.moveTo(...c); p.bezierCurveTo(...q(l * .35, -.03), ...q(l * .72, -.17 * l / .66), ...q(l, 0)); p.bezierCurveTo(...q(l * .72, .17 * l / .66), ...q(l * .35, .03), ...c); zyl.push([c, q(l * .85, 0)]); }
@@ -55,16 +55,16 @@ export const LISC = {
   serce: blaszka(serce(.43), {n: 4, wystaje: .35}), brzoza: blaszka(t => .36 * (t < .3 ? Math.pow(t / .3, .7) : Math.pow(max(0, 1 - (t - .3) / .7), .85)) * (1 + .09 * sin(t * 60)), {n: 4}), owal: blaszka(owal(.3), {n: 5}), waski: blaszka(owal(.15), {n: 3}), falisty: blaszka(t => .32 * Math.pow(max(0, sin(PI * Math.pow(t, .8))), .75) * (1 + .09 * sin(t * 26)), {n: 5}), okragly: blaszka(t => .42 * sqrt(max(0, 1 - (2 * t - 1) ** 2)), {n: 4}),
   jesion: pierzasty(4, .34, .2), jarzab: pierzasty(7, .33, .12), sumak: pierzasty(8, .3, .12, .16), glicynia: pierzasty(5, .3, .19),
 };
-
+ 
 function lisc(g, K, x, y, L, a, {t = 1, m = 0, b = 0, zyl = 1, kr = .55, sz = 1} = {}) {
   g.save(); g.translate(x, y); g.rotate(a); g.scale(L * sz, L); g.fillStyle = C(t, m, b); g.fill(K.p, 'nonzero');
   g.save(); g.clip(K.p); g.fillStyle = C(t * .76, m, b); g.fillRect(0, -1.2, 1, 1.4); if (zyl) { g.strokeStyle = C(min(1, t * 1.22 + .05), m, b); g.lineWidth = .022; g.beginPath(); for (const [p, q] of K.zyl) { g.moveTo(...p); g.lineTo(...q); } g.stroke(); } g.restore();
   if (kr) { g.strokeStyle = C(t * kr, m, b); g.lineWidth = .02; g.lineJoin = 'round'; g.stroke(K.p); } g.restore();
 }
 const kreska = (g, P, w, k) => { g.strokeStyle = k; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(...P[0]); P.length > 2 ? g.quadraticCurveTo(...P[1], ...P[2]) : g.lineTo(...P[1]); g.stroke(); };
-
+ 
 const zdzblo = (g, x, y, x2, y2, w, k, wyg = 0) => { const mx = (x + x2) / 2 + wyg, my = (y + y2) / 2 - abs(wyg) * .3, d = Math.hypot(x2 - x, y2 - y) || 1, nx = (y2 - y) / d * w / 2, ny = -(x2 - x) / d * w / 2; g.fillStyle = k; g.beginPath(); g.moveTo(x - nx, y - ny); g.quadraticCurveTo(mx - nx * .9, my - ny * .9, x2, y2); g.quadraticCurveTo(mx + nx * .9, my + ny * .9, x + nx, y + ny); g.fill(); };
-
+ 
 const kepa = (K, {n = 24, L = [58, 76], R = 74, opad = .35, b = .3, sz = 1, ow = 0} = {}) => (g, los) => {
   for (let i = 0; i < 5; i++) { const a = i * 1.26 + los() * .7; kreska(g, [[128, 128], [128 + cos(a) * 60, 128 + sin(a) * 60 - 8]], 3, C(.3)); }
   for (let i = 0; i < n; i++) { const f = i / (n - 1), a = i * 2.39996 + los() * .8, l = L[0] + (L[1] - L[0]) * los(), r = min(122 - l * .48, R * 1.45 * sqrt(1 - f * .93) * (.8 + los() * .3)), x = 128 + cos(a) * r, y = 128 + sin(a) * r; let k = Math.atan2(y - 128, x - 128) + PI / 2 + (los() - .5) * 1.1; k += sin(PI - k) * opad * los(); const q = l * .5; lisc(g, K, x - sin(k) * q, y + cos(k) * q, l, k, {t: .42 + f * .44 + los() * .14, b: los() < b ? los() * .8 : 0, sz}); }
@@ -77,7 +77,7 @@ const platki = (g, x, y, r, n, {w = .45, a = 0, t = .9, sr = 0, wciecie = 0, sp 
 };
 const kiscPlatkow = (g, los, x, y, r) => { for (let i = 0; i < 19; i++) { const f = i / 18, a = i * 2.4, q = r * sqrt(1 - f) * .8; platki(g, x + cos(a) * q, y + sin(a) * q * .9 - f * 4, r * .42, 5, {w: .55, a: los() * 6, t: (.5 + f * .42) * (sin(a) > 0 ? .86 : 1.06), wciecie: .06, sr: i % 3 ? 0 : .14}); } };
 
-
+ 
 const kwitnaca = ({gal = 9, m = [4, 8], r = [8, 11], roz = 13, w = .5, sr = .2, wci = .06, lis = .3, wis = 0, kat = .9, dl = 78} = {}) => (g, los) => {
   const K = [], os = q => [128 + sin(q * 3.1 + .6) * 13 - 7, 250 - q * 212]; kreska(g, [os(0), os(.5), os(1)], 5, C(.34, 0, .2));
   for (let i = 0; i < gal; i++) { const q = .06 + i / gal * .92, [x, y] = os(q), s = i % 2 ? 1 : -1, L = dl * (.55 + los() * .6) * (1 - max(0, q - .45) * .75), a = -PI / 2 + s * kat * (.8 + los() * .45), X = x + cos(a) * L, Y = y + sin(a) * L * .8 + wis * 10, mx = (x + X) / 2, my = (y + Y) / 2 - 9 + los() * 8; kreska(g, [[x, y], [mx, my], [X, Y]], 2.6, C(.36, 0, .2)); for (const u of [.42 + los() * .2, .95 + los() * .1]) K.push([x + (X - x) * u + (los() - .5) * 8, y + (Y - y) * u - 5]); }
@@ -88,19 +88,19 @@ const kwitnaca = ({gal = 9, m = [4, 8], r = [8, 11], roz = 13, w = .5, sr = .2, 
   for (let i = 0; i < 12; i++) { g.fillStyle = C(.95, 1); g.beginPath(); g.ellipse(24 + los() * 208, 20 + los() * 190, 2.6, 4.2, los() * 3, 0, 7); g.fill(); }
 };
 
-
+ 
 const R = {
   klon: [2, 2, kepa(LISC.klon, {n: 46, L: [40, 56]})], palmowy: [2, 2, kepa(LISC.palmowy, {n: 36, L: [48, 66], opad: .7})], shirasawa: [2, 2, kepa(LISC.shirasawa, {n: 30, L: [50, 68], opad: .1})], ginnala: [2, 2, kepa(LISC.ginnala, {n: 44, L: [40, 54]})],
   milorzab: [2, 2, kepa(LISC.milorzab, {n: 50, L: [34, 46], opad: .2, sz: 1.05})], tulipan: [2, 2, kepa(LISC.tulipan, {n: 44, L: [40, 54]})], ambrowiec: [2, 2, kepa(LISC.ambrowiec, {n: 46, L: [38, 52]})], grujecznik: [2, 2, kepa(LISC.serce, {n: 56, L: [30, 42], b: .45})],
   parocja: [2, 2, kepa(LISC.falisty, {n: 50, L: [36, 48], b: .6})], dab: [2, 2, kepa(LISC.dab, {n: 46, L: [50, 66], sz: 1.1})], brzoza: [2, 2, kepa(LISC.brzoza, {n: 60, L: [26, 36], R: 88, opad: .9})], kasztan: [2, 2, kepa(LISC.kasztan, {n: 30, L: [60, 78], R: 68, opad: .6})],
   lipa: [2, 2, kepa(LISC.serce, {n: 56, L: [34, 46]})], jesion: [2, 2, kepa(LISC.jesion, {n: 26, L: [62, 78], R: 64, opad: .5})], jarzab: [2, 2, kepa(LISC.jarzab, {n: 9, L: [104, 126], R: 60, opad: .5, b: .4})], sumak: [2, 2, kepa(LISC.sumak, {n: 18, L: [84, 104], R: 58, opad: .8})],
   buk: [2, 2, kepa(LISC.owal, {n: 68, L: [29, 39]})], olsza: [2, 2, kepa(LISC.okragly, {n: 62, L: [26, 35]})], magnolia_l: [2, 2, kepa(LISC.owal, {n: 26, L: [60, 76], sz: .9})], drobne: [2, 2, kepa(LISC.owal, {n: 74, L: [20, 32], R: 98})],
-  trzmielina: [2, 2, (g, los) => {
+  trzmielina: [2, 2, (g, los) => {  
     for (let k = 0; k < 9; k++) { const a = -PI / 2 + (k - 4) * .5 + (los() - .5) * .3, L = 82 + los() * 34, x0 = 128 + (k - 4) * 5, y0 = 226 - abs(k - 4) * 5, X = x0 + cos(a) * L * 1.1, Y = y0 + sin(a) * L * 1.55; kreska(g, [[x0, y0], [(x0 + X) / 2 + (los() - .5) * 20, (y0 + Y) / 2], [X, Y]], 2.4, C(.4, 0, .3));
       for (let i = 0; i < 9; i++) { const q = .14 + i / 9 * .86, s = i % 2 ? 1 : -1, x = x0 + (X - x0) * q, y = y0 + (Y - y0) * q, r = a + PI / 2 + s * (.95 - q * .5) + (los() - .5) * .5, l = 31 + los() * 9, t = .62 + q * .3 + los() * .1; lisc(g, LISC.owal, x, y, l, r, {t, m: 1, zyl: 0, kr: .5, sz: 1.25}); g.save(); g.translate(x, y); g.rotate(r); g.scale(l, l); g.beginPath(); const z = los() * 6; for (let u = 0; u <= 22; u++) { const w = u / 22 * 2 * PI, f = .8 + .14 * sin(w * 3 + z) + .08 * sin(w * 7 + z * 2); g.lineTo(sin(w) * .245 * f * 1.2, -.5 - cos(w) * .41 * f); } g.fillStyle = C(t * .74); g.fill(); g.strokeStyle = C(t * 1.05); g.lineWidth = .05; g.beginPath(); g.moveTo(0, -.12); g.lineTo(0, -.84); g.stroke(); g.restore(); } } }],
   bambus: [2, 2, kepa(LISC.waski, {n: 34, L: [56, 84], sz: .95, opad: .9, b: .15})],
   sosna: [2, 2, (g, los) => { for (let p = 0; p < 17; p++) { const f = p / 16, a = p * 2.4, r = 82 * sqrt(1 - f), x = 128 + cos(a) * r, y = 132 + sin(a) * r * .9; for (let i = 0; i < 40; i++) { const k = i / 40 * 2 * PI + los() * .2, L = 26 + los() * 18, t = .36 + f * .36 + (sin(k) < 0 ? .2 : 0) + los() * .1; zdzblo(g, x, y, x + cos(k) * L, y + sin(k) * L * .85 - 5, 3.4, C(t, 0, los() < .1 ? .5 : 0)); } g.fillStyle = C(.75, 0, .9); g.beginPath(); g.ellipse(x, y - 3, 3, 6, 0, 0, 7); g.fill(); } }],
-  swierk: [2, 2, (g, los) => {
+  swierk: [2, 2, (g, los) => {  
     const gal = (x0, y0, x1, y1, w, t) => { kreska(g, [[x0, y0], [x1, y1]], 3, C(.3, 0, .6)); const n = 34, ux = x1 - x0, uy = y1 - y0, a = Math.atan2(uy, ux); for (let i = 0; i < n; i++) { const q = i / n, x = x0 + ux * q, y = y0 + uy * q, L = w * (1 - q * .55) * (.8 + los() * .3); for (const s of [-1, 1]) { const k = a + s * .75; zdzblo(g, x, y, x + cos(k) * L, y + sin(k) * L + 2, 4.2, C(t + (s < 0 ? .16 : 0) + los() * .12)); } } };
     for (let i = 0; i < 11; i++) { const q = 1 - i / 11, y = 22 + q * 190, s = i % 2 ? 1 : -1, L = (34 + 78 * (y / 215)) * (.85 + los() * .25); gal(128, y - 16, 128 + s * L, y - 40 - los() * 10, 17, .4 + (1 - q) * .15); gal(128, y - 16, 128 - s * L * .9, y - 38 - los() * 10, 17, .46 + (1 - q) * .15); } gal(128, 254, 128, 14, 15, .62); }],
   choinka: [2, 2, (g, los) => { kreska(g, [[128, 256], [128, 6]], 4, C(.35, 0, .6)); for (let i = 0; i < 17; i++) { const q = i / 16, y = 246 - q * 226, L = 116 * Math.pow(1 - q, .85) + 7; for (const s of [-1, 1]) { const w = L * (.8 + los() * .25), x1 = 128 + s * w, y1 = y + 6 + w * .2 - (los() * 10); for (let j = 0; j < 5; j++) { const u = j / 5, X = 128 + (x1 - 128) * u, Y = y - 14 + (y1 - y + 14) * u * (.6 + .4 * u); for (let k = 0; k < 9; k++) zdzblo(g, X + (los() - .5) * w * .25, Y, X + s * (6 + los() * 16), Y + 9 + los() * 17, 5.5, C(.36 + q * .16 + (s < 0 ? .16 : 0) + los() * .2 + (k > 6 ? .1 : 0))); } } } zdzblo(g, 128, 40, 128, 4, 7, C(.75)); }],
@@ -110,7 +110,7 @@ const R = {
   kwiecie: [2, 2, (g, los) => { for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 96 * sqrt((i + 1) / 16); lisc(g, LISC.owal, 128 + cos(a) * r * .8, 128 + sin(a) * r * .8, 30, a + 1.57, {t: .5 + los() * .3, zyl: 0}); } for (let i = 0; i < 128; i++) { const f = i / 127, a = i * 2.4, r = 106 * sqrt(1 - f * .995); platki(g, 128 + cos(a) * r, 128 + sin(a) * r, 11 + los() * 4, 5, {w: .42, a: los() * 6, t: .5 + f * .4 + los() * .1, sr: .18, sp: .7 + los() * .3}); if (los() < .13) lisc(g, LISC.owal, 128 + cos(a) * r, 128 + sin(a) * r, 22, a + 1.5, {t: .75, zyl: 0}); } }],
   kw_jablon: [2, 2, kwitnaca({gal: 9, m: [4, 6], r: [10.5, 14], roz: 14, w: .56, lis: .6, kat: 1.1, dl: 84})], kw_grusza: [2, 2, kwitnaca({gal: 11, m: [7, 10], r: [7, 9.5], roz: 13, w: .5, sr: .24, wci: 0, lis: .3, kat: .7, dl: 76})],
   kw_sliwa: [2, 2, kwitnaca({gal: 14, m: [1, 4], r: [6.5, 9], roz: 9, w: .46, wci: 0, lis: .1, kat: .85, dl: 92})], kw_wisnia: [2, 2, kwitnaca({gal: 9, m: [4, 7], r: [8, 11], roz: 13, sr: .16, wci: .12, lis: .25, wis: 1, kat: 1.15, dl: 82})],
-  skala: [2, 2, (g, los) => {
+  skala: [2, 2, (g, los) => {  
     g.fillStyle = C(.62, 0, .5); g.fillRect(-8, -8, 272, 272); const pl = (n, r0, r1, f) => { for (let i = 0; i < n; i++) { const x = los() * 256, y = los() * 256, r = r0 + los() * (r1 - r0); g.fillStyle = f(); g.beginPath(); for (let j = 0; j < 9; j++) { const a = j / 9 * 6.283, q = r * (.6 + los() * .6); g.lineTo(x + cos(a) * q * 1.4, y + sin(a) * q * .8); } g.fill(); } };
     pl(70, 12, 36, () => C(.5 + los() * .3, 0, .2 + los() * .6)); pl(260, 2, 9, () => C(.45 + los() * .45, 0, los())); pl(16, 3, 9, () => C(.95, 0, .15 + los() * .3));
     for (let i = 0; i < 9; i++) { let x = los() * 256, y = los() * 256, a = los() * 6.3; g.strokeStyle = C(.26, 0, .5); g.lineWidth = 1.6 + los() * 1.6; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 6; j++) { a += (los() - .5) * 1.3; x += cos(a) * 15; y += sin(a) * 15; g.lineTo(x, y); } g.stroke(); } }],
@@ -129,7 +129,7 @@ const R = {
   pieris: [2, 2, (g, los) => { for (let i = 0; i < 46; i++) { const a = i * 2.4, r = 90 * sqrt(1 - i / 46), sw = i > 34; lisc(g, LISC.waski, 128 + cos(a) * r, 128 + sin(a) * r, 46, a + 1.57 + (los() - .5) * .8, {t: .48 + i / 46 * .4, b: sw ? 1 : 0, sz: 1.4}); } for (let s = 0; s < 15; s++) { const x = 34 + s * 13.5, y = 60 + (s * 47) % 120; for (let i = 0; i < 9; i++) { g.fillStyle = C(.95 - i * .02 - (i % 2) * .16, 1); g.beginPath(); g.ellipse(x + sin(i * .5) * 5 + (i % 2) * 6, y + i * 7.5, 4.6, 5.6, 0, 0, 7); g.fill(); } } }],
   glicynia: [1, 2, (g, los) => { kreska(g, [[64, 2], [66, 250]], 2.4, C(.5)); for (let i = 0; i < 110; i++) { const f = i / 109, q = f * f * .3 + f * .7, w = 40 * Math.pow(1 - q, .75) + 4, x = 64 + (los() - .5) * 2 * w, y = 8 + q * 236; g.save(); g.translate(x, y); g.rotate((los() - .5) * 1.2); g.fillStyle = C(.62 + los() * .3, 1); g.beginPath(); g.ellipse(0, 0, 8 - q * 3, 9 - q * 3, 0, 0, 7); g.fill(); g.fillStyle = C(1, .7); g.beginPath(); g.ellipse(0, -3, 5 - q * 2, 4, 0, 0, 7); g.fill(); g.strokeStyle = C(.4, 1); g.lineWidth = .9; g.beginPath(); g.ellipse(0, 0, 8 - q * 3, 9 - q * 3, 0, .3, 2.6); g.stroke(); g.restore(); } }],
   glicynia_l: [2, 2, kepa(LISC.glicynia, {n: 17, L: [82, 104], R: 66, opad: .8})],
-
+   
   paproc: [1, 2, (g, los) => { kreska(g, [[64, 254], [62, 120], [64, 6]], 4, C(.5, 0, .5)); for (let i = 0; i < 25; i++) { const q = i / 25, y = 238 - q * 230, w = 56 * Math.pow(max(0, sin(PI * min(1, .16 + q * .84) * .98)), .75) * (1 - q * .25); for (const s of [-1, 1]) { const x1 = 64 + s * w, y1 = y - 16 - w * .16; for (let j = 0; j < 7; j++) { const u = .1 + j / 7 * .9, x = 64 + (x1 - 64) * u, Y = y + (y1 - y) * u, r = 7.5 * (1 - u * .72); g.fillStyle = C(.62 + (s < 0 ? .24 : 0) + los() * .12 - (j ? 0 : .2)); g.beginPath(); g.ellipse(x, Y, r * .78, r, s * 1.2, 0, 7); g.fill(); } kreska(g, [[64, y], [x1, y1]], 1.8, C(.52)); } } }],
   hosta: [1, 2, (g) => { const p = new Path2D('M64 254 C62 226 60 212 54 204 C10 190 2 128 10 90 C18 50 44 18 64 4 C84 18 110 50 118 90 C126 128 118 190 74 204 C68 212 66 226 64 254Z'); g.fillStyle = C(.92, 1); g.fill(p); g.save(); g.clip(p); g.fillStyle = C(.8); g.beginPath(); g.moveTo(64, 214); g.bezierCurveTo(6, 178, 12, 70, 64, 22); g.bezierCurveTo(116, 70, 122, 178, 64, 214); g.fill(); g.fillStyle = C(.6); g.beginPath(); g.moveTo(64, 214); g.bezierCurveTo(116, 178, 116, 70, 64, 22); g.fill(); for (let i = -4; i <= 4; i++) if (i) { g.strokeStyle = C(i < 0 ? .98 : .82); g.lineWidth = 2.6; g.beginPath(); g.moveTo(64, 210); g.bezierCurveTo(64 + i * 12, 170, 64 + i * 12, 74, 64, 26); g.stroke(); g.strokeStyle = C(.42); g.lineWidth = 1.3; g.beginPath(); g.moveTo(66, 210); g.bezierCurveTo(67 + i * 12, 170, 67 + i * 12, 74, 65, 26); g.stroke(); } kreska(g, [[64, 252], [64, 26]], 4.5, C(1)); g.restore(); }],
   zdzbla: [1, 2, (g, los) => { for (let i = 0; i < 9; i++) zdzblo(g, 64 + (i - 4) * 7, 255, 64 + (i - 4) * 11 + (los() - .5) * 14, 6 + los() * 34, 11, C(.55 + los() * .45, i % 3 === 1 ? .85 : 0), (los() - .5) * 26); }],
@@ -158,7 +158,7 @@ const R = {
   luskiewnik: [1, 1, (g, los) => { kreska(g, [[56, 128], [60, 20]], 12, C(.8, .75)); for (let i = 0; i < 17; i++) { const q = i / 16, s = i % 3 - 1; g.save(); g.translate(62 + s * 15, 24 + q * 84); g.rotate(-.5 + s * .5); g.fillStyle = C(.62 + los() * .38, 1); g.beginPath(); g.ellipse(0, 0, 8, 14, 0, 0, 7); g.fill(); g.strokeStyle = C(.45, 1); g.lineWidth = 1.3; g.stroke(); g.restore(); } }],
   cyklamen: [1, 1, (g) => { kreska(g, [[64, 128], [66, 78]], 5, C(.7, .5)); for (const [a, t] of [[-.95, .7], [.95, .66], [-.5, .86], [.5, .8], [0, 1]]) { g.save(); g.translate(64, 84); g.rotate(a); g.fillStyle = C(t, 1); g.beginPath(); g.moveTo(-7, 0); g.bezierCurveTo(-24, -28, -8, -62, 4, -76); g.bezierCurveTo(20, -58, 20, -26, 7, 0); g.fill(); g.strokeStyle = C(t * .6, 1); g.lineWidth = 1.5; g.stroke(); g.restore(); } g.fillStyle = C(.55, 1); g.beginPath(); g.ellipse(64, 86, 14, 8, 0, 0, 7); g.fill(); }],
   baldach: [1, 1, (g, los) => { for (let i = 0; i < 9; i++) kreska(g, [[64, 126], [12 + i * 13, 56]], 1.8, C(.6)); for (let i = 0; i < 90; i++) { const x = 12 + los() * 104, d = abs(x - 64) / 54; platki(g, x, 34 + d * d * 20 + los() * 22, 7, 5, {w: .5, a: los() * 6, t: .66 + los() * .34, sr: .2}); } }],
-
+   
   mech: [1, 1, (g, los) => { g.fillStyle = C(.55); g.fillRect(-8, -8, 144, 144); for (let i = 0; i < 1000; i++) { const x = los() * 128, y = los() * 128, t = .35 + los() * .6; g.fillStyle = C(t, 0, los() < .12 ? .6 : 0); g.beginPath(); g.ellipse(x, y, 1.6 + los() * 1.8, 3 + los() * 2, los() * 3, 0, 7); g.fill(); } }],
   kora: [1, 2, (g, los) => { g.fillStyle = C(.5); g.fillRect(-8, -8, 144, 272); for (let i = 0; i < 90; i++) { const x = los() * 128, y = los() * 256, L = 24 + los() * 60; kreska(g, [[x, y], [x + (los() - .5) * 12, y + L / 2], [x + (los() - .5) * 8, y + L]], 3 + los() * 5, C(.22 + los() * .7, 0, los() * .3)); } }],
   kora_brzozy: [1, 2, (g, los) => { g.fillStyle = C(.94); g.fillRect(-8, -8, 144, 272); for (let i = 0; i < 40; i++) { g.fillStyle = C(.8 + los() * .15, 0, .25); g.fillRect(los() * 100, los() * 256, 40 + los() * 40, 4 + los() * 9); } for (let i = 0; i < 40; i++) { const x = los() * 116, y = los() * 252, w = 10 + los() * 34; kreska(g, [[x, y], [x + w / 2, y + 2], [x + w, y]], 1.6 + los() * 3.4, C(.2 + los() * .15)); } for (const [x, y] of [[36, 60], [92, 170]]) { g.fillStyle = C(.15); g.beginPath(); g.moveTo(x - 24, y + 14); g.quadraticCurveTo(x, y - 24, x + 24, y + 14); g.quadraticCurveTo(x, y + 2, x - 24, y + 14); g.fill(); } }],
@@ -170,9 +170,9 @@ const R = {
 };
 export const NAZWY = Object.keys(R);
 
-
+ 
 const PELNE = /^kora|^mech$|^skala/, N0 = 2048, KR = 128, BOK = N0 / KR, KRATKI = {};
-export const UV = {};
+export const UV = {};  
 {
   const zaj = new Uint8Array(BOK * BOK), wolne = (i, j, w, h) => { for (let q = 0; q < h; q++) for (let p = 0; p < w; p++) if (zaj[(j + q) * BOK + i + p]) return false; return true; };
   for (const [n, [w, h]] of Object.entries(R).sort((a, b) => b[1][0] * b[1][1] - a[1][0] * a[1][1] || b[1][1] - a[1][1])) {
@@ -181,19 +181,19 @@ export const UV = {};
   }
 }
 let tex;
-
+ 
 export function atlas(rozm = N0) { if (!tex) for (const _ of atlas.kroki(rozm)); return tex; }
-
+ 
 atlas.kroki = function* (rozm = N0) {
   if (tex) return; const s = rozm / N0, c = document.createElement('canvas'); c.width = c.height = rozm; const g = c.getContext('2d', {willReadFrequently: true}); atlas.plotno = c; let z = 5, nr = 0; const ile = Object.keys(R).length;
   for (const [n, [w, h, f]] of Object.entries(R)) { const [i, j] = KRATKI[n], los = losy(z += 977), op = PELNE.test(n) ? 0 : 6, cl = op ? 2 : 0, X = i * KR, Y = j * KR, sw = w * KR, sh = h * KR; g.save(); g.scale(s, s); g.beginPath(); g.rect(X + cl, Y + cl, sw - 2 * cl, sh - 2 * cl); g.clip(); g.translate(X + op, Y + op); g.scale((sw - 2 * op) / sw, (sh - 2 * op) / sh); f(g, los); g.restore(); yield nr++ / ile * .5; }
-  let w = rozm, a = new Uint8Array(w * w * 4); { const b = g.getImageData(0, 0, w, w).data, r = w * 4; for (let y = 0; y < w; y++) a.set(b.subarray(y * r, y * r + r), (w - 1 - y) * r); }
+  let w = rozm, a = new Uint8Array(w * w * 4); { const b = g.getImageData(0, 0, w, w).data, r = w * 4; for (let y = 0; y < w; y++) a.set(b.subarray(y * r, y * r + r), (w - 1 - y) * r); }  
   const M = [{data: a, width: w, height: w}];
   while (w > 1) {
     const q = w >> 1, o = new Uint8Array(q * q * 4);
     for (let y = 0; y < q; y++) for (let x = 0; x < q; x++) {
       const k = (y * 2 * w + x * 2) * 4, l = k + w * 4, A0 = a[k + 3], A1 = a[k + 7], A2 = a[l + 3], A3 = a[l + 7], A = A0 + A1 + A2 + A3, d = (y * q + x) * 4; if (!A) continue;
-      for (let t = 0; t < 3; t++) o[d + t] = (a[k + t] * A0 + a[k + 4 + t] * A1 + a[l + t] * A2 + a[l + 4 + t] * A3) / A; o[d + 3] = min(255, A * .18 + max(A0, A1, A2, A3) * .3);
+      for (let t = 0; t < 3; t++) o[d + t] = (a[k + t] * A0 + a[k + 4 + t] * A1 + a[l + t] * A2 + a[l + 4 + t] * A3) / A; o[d + 3] = min(255, A * .18 + max(A0, A1, A2, A3) * .3);  
     } a = o; w = q; M.push({data: a, width: w, height: w}); yield .8;
   }
   for (let l = M.length - 2; l >= 0; l--) { const d = M[l].data, u = M[l + 1].data, W = M[l].width, H = M[l + 1].width; for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const k = (y * W + x) * 4; if (d[k + 3] < 8) { const e = ((y >> 1) * H + (x >> 1)) * 4; d[k] = u[e]; d[k + 1] = u[e + 1]; d[k + 2] = u[e + 2]; } } if (W > 200) yield .95; }
@@ -201,9 +201,9 @@ atlas.kroki = function* (rozm = N0) {
 };
 const zloz = M => { const rozm = M[0].width; tex = new T.DataTexture(M[0].data, rozm, rozm, T.RGBAFormat); tex.mipmaps = M; tex.generateMipmaps = false; tex.colorSpace = T.NoColorSpace; tex.magFilter = T.LinearFilter; tex.minFilter = T.LinearMipmapLinearFilter; tex.anisotropy = 4; tex.needsUpdate = true;
 };
-
+ 
 export const kluczAtlasu = () => klucz(...Object.entries(R).map(([n, q]) => n + q[0] + q[1] + q[2]), ...[dlon, blaszka, lisc, kreska, losy, C, atlas.kroki].map(String), JSON.stringify(KRATKI));
-
+ 
 export async function wczytajAtlas(rozm = N0) { if (tex) return true; const b = await gotowiec(new URL(`atlas_${rozm}.bin`, import.meta.url), kluczAtlasu()); if (!b || tex) return !!tex; const M = []; let o = 0; for (let w = rozm; w >= 1; w >>= 1) { M.push({data: b.subarray(o, o + w * w * 4), width: w, height: w}); o += w * w * 4; } if (o !== b.length) return false; zloz(M); return true; }
-
+ 
 export function bajtyAtlasu(rozm) { atlas(rozm); const n = tex.mipmaps.reduce((a, m) => a + m.data.length, 0), w = new Uint8Array(n); let o = 0; for (const m of tex.mipmaps) { w.set(m.data, o); o += m.data.length; } return w; }

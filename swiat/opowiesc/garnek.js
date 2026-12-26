@@ -1,4 +1,4 @@
-
+ 
 import {OX, OY} from '../kit.js';
 import * as T from '../../lib/three.module.js';
 import {lalka, kula} from './lalka.js';
@@ -15,12 +15,12 @@ const q1 = new T.Quaternion(), v1 = new T.Vector3(), v2 = new T.Vector3(), v3 = 
 export class Garnek {
   constructor({scena, sw, zdarz}) { Object.assign(this, {scena, S: sw, zdarz, wl: false, v: .6, w: .6, isk: 0, t: 0, py: 0, vy: 0, by: null, pok: .5, dmucha: 0}); this.lampa = {p: new T.Vector3(0, -999, 0), kolor: '#ff7a2c', r: 0, moc: 0, ogien: true}; }
   ustaw(v) { if (v > this.v + .03 && this.wl) this.wybuch = .5; this.v = v; }
-  
+   
   klatka(dt, k, g, noc) {
     const s = g?.siodlo, wid = this.wl && !!s; if (wid && !this.L) this.zbuduj(); if (!this.L) return; const m = this.L.g; m.visible = wid; if (!wid) { this.lampa.r = 0; this.lampa.moc = 0; return; }
     this.t += dt; this.w += (this.v - this.w) * (1 - exp(-dt * 2.5)); s.getWorldPosition(m.position); (g.grupa || s).getWorldQuaternion(q1); m.position.add(v1.set(g.mysz === false ? -.42 : -.62, .02, 0).applyQuaternion(q1)); m.quaternion.copy(q1); const v = this.w, S = this.S, K = this.L.K, y = m.position.y;
     if (this.by !== null) { const a = (y - this.by) / max(dt, .004); this.vy += (-(this.py) * 160 - this.vy * 9 - (a - (this.pa || 0)) * 1.6) * min(dt, .03); this.pa = a; this.py += this.vy * min(dt, .03); this.py = max(-.16, min(.16, this.py)); } this.by = y; K.gar.rotation.set(0, 0, 0); K.gar.rotation.z = this.py * .6; K.gar.rotation.x = sin(this.t * 3.1) * .03 * min(1, (g.v || 0) * .2);
-    if (this.wybuch > 0) this.wybuch -= dt; const o = -(1.02 + max(0, this.py) * 1.6 + (this.wybuch > 0 ? sin(this.wybuch * 25) * .25 : 0) + sin(this.t * 9) * .03 * v); K.pokr.rotation.x = -o;
+    if (this.wybuch > 0) this.wybuch -= dt; const o = -(1.02 + max(0, this.py) * 1.6 + (this.wybuch > 0 ? sin(this.wybuch * 25) * .25 : 0) + sin(this.t * 9) * .03 * v); K.pokr.rotation.x = -o;  
     const [cx, cy, cz] = [m.position.x, m.position.y, m.position.z], sk = m.scale.x; v2.set(0, .5 * sk, 0).applyQuaternion(m.quaternion); const zx = cx + v2.x, zy = cy + v2.y, zz = cz + v2.z, pul = .9 + .1 * sin(this.t * 11) * sin(this.t * 4.3);
     S.dodaj(TYP.zar, zx, zy, zz, .345 * sk, .345 * sk, 1, 1, 1, v, 2.3); const n = .62 + .38 * noc; S.dodaj(TYP.poswiata, zx, zy + .06, zz, (.6 + v * 1.5) * pul, (.6 + v * 1.5) * pul, 1, .42, .1, (.25 + v * .95) * n, .3);
     if (v > .38) for (let i = 0; i < 3; i++) { const h = max(0, v - .25) * (.56 + .14 * sin(this.t * (6 + i) + i * 2)); S.dodaj(TYP.plomien, zx + sin(i * 2.1) * .07, zy - .015, zz + cos(i * 2.1) * .07, h * .55, h * (i ? .62 : .9), 1, 1, 1, .95, i * 1.7 + 1); }

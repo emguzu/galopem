@@ -1,17 +1,17 @@
-
-
-
+ 
+ 
+ 
 import {V, gl, zListy} from './kreator.js'; import {UV} from './atlas.js';
 const {PI, sin, cos, sqrt, max, min, pow, abs, hypot} = Math;
 const ZW = ['#4f7f35', '#6f9d42', '#8fb653'], KORA = '#6b5444', SZARA = '#847a70';
 const drz = s => (K, pora, lod) => K.drzewo(typeof s === 'function' ? s(pora) : s, lod);
 const kula = (k = .85, p = .12, w = .6) => t => pow(max(0, sin(PI * min(1, t * k + p))), w), stozek = (d = .12, w = .85) => t => (t < d ? t / d * .75 + .25 : pow(max(.02, 1 - (t - d) / (1 - d)), w));
 const parasol = t => .35 + .65 * pow(max(0, sin(PI * min(1, t * .62 + .3))), 1), waza = t => .5 + .5 * gl(t * 1.6) * (1 - .35 * gl((t - .75) / .25));
-
+ 
 const spirala = (K, n, r0, dr, f, a0 = 0) => { const co = K.lod && n > 8 ? 2 : 1; for (let i = 0; i < n; i += co) { const a = i * 2.4 + a0, r = r0 + dr * i; f(i, cos(a) * r, sin(a) * r, a, K.los()); } };
 
 export const GATUNKI = {
-
+   
   klon_zwyczajny: {nazwa: 'Klon zwyczajny', lac: 'Acer platanoides', typ: 'drzewo', wys: 14, opis: 'Gęsta, kulista korona. Jesienią świeci czystą żółcią.', kolory: {kora: SZARA, lisc: {wiosna: ['#7f9c35', '#a9bf45', '#c9d65a'], lato: ZW, jesien: ['#c9721c', '#e59a1f', '#f4bf2c', '#f9d84c']}},
     buduj: drz({H: 14, pnie: {r: .3}, korona: {od: .29, R: 4.9, prof: kula()}, konary: {n: 19, a0: 76, a1: 22, luk: .35}, gal: {n: 5, dl: .42}, lis: {rys: 'klon', r: 1.65, na: 3}})},
   klon_czerwony: {nazwa: 'Klon czerwony', lac: 'Acer rubrum', typ: 'drzewo', wys: 14, opis: 'Smukła, jajowata korona. Jesienią przechodzi od purpury po ognisty pomarańcz.', kolory: {kora: '#8b8078', lisc: {wiosna: ['#8a5a34', '#b5583a', '#cf6a48'], lato: ['#3f6d2e', '#5f8f3a', '#7fa84a'], jesien: ['#8e1626', '#bf2429', '#e0432a', '#f27a33']}},
@@ -49,7 +49,7 @@ export const GATUNKI = {
   magnolia: {nazwa: 'Magnolia', lac: 'Magnolia × soulangeana', typ: 'drzewo', wys: 6, opis: 'Kwitnie, zanim wypuści liście: różowe kielichy na gołych gałęziach.', kolory: {kora: '#95897c', kwiat: ['#e07fb0', '#f3b4d2', '#fdeef4'], lisc: {wiosna: ['#8fae52', '#aac468'], lato: ['#3f7c3c', '#5e9a48', '#82b45a'], jesien: ['#b08a34', '#cfa844', '#8f8f42']}},
     buduj: drz(p => ({H: 6, pnie: {n: 4, r: .11, roz: 20, krz: .04}, korona: {od: .16, R: 2.8, plat: .28, prof: waza}, konary: {n: 18, a0: 58, a1: 22, luk: .4, r: .5}, gal: {n: 4, dl: .45, a: 42}, lis: p === 'wiosna' ? {rys: 'magnolia', r: 1.05, na: 2, jak: 'ped', rozrz: .2} : {rys: 'magnolia_l', r: 1.15, na: 3}, powt: .8}))},
   wisnia_placzaca: {nazwa: 'Wiśnia płacząca', lac: "Prunus subhirtella 'Pendula Rosea'", typ: 'drzewo', wys: 5, opis: 'Różowa fontanna sięgająca wody. Płatki pływają po stawie.', kolory: {kora: '#5a4642', kwiat: ['#ee84ba', '#f7abd2', '#ffd6ea'], lisc: {wiosna: ['#a87a5a', '#b9a866'], lato: ['#4a8040', '#69994c', '#8ab35c'], jesien: ['#d86a2a', '#ef9a3a', '#f6c452']}},
-    buduj(K, p, lod) {
+    buduj(K, p, lod) {  
       const {los} = K, rys = p === 'wiosna' ? 'wisnia' : 'zwis_l', P = [V(0, -.15, 0), V(.08, .7, .05), V(-.05, 1.5, .1), V(.1, 2.4, 0), V(0, 3.3, -.05), V(.05, 4.1, 0)]; K.rura(P, [.2, .16, .14, .11, .07, .04], lod ? 5 : 8, {powt: .7, dno: !lod});
       for (const [n, y, dl, e0, r] of [[16, 4.05, 5.2, 48, .15], [13, 3.4, 4.3, 34, .3], [11, 2.7, 3.1, 26, .35], [8, 4.2, 3.4, 74, .05]]) for (let i = 0, m = lod ? Math.ceil(n * .7) : n; i < m; i++) { const az = i / m * 2 * PI + los() * .5 + y, L = dl * (.72 + los() * .42), x = cos(az) * r, z = sin(az) * r; if (!lod && i % 2) K.rura([V(x * .3, y - .25, z * .3), V(cos(az) * .8, y + .35, sin(az) * .8), V(cos(az) * 1.5, y + .2, sin(az) * 1.5)], [.045, .03, .012], 3); for (const sk of lod ? [.5] : [-.55, .65]) K.luk(rys, {az: az + sk * .12, x, z, y, dl: L, sz: lod ? 1.35 : .98, e0, e1: -96, seg: lod ? 4 : 6, v: los(), v2: los(), skret: sk, gnie: .75, ao0: .72, odwr: 1, ep: .6}); }
     }},
@@ -104,7 +104,7 @@ export const GATUNKI = {
       if (pora !== 'jesien') for (let i = 0; i < (lod ? 30 : 74); i++) { const x = i % 3 === 0 ? (i % 2 ? 1 : -1) * (X + .3 + los() * .2) : (los() - .5) * 2 * X, z = (los() - .5) * 2 * (Z + .5), h = (.42 + los() * .34) * (pora === 'lato' ? .7 : 1) * (lod ? 1.3 : 1), a = los() * 3; for (const q of lod ? [0] : [0, PI / 2]) K.karta('glicynia', V(x, H + .1 - h, z), V(cos(a + q), 0, sin(a + q)).multiplyScalar(h * .5), V(0, h, 0), {v2: los(), lustro: false, gnie: p => .5 * gl((H - p.y) / 1.2), ao: .9, norm: p => V((p.x - x) * 3 + cos(a), .5, (p.z - z) * 3 + sin(a)).normalize()}); }
     }},
 
-
+   
   rozanecznik: {nazwa: 'Różanecznik', lac: 'Rhododendron', typ: 'krzew', pietro: 2, wys: 1.7, opis: 'Kule kwiatów wielkie jak kapusta na skórzastych liściach.', kolory: {kwiat: ['#b84a9a', '#d873b4', '#f2b0d6'], lisc: {wiosna: ['#2f5f36', '#46793f', '#6b9a4c'], lato: ['#2a5833', '#3f703c', '#5f8d48'], jesien: ['#2b5434', '#40693a', '#6a8044']}}, buduj(K, p, lod) { K.krzew({R: 1.2, H: 1.65, n: 84, rys: 'rodo_l', r: .74, kepy: 6, kw: {rys: 'kisc', n: p === 'wiosna' ? 46 : p === 'lato' ? 12 : 0, r: .2, kula: 1}}, lod); }},
   azalia: {nazwa: 'Azalia japońska', lac: 'Rhododendron obtusum', typ: 'krzew', pietro: 1, wys: .8, opis: 'Strzyżone poduszki, które na wiosnę całe znikają pod kwiatami.', kolory: {kwiat: ['#d42a4c', '#ea4a66', '#f6808e'], lisc: {wiosna: ['#3f7038', '#5a8c42'], lato: ['#386835', '#54853f', '#74a04c'], jesien: ['#7a2f2c', '#a8452f', '#6a7a3a']}}, buduj(K, p, lod) { K.krzew({R: .85, H: .74, n: 60, rys: p === 'wiosna' ? 'azalia' : 'drobne', r: .56, kepy: 5}, lod); }},
   kalmia: {nazwa: 'Kalmia', lac: 'Kalmia latifolia', typ: 'krzew', pietro: 1, wys: 1.2, opis: 'Kwiaty jak malutkie parasolki z kropkami.', kolory: {kwiat: ['#f0a6b4', '#fbdada', '#fff3ee'], lisc: {wiosna: ['#35663a', '#4f8444', '#78a552'], lato: ['#2f5f38', '#477a40', '#66944a'], jesien: ['#305a38', '#46703c', '#6d8246']}}, buduj(K, p, lod) { K.krzew({R: .9, H: 1.15, n: 62, rys: 'rodo_l', r: .56, kepy: 5, kw: {rys: 'kisc', n: p === 'jesien' ? 0 : 40, r: .13, kula: 1}}, lod); }},
@@ -120,7 +120,7 @@ export const GATUNKI = {
   bambus_niski: {nazwa: 'Bambus niski', lac: 'Sasa / Pleioblastus', typ: 'krzew', pietro: 1, wys: 1, opis: 'Szeleści nawet wtedy, gdy nikt nie słyszy wiatru.', kolory: {lisc: {wiosna: ['#5d9a48', '#82b456', '#b0cd70'], lato: ['#4f8c42', '#73a84f', '#a0c364'], jesien: ['#5a8a44', '#82a04e', '#b5b560']}}, buduj(K, p, lod) { K.krzew({R: .75, H: 1, n: 50, rys: 'bambus', r: .58, rdzen: .85, kepy: 4}, lod); }},
   dziki_bez: {nazwa: 'Dziki bez', lac: 'Sambucus nigra', typ: 'krzew', pietro: 2, wys: 2.8, opis: 'Rósł przy każdej osadzie. Baldachy pachną jak lemoniada.', kolory: {kwiat: ['#f6efcf', '#fffbe8'], lisc: {wiosna: ['#5a8f42', '#7aa94e'], lato: ['#3f7638', '#5b9144', '#7aab52'], jesien: ['#8a8f3c', '#b0a044']}},
     buduj(K, p, lod) { K.krzew({R: 1.5, H: 2.6, n: 86, rys: 'jesion', r: 1.05, kepy: 6, kw: {rys: 'baldach', n: p === 'jesien' ? 0 : 34, r: .24}}, lod); }},
-
+   
   paproc: {nazwa: 'Paproć', lac: 'Dryopteris filix-mas', typ: 'bylina', pietro: 1, cien: 1, wys: .8, opis: 'Rozwija pastorały jak ślimaki. Kwiatu nikt jeszcze nie znalazł.', kolory: {lisc: {wiosna: ['#5fa03c', '#84bc4c', '#aad464'], lato: ['#3f8036', '#5f9c44', '#84b856'], jesien: ['#a8802c', '#c9a040', '#7f9440']}}, buduj(K) { K.rozeta('paproc', 15, {dl: 1.05, sz: .33, e0: 68, e1: -48, seg: 4, gnie: .35, zewn: 1}); }},
   hosta: {nazwa: 'Funkia', lac: 'Hosta', typ: 'bylina', pietro: 1, cien: 1, wys: .5, opis: 'Wielkie, żłobkowane liście z jasną lamówką. Raj dla kropel rosy.', kolory: {lodyga: '#8fae6a', kwiat: ['#e9efb8', '#f8f6d8'], kwiat2: ['#b79ad6', '#dcc8f0'], lisc: {wiosna: ['#4f9048', '#6fae58', '#93c86e'], lato: ['#3a7a4c', '#569458', '#7ab069'], jesien: ['#c9a83a', '#e0c456', '#a8a848']}},
     buduj(K, p) { K.rozeta('hosta', 15, {dl: .62, sz: .34, e0: 62, e1: -38, seg: 3, gnie: .16, rynna: .13, zewn: 1, rozrz: .12}); if (p === 'lato') spirala(K, 3, .12, 0, (i, x, z) => K.krzyz('klos', {x, z, y: .25, w: .22, h: .62, kol: 'lodyga', kol2: 'kwiat2', gnie: .4})); }},
@@ -149,7 +149,7 @@ export const GATUNKI = {
     buduj(K) { spirala(K, 11, .05, .025, (i, x, z, a, r) => K.lisc1('jezyczka', x, .06 + r * .03, z, a, .075, {poch: .5, v: r})); spirala(K, 10, .03, .025, (i, x, z, a, r) => K.krzyz('cyklamen', {x, z, y: .04, w: .1, h: .15 + r * .04, n: 1, a0: a, kol: 'lodyga', gnie: .15, ao0: .7}), 1); }},
   mech: {nazwa: 'Mech', lac: 'Polytrichum', typ: 'bylina', pietro: 0, cien: 1, wys: .15, opis: 'Najmiększa poduszka w lesie. Pije deszcz całym ciałem.', kolory: {kwiat: '#c2d45a', lisc: {wiosna: ['#3f6f30', '#5f8f38', '#84a844'], lato: ['#365f2e', '#537f34', '#76983e'], jesien: ['#4f7234', '#7a9038', '#a8a848']}}, buduj(K) { const {los} = K; for (const [x, z, R, H] of [[0, 0, .52, .2], [.5, .24, .3, .14], [-.34, .42, .24, .12]]) { K.bryla('mech', {x, z, R, H, m: 8, k: 2, nier: .26}); if (K.lod) continue; for (let i = 0, n = R * 26 | 0; i < n; i++) { const a = i * 2.4, r = R * (i < n * .6 ? .98 : .55) * (.92 + los() * .1), q = V(x + cos(a) * r, 0, z + sin(a) * r); K.karta('mech_b', V(q.x, .02 + H * sqrt(max(0, 1 - r * r / R / R)) * .8 + .02, q.z), V(-sin(a), 0, cos(a)).multiplyScalar(.12), V(cos(a) * .05, .042, sin(a) * .05), {v: .3 + los() * .6, gnie: .03, ao: .8, lis: 2, norm: () => V(cos(a) * .5, 1, sin(a) * .5).normalize()}); } } }},
 
-
+   
   jezowka: {nazwa: 'Jeżówka', lac: 'Echinacea purpurea', typ: 'bylina', pietro: 1, wys: .8, opis: 'Różowa spódniczka i jeżyk pośrodku. Ulubiona stołówka motyli.', kolory: {lodyga: '#6f8a4a', kwiat: ['#c94a8c', '#e67aac', '#f4aac8'], lisc: {wiosna: ['#4f8542', '#6fa04e'], lato: ['#44783c', '#629548'], jesien: ['#7a8040', '#96904a']}},
     buduj(K, p) { K.rozeta('lisc_owal', 11, {dl: .4, sz: .12, e0: 66, e1: 5, seg: 2, gnie: .12}); if (p !== 'wiosna') spirala(K, 9, .06, .036, (i, x, z, a, r) => { const q = V(x, .56 + r * .26, z); K.lodyga(V(cos(a) * .05, 0, sin(a) * .05), q, .009); K.kwiat('jezowka', q, .1, V(cos(a) * .5, 1, sin(a) * .5), {v: r, gnie: .4}); K.kwiat('jezowka', q.clone().add(V(0, -.015, 0)), .1, V(cos(a) * 1.4, .9, sin(a) * 1.4), {v: r, gnie: .4, ao: .8}); }); }},
   tulipan: {nazwa: 'Tulipan', lac: 'Tulipa', typ: 'bylina', pietro: 1, wys: .5, opis: 'Kielichy, które otwierają się rano i zamykają na noc.', kolory: {lodyga: '#7fa85a', kwiat: ['#d8262e', '#f0622a', '#f7c22e', '#f6e8e0', '#b04a9a'], lisc: {wiosna: ['#5a9a5a', '#7ab36c'], lato: ['#5a8f52', '#78a45e'], jesien: ['#a09a50', '#b8a85c']}},
@@ -166,7 +166,7 @@ export const GATUNKI = {
   trawa_wysoka: {nazwa: 'Trawy łąkowe', lac: 'Poaceae', typ: 'trawa', pietro: 1, wys: .7, opis: 'Kłosy, które łaskoczą konia po brzuchu.', kolory: {kwiat: {wiosna: ['#c8c88a', '#dcd8a4'], lato: ['#dcc890', '#efe2b4'], jesien: ['#e0c088', '#f0dcb0']}, lisc: {wiosna: ['#6f9a3e', '#90b450'], lato: ['#7a9a44', '#9cb256'], jesien: ['#b09a48', '#ccb464']}}, buduj(K) { K.krzyz('laka', {w: 1.0, h: .75, n: 3, gnie: .5, ao0: .45}); }},
   trawa: {nazwa: 'Kępka trawy', lac: 'Poaceae', typ: 'trawa', pietro: 0, wys: .3, opis: '', kolory: {lisc: {wiosna: ['#6a9a3c', '#8db64c'], lato: ['#6f983e', '#90b04e'], jesien: ['#8f9440', '#b0a850']}}, buduj(K) { for (const [x, z, k] of K.lod ? [[0, 0, 1.25], [.6, .5, .9]] : [[0, 0, 1], [.66, .24, .8], [-.42, .58, .9], [-.56, -.4, .74], [.28, -.66, .95]]) K.krzyz('trawa', {x, z, y: -.05, w: 1.15 * k, h: .27 * k, n: 2, gnie: .14, ao0: .55, lis: 3, wyp: .06}); }},
 
-
+   
   trzcina: {nazwa: 'Trzcina', lac: 'Phragmites australis', typ: 'woda', pietro: 2, wys: 2.7, opis: 'Szumi, szepcze i ukrywa trzciniaki.', kolory: {kwiat: {wiosna: ['#a88a68', '#c4a884'], lato: ['#8a6a5a', '#b08a70'], jesien: ['#c0a07c', '#e0c8a4']}, lisc: {wiosna: ['#8fa850', '#b0bc66', '#c8b878'], lato: ['#5f9048', '#80a856', '#a0b864'], jesien: ['#c29a48', '#d8b868', '#e8cf8c']}}, buduj(K) { K.krzyz('trzcina', {w: 1.9, h: 2.75, n: 2, y: -.3, gnie: .6, ao0: .45, pochyl: .06, wyp: .1}); K.krzyz('trzcina', {x: .5, z: .35, w: 1.6, h: 2.35, n: 1, y: -.3, gnie: .6, ao0: .45}); }},
   palka: {nazwa: 'Pałka wodna', lac: 'Typha latifolia', typ: 'woda', pietro: 2, wys: 1.9, opis: 'Brązowe cygara nad wodą.', kolory: {kwiat: ['#5a3422', '#7a4a30'], lisc: {wiosna: ['#6f9c50', '#90b464'], lato: ['#578a46', '#76a456'], jesien: ['#b09a4c', '#c8b468']}}, buduj(K) { K.krzyz('palka', {w: .9, h: 1.95, n: 3, y: -.2, gnie: .5, ao0: .45}); K.krzyz('miecz', {x: .3, z: .2, w: .8, h: 1.5, n: 2, y: -.2, gnie: .45, ao0: .45}); }},
   kosaciec: {nazwa: 'Kosaciec', lac: 'Iris', typ: 'woda', pietro: 1, wys: .95, opis: 'Trzy płatki w dół, trzy w górę i złota pręga jak drogowskaz dla pszczół.', kolory: {lodyga: '#7aa054', kwiat: ['#4a3fa8', '#7a6ad0', '#f2cc30'], lisc: {wiosna: ['#5a9650', '#7ab062'], lato: ['#4a8648', '#6aa058'], jesien: ['#a8a04c', '#c0b05c']}},
@@ -183,12 +183,12 @@ export const GATUNKI = {
     buduj(K, p) {
       const {los} = K, [u0, w0, u1, w1] = UV.lotos_l, m = 9;
       for (let i = 0; i < 11; i++) { const a = i * 2.4, r = .1 + .2 * sqrt(i), h = i % 3 ? .35 + los() * .45 : .02, q = V(cos(a) * r, h, sin(a) * r), n = V((los() - .5) * .7, 1, (los() - .5) * .7).normalize(), R = .24 + los() * .1, st = h > .1 ? 1 : 0, X = V(1, 0, 0).addScaledVector(n, -n.x).normalize(), Z = V().crossVectors(X, n), c = zListy(K.k.lisc, los()), g = .3 * gl(h), W = [];
-        if (st) K.lodyga(V(q.x, -.4, q.z), q, .012); const C = K.wierzch(q.clone().addScaledVector(n, -.06 * st), n, (u0 + u1) / 2, (w0 + w1) / 2, c, c, g, 1, .75);
+        if (st) K.lodyga(V(q.x, -.4, q.z), q, .012); const C = K.wierzch(q.clone().addScaledVector(n, -.06 * st), n, (u0 + u1) / 2, (w0 + w1) / 2, c, c, g, 1, .75);  
         for (let j = 0; j <= m; j++) { const t = j / m * 2 * PI, e = q.clone().addScaledVector(X, cos(t) * R).addScaledVector(Z, sin(t) * R).addScaledVector(n, st * .035 * sin(t * 3 + i)); W.push(K.wierzch(e, n.clone().addScaledVector(X, -cos(t) * .35).addScaledVector(Z, -sin(t) * .35).normalize(), u0 + (u1 - u0) * (.5 + .47 * cos(t)), w0 + (w1 - w0) * (.5 + .47 * sin(t)), c, c, g, 1, 1)); } for (let j = 0; j < m; j++) K.I.push(C, W[j], W[j + 1]); }
       if (p !== 'jesien') for (let i = 0; i < 3; i++) { const a = i * 2.1 + 1, r = .15 + .15 * i, h = .72 + los() * .25, x = cos(a) * r, z = sin(a) * r; K.lodyga(V(x, -.4, z), V(x, h, z), .012); K.krzyz('grzybien', {x, z, y: h - .05, w: .34, h: .28, n: 3, kol: 'lodyga', kv: i / 2, gnie: .4, ao0: .8}); }
     }},
 
-
+   
   dywan_klon: {nazwa: 'Opadłe liście klonu', typ: 'dywan', wys: .05, kolory: {kwiat: ['#f2b62a', '#f7d85a'], lisc: ['#a8182a', '#d23a2a', '#ee7a2c', '#e8a52c']}, buduj(K) { for (let i = 0; i < 4; i++) K.lezy('dywan', i ? cos(i * 2.1) * .75 : 0, .02 + i * .007, i ? sin(i * 2.1) * .75 : 0, .8); }},
   dywan_zloty: {nazwa: 'Złoty dywan', typ: 'dywan', wys: .05, kolory: {kwiat: ['#ffe45a', '#fff08a'], lisc: ['#d9981a', '#f0bd22', '#f9d840']}, buduj(K) { GATUNKI.dywan_klon.buduj(K); }},
   platki_wisni: {nazwa: 'Płatki wiśni', typ: 'dywan', wys: .05, kolory: {kwiat: ['#f6a9c2', '#fbd2dd', '#fff0f2'], lisc: '#fbd2dd'}, buduj(K) { for (let i = 0; i < 3; i++) K.lezy('platki', i ? cos(i * 2) * .6 : 0, .02 + i * .007, i ? sin(i * 2) * .6 : 0, .8); }},
@@ -196,14 +196,14 @@ export const GATUNKI = {
   glaz_plaski: {nazwa: 'Płaski kamień', typ: 'glaz', wys: .35, kolory: {skala: ['#6f6d70', '#98948f', '#b5aea2'], lisc: ['#476f30', '#6f9638', '#97b548']}, buduj(K, p, lod) { K.skala({s: [1.05, .42, .8], y: -.1, m: lod ? 7 : 11, k: lod ? 3 : 5, mech: .3, ciec: 8}); }},
   glaz_stojacy: {nazwa: 'Stojący kamień', typ: 'glaz', wys: 1.3, kolory: {skala: ['#5e6068', '#807f84', '#a09b96'], lisc: ['#476f30', '#6f9638', '#97b548']}, buduj(K, p, lod) { K.skala({s: [.5, 1.5, .42], y: -.2, m: lod ? 6 : 10, k: lod ? 3 : 6, mech: .35, ciec: 10, pochyl: .08}); K.skala({x: .62, z: .3, s: [.42, .5, .36], y: -.1, m: lod ? 6 : 9, k: lod ? 2 : 4, mech: .5}); if (!lod) K.skala({x: -.5, z: .42, s: [.34, .26, .3], y: -.05, m: 8, k: 3, mech: .7}); }},
 };
-
+ 
 export const ZAMIENNIKI = {trawa_lakowa: 'trawa_wysoka', funkia: 'hosta', bambus: 'bambus_niski', kosaciec_niebieski: 'kosaciec', trawa_ozdobna: 'rozplenica', klon: 'klon_zwyczajny', leszczyna: 'dziki_bez', grab: 'buk', mops: 'sosna_mops', kosodrzewina: 'sosna_mops', jalowiec: 'jalowiec_blue', annabelle: 'hortensja_annabelle', hortensja_bukietowa: 'hortensja', rododendron: 'rozanecznik', wisnia: 'wisnia_placzaca', glicynia: 'glicynia_pergola', trzcinnik_karl_foerster: 'trzcinnik', karl_foerster: 'trzcinnik', hameln: 'rozplenica'};
-
+ 
 export const WARIANTY = {klon_zwyczajny: 2, klon_czerwony: 2, klon_ginnala: 2, klon_palmowy: 2, klon_palmowy_zielony: 2, buk: 2, brzoza: 2, lipa: 2, lipa_wielka: 2, glaz: 2, jablon: 2};
 const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 export const PORY = ['wiosna', 'lato', 'jesien'];
-
+ 
 export function barwy(id, pora) {
   const k = GATUNKI[id].kolory, w = {lodyga: '#7a9a50', kwiat: '#ffffff', kora: KORA}, q = pora === 'wczesna' ? 'lato' : pora; for (const n in k) { const v = k[n]; w[n] = v && typeof v === 'object' && !Array.isArray(v) ? v[q] : v; }
-  if (pora === 'wczesna' && k.lisc?.jesien) { const L = k.lisc.lato, J = k.lisc.jesien; w.lisc = [L[0], L[1], mix(L.at(-1), '#d8c04a', .35), mix(J[J.length >> 1], '#dcb23e', .55)]; } return w;
+  if (pora === 'wczesna' && k.lisc?.jesien) { const L = k.lisc.lato, J = k.lisc.jesien; w.lisc = [L[0], L[1], mix(L.at(-1), '#d8c04a', .35), mix(J[J.length >> 1], '#dcb23e', .55)]; } return w;  
 }

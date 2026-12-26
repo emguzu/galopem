@@ -1,19 +1,19 @@
-
-
+ 
+ 
 export const TUSZ = '#2b2036', PAPIER = '#f4e7cc';
 export const losy = z => () => (z = Math.imul(z, 48271) % 2147483647, (z & 0x7fffffff) / 2147483647);
 export const plotno = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 export const mieszaj = (a, b, t) => { const p = rgb(a), q = rgb(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const cieniuj = k => mieszaj(k, '#3d2a63', .42), rozjasnij = k => mieszaj(k, '#fff3cf', .5);
-
+ 
 export function gladka(P, zamk = true) {
   const s = new Path2D(), n = P.length, w = i => zamk ? P[(i + n) % n] : P[Math.max(0, Math.min(n - 1, i))]; s.moveTo(P[0][0], P[0][1]);
   for (let i = 0; i < (zamk ? n : n - 1); i++) { const a = w(i - 1), b = w(i), c = w(i + 1), d = w(i + 2), kb = b[2] ? 0 : 1 / 6, kc = c[2] ? 0 : 1 / 6; s.bezierCurveTo(b[0] + (c[0] - a[0]) * kb, b[1] + (c[1] - a[1]) * kb, c[0] - (d[0] - b[0]) * kc, c[1] - (d[1] - b[1]) * kc, c[0], c[1]); }
   if (zamk) s.closePath(); return s;
 }
 export const elipsa = (x, y, a, b = a, o = 0) => { const s = new Path2D(); s.ellipse(x, y, a, b, o, 0, 7); return s; };
-
+ 
 export function plama(g, s, kolor, R, {tusz = 2.2, cien = 1, swiatlo = 1, z = 7, kolTuszu = TUSZ, cienK, swiatloK} = {}) {
   const los = losy(Math.round(Math.abs(z) + 1) * 7919 + 13), [x, y, w, h] = R, m = Math.max(w, h), C = cienK || cieniuj(kolor); g.save(); g.fillStyle = kolor; g.fill(s); g.clip(s); g.lineCap = 'round';
   const pas = (n, kol, al, u0, u1) => { g.strokeStyle = kol; for (let i = 0; i < n; i++) { const u = u0 + (u1 - u0) * los(), v = los(), px = x + w * (u * .75 + v * .5 - .12), py = y + h * (u * .75 + (1 - v) * .5 - .12), l = m * (.1 + los() * .16); g.globalAlpha = al * (.4 + los() * .6); g.lineWidth = m * (.008 + los() * .03); g.beginPath(); g.moveTo(px - l * .6, py + l * .5); g.quadraticCurveTo(px + l * .1, py + l * .1, px + l * .6, py - l * .5); g.stroke(); } };
@@ -21,14 +21,14 @@ export function plama(g, s, kolor, R, {tusz = 2.2, cien = 1, swiatlo = 1, z = 7,
   if (swiatlo) pas(16 * swiatlo | 0, swiatloK || rozjasnij(kolor), .5, -.02, .3);
   g.restore(); if (tusz) kreska(g, s, tusz, kolTuszu, z);
 }
-
+ 
 export function kreska(g, s, gr = 2, kol = TUSZ, z = 3) { g.save(); g.strokeStyle = kol; g.lineCap = g.lineJoin = 'round'; g.lineWidth = gr; g.setLineDash([gr * 23, gr * .9, gr * 41, gr * 1.3]); g.lineDashOffset = z * 9; g.stroke(s); g.translate(gr * .28, gr * .34); g.lineWidth = gr * .62; g.globalAlpha = .85; g.setLineDash([gr * 31, gr * 5, gr * 13, gr * 3]); g.stroke(s); g.restore(); }
 const linia = (g, P, gr, kol = TUSZ) => { g.save(); g.strokeStyle = kol; g.lineWidth = gr; g.lineCap = 'round'; g.stroke(gladka(P, false)); g.restore(); };
 const kropka = (g, x, y, a, b, kol, o = 0) => { g.fillStyle = kol; g.fill(elipsa(x, y, a, b, o)); };
 
-
+ 
 export const MINY = ['spokoj', 'radosc', 'smutek', 'zlosc', 'zdziwienie'];
-const BRWI = {
+const BRWI = {  
   zlosc: [-1.62, -1.02], smutek: [-1.1, -1.62], zdziwienie: [-1.72, -1.72], radosc: [-1.42, -1.42], spokoj: [-1.32, -1.32]};
 function oczy(g, L, r, mina, tecza = '#3a2a2a', brew = TUSZ) {
   L.forEach(([x, y], i) => { const z = i ? 1 : -1, R = mina === 'zdziwienie' ? r * 1.16 : r, py = mina === 'smutek' ? r * .26 : 0, e = elipsa(x, y, R * .86, R); g.fillStyle = '#fffaf0'; g.fill(e); g.save(); g.clip(e);
@@ -40,7 +40,7 @@ function usta(g, x, y, w, mina, zeby) {
   else if (mina === 'zdziwienie') { const s = elipsa(x, y + w * .3, w * .34, w * .44); g.fillStyle = '#7a2436'; g.fill(s); kreska(g, s, 1.8); }
   else { const k = {smutek: -.35, zlosc: -.18, spokoj: .24}[mina] ?? .2, b = k < 0 ? w * .25 : 0; linia(g, [[x - w * .8, y + b], [x, y + k * w], [x + w * .8, y + b - (mina === 'zlosc' ? w * .2 : 0)]], 2.6); }
 }
-
+ 
 export function chlopak(g, m, {wlosy = '#6b3f26', skora = '#efb98f', bluza = '#737a44', gogle = '#5a4436', dlugie = false} = {}) {
   const ciemny = mieszaj(wlosy, '#17101c', .35), kapt = mieszaj(bluza, '#2b2036', .22);
   if (dlugie) plama(g, gladka([[48, 84], [38, 120], [42, 160], [62, 172], [70, 120], [130, 120], [138, 172], [158, 160], [162, 120], [152, 84]]), wlosy, [38, 80, 124, 92], {z: 8});
@@ -49,15 +49,24 @@ export function chlopak(g, m, {wlosy = '#6b3f26', skora = '#efb98f', bluza = '#7
   for (const s of [-1, 1]) { plama(g, elipsa(100 + s * 53, 110, 13, 16, s * .15), skora, [100 + s * 53 - 13, 94, 26, 32], {z: 4, cienK: '#b0605a'}); linia(g, [[100 + s * 50, 104], [100 + s * 57, 109], [100 + s * 51, 116]], 1.6, '#a05848'); }
   plama(g, gladka([[100, 54], [142, 66], [151, 104], [136, 142], [104, 164], [68, 144], [49, 104], [58, 66]]), skora, [49, 54, 102, 110], {z: 2, cienK: '#b8605a'});
   g.save(); g.globalAlpha = .4; kropka(g, 63, 134, 11, 7, '#e8705e'); kropka(g, 137, 134, 11, 7, '#e8705e'); g.restore(); for (const [x, y] of [[70, 133], [76, 137], [64, 139], [126, 137], [132, 133], [138, 139]]) kropka(g, x, y, 1.6, 1.4, '#b06a4a');
-  linia(g, [[50, 98], [100, 95], [150, 98]], 11); linia(g, [[50, 98], [100, 95], [150, 98]], 7.5, mieszaj(gogle, '#fff3cf', .12));
+  linia(g, [[50, 98], [100, 95], [150, 98]], 11); linia(g, [[50, 98], [100, 95], [150, 98]], 7.5, mieszaj(gogle, '#fff3cf', .12));  
   for (const x of [76, 124]) { plama(g, elipsa(x, 103, 25, 25), gogle, [x - 25, 78, 50, 50], {z: x, tusz: 2.6}); g.fillStyle = '#dfeae6'; g.fill(elipsa(x, 103, 18.5, 18.5)); kreska(g, elipsa(x, 103, 18.5, 18.5), 1.5); }
   oczy(g, [[77, 104], [123, 104]], 13, m, '#4a3a30', 'rgba(0,0,0,0)'); g.save(); g.globalAlpha = .5; for (const x of [76, 124]) linia(g, [[x - 13, 99], [x - 6, 90], [x + 2, 88]], 3.4, '#ffffff'); g.restore();
-  { const [ze, we] = {zlosc: [70, 79], smutek: [79, 71], zdziwienie: [67, 66], radosc: [70, 70]}[m] || [75, 75], u = m === 'radosc' || m === 'spokoj' ? 5 : 0; linia(g, [[55, ze + 3], [74, (ze + we) / 2 - 3], [90, we + 2]], 5, ciemny); linia(g, [[110, we + 1 - u], [126, (ze + we) / 2 - 5 - u], [145, ze + 2 - u]], 5, ciemny); }
+  { const [ze, we] = {zlosc: [70, 79], smutek: [79, 71], zdziwienie: [67, 66], radosc: [70, 70]}[m] || [75, 75], u = m === 'radosc' || m === 'spokoj' ? 5 : 0; linia(g, [[55, ze + 3], [74, (ze + we) / 2 - 3], [90, we + 2]], 5, ciemny); linia(g, [[110, we + 1 - u], [126, (ze + we) / 2 - 5 - u], [145, ze + 2 - u]], 5, ciemny); }  
   linia(g, [[98, 122], [105, 130], [98, 133]], 2.3, '#a05848');
   if (m === 'radosc') { const s = gladka([[76, 139, 1], [100, 144], [130, 134, 1], [119, 155], [98, 158], [83, 152]]); g.fillStyle = '#7a2436'; g.fill(s); g.save(); g.clip(s); g.fillStyle = '#fffaf0'; g.fill(gladka([[74, 137], [132, 131], [130, 145], [102, 151], [76, 147]])); g.fillStyle = '#7a2436'; g.fillRect(101, 136, 7, 16); g.restore(); kreska(g, s, 2); linia(g, [[131, 130], [135, 135]], 2); linia(g, [[72, 137], [76, 141]], 2); }
   else if (m === 'spokoj') { linia(g, [[84, 145], [102, 149], [125, 139]], 2.9); linia(g, [[123, 134], [129, 139]], 2.1); } else usta(g, 101, 145, 14, m, true);
   plama(g, gladka([[46, 98], [40, 78], [22, 68, 1], [42, 62], [30, 42, 1], [54, 46], [52, 20, 1], [74, 34], [86, 8, 1], [102, 28], [124, 10, 1], [126, 32], [150, 24, 1], [146, 46], [172, 48, 1], [158, 64], [174, 80, 1], [156, 80], [153, 98], [144, 80], [134, 88, 1], [126, 72], [110, 84, 1], [102, 70], [86, 82, 1], [80, 70], [62, 86, 1], [58, 78]]), wlosy, [22, 8, 152, 90], {z: 9, tusz: 2.7});
   for (const P of [[[66, 60], [70, 44], [82, 30]], [[98, 58], [104, 42], [116, 28]], [[126, 60], [136, 48], [146, 40]], [[50, 70], [46, 62], [38, 54]]]) linia(g, P, 1.8, ciemny);
+}
+const szkla = (g, k) => { linia(g, [[60, 104], [50, 100]], 5, k); linia(g, [[140, 104], [150, 100]], 5, k); linia(g, [[97, 104], [100, 101], [103, 104]], 5, k); for (const x of [79, 121]) { g.save(); g.lineWidth = 5.5; g.strokeStyle = k; g.beginPath(); g.ellipse(x, 106, 19, 18, 0, 0, 7); g.stroke(); g.restore(); linia(g, [[x - 11, 101], [x - 3, 93]], 2.6, '#ffffffb0'); } };
+ 
+function bezKasku(g, m, o) {
+  const K = o.bluza || '#d1553c', W = o.wlosy || '#e8bd62', S = o.skora || '#f2c6a0'; plama(g, gladka([[30, 210], [44, 172], [82, 158], [118, 158], [156, 172], [170, 210]]), K, [30, 156, 140, 54], {z: 5});
+  if (!o.krotkie) plama(g, gladka([[46, 70], [36, 120], [40, 166], [64, 176], [70, 120], [130, 120], [136, 176], [160, 166], [164, 120], [154, 70]]), W, [36, 66, 128, 112], {z: 8});
+  plama(g, gladka([[100, 54], [142, 68], [148, 108], [130, 144], [100, 158], [70, 144], [52, 108], [58, 68]]), S, [52, 54, 96, 104], {z: 2, cienK: '#c26a62'}); g.save(); g.globalAlpha = .45; kropka(g, 66, 126, 11, 7, '#e8705e'); kropka(g, 134, 126, 11, 7, '#e8705e'); g.restore();
+  oczy(g, [[79, 106], [121, 106]], 13.5, m, o.oczy || '#4d6b7a', mieszaj(W, '#17101c', .35)); if (o.okulary) szkla(g, o.okulary); linia(g, [[98, 118], [103, 124], [98, 127]], 2.2, '#a8604a'); usta(g, 100, 137, 13, m);
+  plama(g, gladka([[46, 98], [44, 58], [70, 26], [104, 18], [138, 30], [156, 60], [154, 98], [143, 78], [122, 66], [96, 72], [74, 66], [57, 80]]), W, [42, 18, 116, 80], {z: 9, tusz: 2.7});
 }
 const POSTACIE = {
   mysz(g, m, o) {
@@ -75,14 +84,14 @@ const POSTACIE = {
   },
   gracz(g, m, o) {
     if (o.nakrycie === 'gogle') return chlopak(g, m, {wlosy: o.wlosy, skora: o.skora, bluza: o.bluza, gogle: o.kask, dlugie: !o.krotkie});
-    const K = o.bluza || '#d1553c', W = o.wlosy || '#e8bd62', S = o.skora || '#f2c6a0', H = o.kask || '#2f4a78';
+    if (o.nakrycie === 'brak') return bezKasku(g, m, o); const K = o.bluza || '#d1553c', W = o.wlosy || '#e8bd62', S = o.skora || '#f2c6a0', H = o.kask || '#2f4a78';
     plama(g, gladka([[30, 210], [44, 172], [82, 158], [118, 158], [156, 172], [170, 210]]), K, [30, 156, 140, 54], {z: 5});
     if (!o.krotkie) plama(g, gladka([[48, 84], [38, 120], [42, 160], [62, 172], [70, 120], [130, 120], [138, 172], [158, 160], [162, 120], [152, 84]]), W, [38, 80, 124, 92], {z: 8}); else plama(g, gladka([[50, 80], [46, 112], [58, 128], [142, 128], [154, 112], [150, 80]]), W, [46, 80, 108, 48], {z: 8});
     linia(g, [[86, 164], [84, 190]], 3, '#fff3e0'); linia(g, [[114, 164], [116, 190]], 3, '#fff3e0');
     plama(g, gladka([[100, 58], [142, 72], [148, 108], [130, 144], [100, 158], [70, 144], [52, 108], [58, 72]]), S, [52, 58, 96, 100], {z: 2, cienK: '#c26a62'});
     g.save(); g.globalAlpha = .45; kropka(g, 66, 126, 11, 7, '#e8705e'); kropka(g, 134, 126, 11, 7, '#e8705e'); g.restore();
-    oczy(g, [[79, 106], [121, 106]], 13.5, m, '#4d6b7a', '#8a6230'); linia(g, [[98, 118], [103, 124], [98, 127]], 2.2, '#a8604a'); usta(g, 100, 137, 13, m);
-    if (o.nakrycie === 'gogle') {
+    oczy(g, [[79, 106], [121, 106]], 13.5, m, o.oczy || '#4d6b7a', '#8a6230'); if (o.okulary) szkla(g, o.okulary); linia(g, [[98, 118], [103, 124], [98, 127]], 2.2, '#a8604a'); usta(g, 100, 137, 13, m);
+    if (o.nakrycie === 'gogle') {  
       plama(g, gladka([[48, 92], [40, 62], [34, 40, 1], [56, 42], [62, 16, 1], [82, 30], [102, 8, 1], [116, 28], [142, 16, 1], [142, 42], [166, 42, 1], [158, 66], [152, 92], [128, 78], [100, 74], [72, 78]]), W, [34, 8, 132, 84], {z: 9, tusz: 2.8});
       linia(g, [[48, 82], [100, 66], [152, 82]], 9, H); for (const x of [80, 120]) { plama(g, elipsa(x, 70, 18, 14), H, [x - 18, 56, 36, 28], {z: x}); plama(g, elipsa(x, 70, 11, 8.5), '#9fc0c4', [x - 11, 61, 22, 17], {z: 2, tusz: 1.4}); } return;
     }
@@ -131,15 +140,15 @@ const POSTACIE = {
 const PAM = new Map(), pam = (k, w, h, f) => { if (!PAM.has(k)) { const c = plotno(w, h); f(c.getContext('2d')); PAM.set(k, c); } return PAM.get(k); };
 export const portret = (kto, mina = 'spokoj', o = {}, N = 256) => pam(kto + mina + JSON.stringify(o) + N, N, N, g => { g.scale(N / 200, N / 200); g.lineJoin = 'round'; POSTACIE[kto]?.(g, mina, o); });
 
-
-const odbij = P => [...P, ...P.slice(1, -1).reverse().map(([x, y, o]) => [200 - x, y, o])];
+ 
+const odbij = P => [...P, ...P.slice(1, -1).reverse().map(([x, y, o]) => [200 - x, y, o])];  
 function zebaty(P, n, h) { const W = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, m = Math.max(1, Math.round(l / n)); for (let j = 0; j < m; j++) { const t = j / m, u = t + .72 / m; W.push([a[0] + dx * t, a[1] + dy * t, 1], [a[0] + dx * u + dy / l * h, a[1] + dy * u - dx / l * h, 1]); } } return W; }
 const probki = (P, n = 8) => { const W = [], m = P.length; for (let i = 0; i < m; i++) { const [a, b, c, d] = [P[(i + m - 1) % m], P[i], P[(i + 1) % m], P[(i + 2) % m]]; for (let j = 0; j < n; j++) { const t = j / n, f = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3); W.push([f(0), f(1)]); } } return W; };
 const listek = (x, y, kat, L, W) => { const c = Math.cos(kat), s = Math.sin(kat), f = (u, v, o) => [x + c * u * L - s * v * W, y + s * u * L + c * v * W, o]; return gladka([f(0, 0, 1), f(.3, .42), f(.65, .36), f(1, 0, 1), f(.65, -.36), f(.3, -.42)]); };
 function owoce(g, kol, x, y, n = 9, r = 8) { for (let i = 0; i < n; i++) { const a = i * 2.4, R = Math.sqrt(i) * r * 1.15, px = x + Math.cos(a) * R, py = y + Math.sin(a) * R; plama(g, elipsa(px, py, r), kol, [px - r, py - r, 2 * r, 2 * r], {z: i + 2, tusz: 1.4}); kropka(g, px - r * .35, py - r * .35, r * .2, r * .2, '#ffffffc0'); } }
 const ogonek = (g, k, y0) => linia(g, [[100, y0], [103, (y0 + 194) / 2], [97, 194]], 3.6, k);
 const LISCIE = {
-  dlon(g, k, l) {
+  dlon(g, k, l) {  
     const cx = 100, cy = 128, P = [], roz = l.n > 8 ? 4.9 : l.n > 5 ? 4.3 : l.n > 3 ? 4 : 2.5, pol = roz / (l.n - 1) / 2, sz = l.n > 5 ? .5 : .62, R = l.n > 5 ? .62 : .66;
     const kat = i => -Math.PI / 2 - roz / 2 + roz * i / (l.n - 1), dl = i => 104 * (1 - (i / (l.n - 1) * 2 - 1) ** 2 * (l.n > 8 ? .16 : .42)), pk = (a, r, o) => P.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, o]);
     for (let i = 0; i < l.n; i++) { const a = kat(i), r = dl(i), b = pol * sz; if (i) pk(a - pol, r * (1 - l.gl), l.gl > .5 ? 1 : 0); pk(a - b, r * R, 1); if (l.zeby > 1) pk(a - b * .5, r * (R + .06), 1); pk(a, r, 1); if (l.zeby > 1) pk(a + b * .5, r * (R + .06), 1); pk(a + b, r * R, 1); }
@@ -173,7 +182,7 @@ export const lisc = (k, {jesien = 1, znane = true, N = 256} = {}) => pam('l' + k
 
 export const sniezka = (N = 256) => pam('sniezka' + N, N, N, g => { g.scale(N / 200, N / 200); g.translate(100, 100); for (const [kol, gr] of [[TUSZ, 13], ['#a9c6dc', 7]]) for (let i = 0; i < 6; i++) { g.save(); g.rotate(i * Math.PI / 3 + .12); for (const L of [[[0, 0], [0, -82]], [[-22, -68], [0, -46], [22, -68]], [[-14, -42], [0, -27], [14, -42]]]) linia(g, L, gr, kol); g.restore(); } });
 
-
+ 
 export const naczynie = (kolor, pelne = true, N = 128) => pam('n' + kolor + pelne + N, N, N, g => {
   g.scale(N / 200, N / 200); const tk = pelne ? TUSZ : '#9a8a74';
   plama(g, gladka([[64, 60], [58, 78], [34, 112], [42, 160], [74, 184], [126, 184], [158, 160], [166, 112], [142, 78], [136, 60]]), pelne ? '#b9794e' : '#d8c7a6', [34, 60, 132, 124], {tusz: 4.5, z: 5, kolTuszu: tk, cienK: pelne ? undefined : '#b3a082'});
@@ -182,7 +191,7 @@ export const naczynie = (kolor, pelne = true, N = 128) => pam('n' + kolor + peln
   plama(g, elipsa(100, 58, 42, 15), kolor, [58, 43, 84, 30], {tusz: 4.5, z: 3}); kropka(g, 84, 54, 9, 3.5, '#ffffffa0'); for (const [x, y, r] of [[78, 30, 8], [104, 18, 10], [126, 32, 6]]) { kropka(g, x, y, r, r, kolor); kreska(g, elipsa(x, y, r), 3); }
 });
 
-
+ 
 export const obrazek = (id, znane = true) => pam('o' + id + znane, 480, 300, g => {
   const W = 320, H = 200; g.scale(1.5, 1.5); if (!znane) { g.fillStyle = '#d3c19e'; g.fillRect(0, 0, W, H); g.fillStyle = '#b9a57f'; g.font = 'bold 90px Georgia,serif'; g.textAlign = 'center'; g.fillText('?', 160, 132); return; }
   const nb = g.createLinearGradient(0, 0, 0, H); nb.addColorStop(0, '#6f8fb0'); nb.addColorStop(.6, '#f0cfa6'); nb.addColorStop(1, '#cfe0d2'); g.fillStyle = nb; g.fillRect(0, 0, W, H);
@@ -207,7 +216,7 @@ export const obrazek = (id, znane = true) => pam('o' + id + znane, 480, 300, g =
   })[id]?.();
 });
 
-
+ 
 let papierURL; export function papier() { if (papierURL) return papierURL; const N = 256, c = plotno(N), g = c.getContext('2d'), los = losy(77); g.fillStyle = PAPIER; g.fillRect(0, 0, N, N); g.lineCap = 'round'; for (let i = 0; i < 260; i++) { const x = los() * N, y = los() * N, l = 20 + los() * 60, dy2 = (los() - .5) * 2; g.strokeStyle = los() < .5 ? '#e2cda4' : '#fff6e2'; g.globalAlpha = .1 + los() * .16; g.lineWidth = 1 + los() * 9; for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) { g.beginPath(); g.moveTo(x + dx, y + dy); g.quadraticCurveTo(x + dx + l * .5, y + dy + 6, x + dx + l, y + dy + dy2); g.stroke(); } } return papierURL = c.toDataURL('image/png'); }
-
+ 
 export function brzeg(z = 1, zab = 5, n = 11) { const los = losy(z * 104729 + 3), P = [], f = () => (los() * zab).toFixed(1) + 'px', d = () => `calc(100% - ${(los() * zab).toFixed(1)}px)`, u = i => ((i + los() * .5) / n * 100).toFixed(1) + '%'; for (let i = 0; i < n; i++) P.push(`${i ? u(i) : f()} ${f()}`); for (let i = 0; i < 5; i++) P.push(`${d()} ${i ? ((i + los() * .5) / 5 * 100).toFixed(1) + '%' : f()}`); for (let i = n; i > 0; i--) P.push(`${i === n ? d() : u(i - .5)} ${d()}`); for (let i = 5; i > 0; i--) P.push(`${f()} ${i === 5 ? d() : ((i - los() * .4) / 5 * 100).toFixed(1) + '%'}`); return `polygon(${P.join(',')})`; }

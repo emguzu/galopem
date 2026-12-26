@@ -1,11 +1,11 @@
-
-
+ 
+ 
 import * as T from '../lib/three.module.js';
 import {OX, OY} from '../swiat/kit.js';
 import {TAU, PI, sin, cos, max, min} from '../swiat/miejsca/baza.js';
 import {naSiatke} from '../swiat/miejsca/kuznia.js';
 const KORA = '#7a5a42', DREWNO = '#e0b27a', kula = (z, x, y, h, a, b, c, o, n = 10) => z.tocz(x, y, h, Array.from({length: 7}, (_, i) => { const t = -PI / 2 + i / 6 * PI; return [max(0, cos(t)) * a, sin(t) * c]; }), n, {...o, sp: [1, b / a]});
-
+ 
 const kloda = (z, a, b, r = .19) => { const p = t => a.map((v, i) => v + (b[i] - v) * t), g = {c: DREWNO, bezk: 1}; z.rura([p(.16), p(.84)], r, 9, {c: KORA, t: 'kora', bezk: 1}); for (const s of [0, 1]) { const q = t => p(s ? 1 - t : t); z.rura([q(0), q(.05), q(.1), q(.165)], [.012, r * .42, r * .74, r * 1.02], 9, g); z.rura([q(.15), q(.175)], [r * 1.05, r * 1.05], 9, {c: '#9c6b44', bezk: 1}); } };
 const karta = (z, x, y, h, k, kol) => { const c = cos(k), s = sin(k), p = (a, b) => [x + a * c - b * s, y + a * s + b * c, h]; z.quad(p(-.055, -.08), p(.055, -.08), p(.055, .08), p(-.055, .08), {c: '#fbf3df', dwa: 1}); const r = (a, b) => { const q = p(a, b); q[2] += .004; return q; }; z.quad(r(-.025, -.03), r(.025, -.03), r(.025, .03), r(-.025, .03), {c: kol, dwa: 1}); };
 const worek = (z, x, y, s, c) => z.tocz(x, y, 0, [[.2, 0], [.28, .12], [.27, .4], [.12, .6], [.17, .7]].map(q => q.map(v => v * s)), 10, {c, t: 'plecionka'});
@@ -26,7 +26,7 @@ const R = {
   bochenek: z => { kula(z, 0, 0, .15, .3, .23, .15, {c: '#c47f3c'}, 14); for (const x of [-.13, 0, .13]) z.rura([[x - .03, -.13, .262], [x, 0, .305], [x + .03, .13, .262]], [.012, .028, .012], 6, {c: '#f3d59c'}); z.tocz(0, 0, 0, [[.3, 0], [.31, .015]], 12, {c: '#a5764c'}); },
   bulka: z => { kula(z, 0, 0, 0, .085, .085, .068, {c: '#d08a40'}, 11); z.rura([[-.05, 0, .055], [0, 0, .072], [.05, 0, .055]], [.006, .014, .006], 5, {c: '#f8e0ae'}); },
   polano: z => z.rura([[-.27, 0, 0], [.27, 0, 0]], .085, 8, {c: '#8a6b4c', t: 'kora', kon: '#e2bd86'}),
-
+   
   worki_plew: z => { worek(z, 0, 0, 1.1, '#dcc48c'); worek(z, .52, .22, 1, '#cfae72'); worek(z, .2, -.46, .92, '#e3cf9c'); for (let i = 0; i < 14; i++) { const a = i * 2.4; z.box(.2 + cos(a) * .7, sin(a) * .6, .01, .07, .02, .01, {c: '#f0dca0'}); } },
   pioro_pawia: z => { z.rura([[0, 0, 0], [.03, 0, .45], [.1, 0, .85]], [.012, .009, .005], 5, {c: '#f2e6c0'}); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) z.rura([[.02 + i * .008, 0, .25 + i * .06], [.03 + i * .008, s * (.05 + i * .009), .33 + i * .062]], [.012, .003], 4, {c: i % 2 ? '#3f9a62' : '#2f8272'}); for (const [r, c, d] of [[.13, '#4fae5a', 0], [.095, '#c99a3c', .012], [.066, '#2fa3a8', .022], [.038, '#22357f', .03]]) for (const s of [-1, 1]) kula(z, .1 + s * d, 0, .88, .012, r, r * 1.15, {c}, 9); },
   lisc_wina: z => { const P = [[0, 0], [.16, .1], [.34, .06], [.28, .22], [.4, .4], [.2, .38], [0, .62], [-.2, .38], [-.4, .4], [-.28, .22], [-.34, .06], [-.16, .1]], b = z.K.blisko; for (let i = 1; i < P.length; i++) { const q = P[i], w = P[i % (P.length - 1) + 1]; for (const s of [1, -1]) z.quad([0, 0, .25], [0, s * q[0], q[1]], [0, s * (q[0] + w[0]) / 2, (q[1] + w[1]) / 2], [0, s * w[0], w[1]], {c: i % 2 ? '#d2402c' : '#b52f2a', dwa: 1}); } z.rura([[.01, 0, -.16], [.01, 0, .5]], .012, 4, {c: '#7c2a22'}); },
@@ -39,13 +39,13 @@ const R = {
   barc: z => { z.tocz(0, 0, 0, [[.34, 0], [.31, .5], [.3, 1.35], [.27, 1.5]], 12, {c: KORA, t: 'kora'}); z.tocz(0, 0, 1.46, [[.46, 0], [.3, .16], [.06, .34], [0, .36]], 10, {c: '#c9a468', t: 'trzcina'}); z.box(.3, 0, .62, .06, .2, .52, {c: DREWNO, t: 'deski'}); z.box(.335, 0, .84, .02, .05, .09, {c: '#2b2024'}); for (let i = 0; i < 7; i++) { const a = i * 2.4, h = .7 + i * .13; kula(z, .55 + cos(a) * .2, sin(a) * .45, h, .035, .026, .026, {c: i % 2 ? '#f0b02c' : '#3a2a20'}, 6); } },
   czarne_ziarno: z => { z.tocz(0, 0, 0, [[.13, 0], [.2, .08], [.21, .1], [.17, .1], [.12, .05], [0, .045]], 11, {c: '#a5623f'}); for (let i = 0; i < 15; i++) { const a = i * 2.4, d = Math.sqrt(i / 15) * .13; kula(z, cos(a) * d, sin(a) * d, .09 + (15 - i) * .003, .028, .018, .018, {c: '#2b2024'}, 5); } },
   skorupa: z => { const P = [[-.2, .02], [.16, 0], [.24, .2], [.06, .36], [-.16, .28]], f = i => [.03, P[i][0], P[i][1]]; for (const s of [0, 1]) for (let i = 1; i < 4; i++) z.quad([s * .04, ...P[0]], [s * .04, ...P[i]], [s * .04, (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2], [s * .04, ...P[i + 1]], {c: '#b06a48', dwa: 1}); for (const h of [.12, .2]) z.rura(Array.from({length: 9}, (_, i) => [.05, -.14 + i * .038, h + (i % 2 ? .02 : -.02)]), .009, 4, {c: '#f0dcb4', bezk: 1}); }};
-
+ 
 export const LATA = {pioro_pawia: 1.05, lisc_wina: 1, podkowa: 1.25, haczyk: 1, wiadro_skorzane: 1.1, orzech: 1.1, dzwonek: 1.25, czarne_ziarno: 1.4, skorupa: 1.35};
 export const maModel = n => !!R[n];
-const JASNO = {klody: 1.7, jedna_kloda: 1.6, bobr: 1.9, ogon_bobra: 1.8, kopyto: 2.6, stolik: 1.25, dzieza: 1.3, bulka: 1.35, bochenek: 1.3, worek_ziarna: 1.2, kapelusz: 1.3};
+const JASNO = {klody: 1.7, jedna_kloda: 1.6, bobr: 1.9, ogon_bobra: 1.8, kopyto: 2.6, stolik: 1.25, dzieza: 1.3, bulka: 1.35, bochenek: 1.3, worek_ziarna: 1.2, kapelusz: 1.3};  
 export function rzecz(n) { const m = naSiatke(R[n]), j = JASNO[n] || 1.25, k = m.geometry.attributes.color.array; for (let i = 0; i < k.length; i++) k[i] *= j; m.name = 'rzecz_' + n; m.geometry.computeBoundingSphere(); return m; }
 
-
+ 
 const N = 34, SM = 3;
 export class Zapach {
   constructor(scena) {

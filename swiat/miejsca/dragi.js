@@ -1,5 +1,5 @@
-
-
+ 
+ 
 import * as T from '../../lib/three.module.js';
 import {OX, OY} from '../kit.js';
 import {materialy} from './baza.js';
@@ -8,7 +8,7 @@ import {Kreska} from './bajka.js';
 const G = -9.81, v = new T.Vector3(), n = new T.Vector3(), q = new T.Quaternion(), os = new T.Vector3(), r1 = new T.Vector3();
 export class Dragi {
   constructor(H) { this.H = H; this.z = new Kreska('dragi', {ziarno: 4}); this.L = []; this.wRuchu = new Set(); }
-  
+   
   dodaj(x, y, z, kat, poch, r, dl, rysuj) { const b = this.z.K.baza, a = b.p.length / 3; this.z.w(OX, OY, 0, 0, () => rysuj(this.z)); const p0 = new T.Vector3(x - OX, z, OY - y), q0 = new T.Quaternion().setFromEuler(new T.Euler(0, kat * Math.PI / 180, poch * Math.PI / 180, 'YZX')); this.L.push({a, b: b.p.length / 3, p0, q0, p: p0.clone(), q: q0.clone(), v: new T.Vector3(), w: new T.Vector3(), r, dl, spadl: false, t: 0}); return this.L.length - 1; }
   siatka() {
     const b = this.z.K.baza, g = new T.BufferGeometry(); this.P = Float32Array.from(b.p); this.N = Float32Array.from(b.n); for (const [k, a, w] of [['position', b.p, 3], ['normal', b.n, 3], ['uv', b.u, 2], ['color', b.c, 3]]) g.setAttribute(k, new T.Float32BufferAttribute(a, w)); g.setIndex(b.i); g.attributes.position.setUsage(T.DynamicDrawUsage); g.attributes.normal.setUsage(T.DynamicDrawUsage);

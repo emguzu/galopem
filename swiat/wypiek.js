@@ -1,6 +1,6 @@
-
-
-
+ 
+ 
+ 
 export const klucz = (...t) => { let h = 2166136261; for (const s of t) for (let i = 0; i < s.length; i++) if (s.charCodeAt(i) !== 13) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 const przez = async (b, S) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer());
 export async function gotowiec(url, kl) {

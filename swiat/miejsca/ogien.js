@@ -1,4 +1,4 @@
-
+ 
 import * as T from '../../lib/three.module.js';
 import * as S from '../styl.js';
 import {losy, TAU} from './baza.js';
@@ -6,7 +6,7 @@ import {losy, TAU} from './baza.js';
 const KON = '\n#include <colorspace_fragment>\n}', SZUM = 'uniform sampler2D uPedzel; uniform float uCzas; uniform vec3 uWiatr;';
 const siatka = (inst, atr, m) => { const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); for (const [n, w] of Object.entries(atr)) g.setAttribute(n, new T.InstancedBufferAttribute(new Float32Array(inst.flatMap(q => q[n])), w)); g.instanceCount = inst.length; const q = new T.Mesh(g, m); q.frustumCulled = false; q.userData.styl = false; return q; };
 
-
+ 
 export function plomienie(ognie) {
   const l = losy(31), I = []; for (const o of ognie) { const s = o.sk || 1;
     for (let i = 0; i < 9; i++) { const a = l() * TAU, r = i < 3 ? .06 : .16 + l() * .2, w = i < 3; I.push({gdzie: [o.p.x + Math.cos(a) * r * s, o.p.y, o.p.z + Math.sin(a) * r * s, l() * 20], wym: [(w ? .5 : .3 + l() * .16) * s, (w ? .85 + l() * .25 : .4 + l() * .32) * s, 0]}); }
@@ -26,7 +26,7 @@ export function plomienie(ognie) {
   const q = siatka(I, {gdzie: 4, wym: 3}, m); q.name = 'plomienie'; q.renderOrder = 12; return q;
 }
 
-
+ 
 export function kleby(dymy) {
   const l = losy(47), I = []; for (const o of dymy) { const n = o.ile ?? 7; for (let i = 0; i < n; i++) I.push({gdzie: [o.p.x, o.p.y, o.p.z, (i + l() * .5) / n], wym: [o.sk ?? 1, o.wys ?? 5, o.siny ?? .4]}); }
   const m = new T.ShaderMaterial({name: 'dym', uniforms: S.U, transparent: true, depthWrite: false,
