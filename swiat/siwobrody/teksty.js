@@ -10,4 +10,5 @@ export const MAPA = {tytul: 'Mapa Siwobrodego', licznik: n => `${n} z 4`, dopise
 export const AKCJE = {podnies: 'Podnieś', oddaj: 'Oddaj kalosze', kop: 'Kop', zsiadzKop: 'Zsiądź i kop', otworz: 'Otwórz skarb', mapa: 'Mapa'};
 export const KAPELUSZ = {nazwa: 'Kapelusz Siwobrodego', opis: 'Kapelusz pirata. Założysz go w „Moja postać”.'};
 export const NARRATOR = {kalosze: 'Mamy kalosze Siwobrodego.', statek: 'Czarny statek stoi cicho na wodzie.', skrzynia: 'W ziemi coś stuknęło!'};
-export const wszystkie = () => [...LIST_BUTELKA, ...LIST_KALOSZE, ...LIST_CROSS, ...LIST_SKARB, ...KRASNAL, MAPA.dopisek, ...Object.values(NARRATOR), KAPELUSZ.opis, ...Object.values(AKCJE)];
+export const OGNISKO = 'Cała rodzina jest przy ognisku. Podejdź do nich!';
+export const wszystkie = () => [OGNISKO, ...LIST_BUTELKA, ...LIST_KALOSZE, ...LIST_CROSS, ...LIST_SKARB, ...KRASNAL, MAPA.dopisek, ...Object.values(NARRATOR), KAPELUSZ.opis, ...Object.values(AKCJE)];

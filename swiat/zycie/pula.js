@@ -37,21 +37,23 @@ export class Pula {
   _wez(L, n) { for (let i = 0; i < L.length; i++) if (L[i][1] >= n) { const o = L[i][0]; L[i][0] += n; L[i][1] -= n; if (!L[i][1]) L.splice(i, 1); return o; } return -1; }
   _oddaj(L, o, n) { let i = 0; while (i < L.length && L[i][0] < o) i++; L.splice(i, 0, [o, n]); for (let j = L.length - 1; j > 0; j--) if (L[j - 1][0] + L[j - 1][1] === L[j][0]) { L[j - 1][1] += L[j][1]; L.splice(j, 1); } }
    
-  wstaw(nazwa, kolory) {
+  wstaw(nazwa, kolory) { return this._wstaw(nazwa, kolory) || this.druga?._wstaw(nazwa, kolory) || null; }  
+  _wstaw(nazwa, kolory) {
     const {W, A, role} = this.wz, w = W[nazwa]; if (!w) throw new Error('zycie: brak wzoru ' + nazwa); const o = this._wez(this.wolneW, w.nv); if (o < 0) return null; const nk = w.kosci.length, ko = this._wez(this.wolneK, nk); if (ko < 0) { this._oddaj(this.wolneW, o, w.nv); return null; }
     const {p, n, c, u, wl, nk: k2, si, sw} = this.a, s = w.v0, P = role.map(r => kolory?.[r]); for (let i = 0; i < w.nv; i++) {
       const a = o + i, b = s + i; for (let j = 0; j < 3; j++) { p.array[a * 3 + j] = A.p[b * 3 + j] / 3200; wl.array[a * 3 + j] = A.wl[b * 3 + j] / 2000; n.array[a * 4 + j] = A.n[b * 3 + j]; k2.array[a * 4 + j] = A.nk[b * 3 + j]; } u.array[a * 2] = A.uv[b * 2]; u.array[a * 2 + 1] = A.uv[b * 2 + 1];
       const r = A.ro[b], q = r && P[r - 1]; for (let j = 0; j < 3; j++) { const v = A.c[b * 3 + j] / 255, l = v * v * 2; c.array[a * 3 + j] = q ? Math.min(1, q[j] * l) : l; } for (let j = 0; j < 4; j++) { si.array[a * 4 + j] = A.si[b * 4 + j] + ko; sw.array[a * 4 + j] = A.sw[b * 4 + j]; } }
-    for (const k in this.a) { const q = this.a[k]; q.addUpdateRange(o * q.itemSize, w.nv * q.itemSize); q.needsUpdate = true; } const e = {w, o, ko, nk, m: this.km.subarray(ko * 16, (ko + nk) * 16), lod: 2, wid: false}; e.m.fill(0); this.E.push(e); return e;
+    for (const k in this.a) { const q = this.a[k]; q.addUpdateRange(o * q.itemSize, w.nv * q.itemSize); q.needsUpdate = true; } const e = {P: this, w, o, ko, nk, m: this.km.subarray(ko * 16, (ko + nk) * 16), lod: 2, wid: false}; e.m.fill(0); this.E.push(e); return e;
   }
-  usun(e) { const i = this.E.indexOf(e); if (i < 0) return; this.E.splice(i, 1); this._oddaj(this.wolneW, e.o, e.w.nv); this._oddaj(this.wolneK, e.ko, e.nk); if (e.wid) this.brudne = true; }
+  usun(e) { if (e.P !== this) return e.P.usun(e); const i = this.E.indexOf(e); if (i < 0) return; this.E.splice(i, 1); this._oddaj(this.wolneW, e.o, e.w.nv); this._oddaj(this.wolneK, e.ko, e.nk); if (e.wid) this.brudne = true; }
    
-  ustaw(e, lod, wid, tusz, cien) { if (e.lod === lod && e.wid === wid && e.tusz === tusz && e.cien === cien) return; Object.assign(e, {lod, wid, tusz, cien}); this.brudne = true; }
+  ustaw(e, lod, wid, tusz, cien) { if (e.lod === lod && e.wid === wid && e.tusz === tusz && e.cien === cien) return; Object.assign(e, {lod, wid, tusz, cien}); e.P.brudne = true; }
    
-  zloz(ruch = true) {
+  zloz(ruch = true) { this._zloz(ruch); const d = this.druga; if (d) { d._zloz(ruch); this.stat = {...this.stat0}; for (const k in this.stat) this.stat[k] += d.stat0?.[k] || 0; } }
+  _zloz(ruch) {
     if (ruch) this.sz.boneTexture.needsUpdate = true; if (!this.brudne) return; this.brudne = false; const I = this.wz.A.i, a = this.g.index.array, b = this.g2.index.array; let n = 0, k = 0; const dopisz = (cel, j, od, ile, o) => { for (let i = 0; i < ile; i++) cel[j + i] = I[od + i] + o; return j + ile; };
     for (const e of this.E) if (e.wid) { const [od, ile] = e.w.lod[e.lod]; if (n + ile > I_MAX * .85) continue; n = dopisz(a, n, od, ile, e.o); if (e.tusz && e.w.tusz[e.lod] && k + e.w.tusz[e.lod] < I_MAX) k = dopisz(b, k, od, e.w.tusz[e.lod], e.o); } let c = n; for (const e of this.E) if (e.cien) { const [od, ile] = e.w.lod[2]; if (c + ile < I_MAX) c = dopisz(a, c, od, ile, e.o); }
-    this.zakres = [n, c - n]; this.g.setDrawRange(0, n); this.g2.setDrawRange(0, k); this.g.index.clearUpdateRanges(); this.g2.index.clearUpdateRanges(); if (c) this.g.index.addUpdateRange(0, c); if (k) this.g2.index.addUpdateRange(0, k); this.g.index.needsUpdate = this.g2.index.needsUpdate = true; this.stat = {tr: n / 3, tusz: k / 3, cien: (c - n) / 3}; this.s.visible = c > 0; this.kontur.visible = k > 0;
+    this.zakres = [n, c - n]; this.g.setDrawRange(0, n); this.g2.setDrawRange(0, k); this.g.index.clearUpdateRanges(); this.g2.index.clearUpdateRanges(); if (c) this.g.index.addUpdateRange(0, c); if (k) this.g2.index.addUpdateRange(0, k); this.g.index.needsUpdate = this.g2.index.needsUpdate = true; this.stat = this.stat0 = {tr: n / 3, tusz: k / 3, cien: (c - n) / 3}; this.s.visible = c > 0; this.kontur.visible = k > 0;
   }
   zniszcz() { this.g.dispose(); this.g2.dispose(); this.mat.dispose(); this.s.customDepthMaterial.dispose(); this.kontur.material.dispose(); this.sz.boneTexture.dispose(); }
 }

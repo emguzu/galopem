@@ -2,7 +2,7 @@
  
 import {Model, ton} from '../../postacie/rdzen.js';
 const {sin, cos, PI, max} = Math, R = (p, a, b, k, w, o = {}) => ({p, a, b, k, w, ...o});
-export const NAZWY = ['butelka', 'kopczyk', 'dol', 'skrzynia', 'wieko', 'zloto', 'list', 'kapelusz', 'ziemia'];
+export const NAZWY = ['butelka', 'kopczyk', 'dol', 'skrzynia', 'wieko', 'zloto', 'list', 'kapelusz', 'ziemia', 'pilka'];
 export function stworzRek({kontur = true} = {}) {
   const M = new Model(), K = M.K; M.kosc('korzen', null, [0, 0, 0]); for (const n of NAZWY) if (n !== 'wieko' && n !== 'zloto') M.kosc(n, 'korzen', [0, 0, 0]); M.kosc('wieko', 'skrzynia', [0, .3, -.17]); M.kosc('zloto', 'skrzynia', [0, 0, 0]);
    
@@ -32,6 +32,8 @@ export function stworzRek({kontur = true} = {}) {
     M.kula([-.112, .12, 0], [.012, .03, .03], '#f4efe0', w, {nx: 6, ny: 4}); }
    
   { const w = 'ziemia'; M.kula([0, 0, 0], [.09, .06, .08], '#6b4a30', w, {nx: 6, ny: 4}); }
+   
+  { const w = 'pilka', r = .13; M.kula([0, 0, 0], [r, r, r], '#fbf5e8', w, {nx: 12, ny: 8}); const f = (1 + Math.sqrt(5)) / 2, l = Math.hypot(1, f); for (const [a, b] of [[1, f], [-1, f], [1, -f], [-1, -f]]) for (const p of [[0, a, b], [a, b, 0], [b, 0, a]]) { const q = p.map(v => v / l * r * .8); M.kula(q, [.036, .036, .036], '#2f3a5c', w, {nx: 7, ny: 5}); } }
   M.pkt(0, -.1, 0, [0, 1, 0], '#fff', 'korzen'); const S = M.gotowe({nazwa: 'siwobrody_rekwizyty', kontur: kontur ? .006 : 0, rim: .5, skala: 1.6, cien: false}); S.frustumCulled = false; for (const n of NAZWY) if (n !== 'wieko' && n !== 'zloto') K[n].scale.setScalar(.001);
   return {siatka: S, K, M, trojkaty: M.trojkaty,
     ustaw(n, x, y, z, ry = 0, sk = 1, rx = 0, rz = 0) { const b = K[n]; b.position.set(x, y, z); b.rotation.set(rx, ry, rz, 'YXZ'); b.scale.setScalar(max(.001, sk)); }, schowaj(n) { K[n].scale.setScalar(.001); }, widac: n => K[n].scale.x > .01, zniszcz() { M.zniszcz(); }};

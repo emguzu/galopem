@@ -81,7 +81,7 @@ export const POZY = {
   sadzi(P, t, a) { POZY.kopie(P, t * .7, a); P.b[1] = a.hb * .42; P.f[0][0] = P.f[1][0] = -.3; },
   wrzuca(P, t, a) { POZY.sypie(P, t, a); }};
  
-export const SIEDZACE = new Set(['siedzi', 'czyta', 'drzemie', 'gitara', 'hustawka', 'wiosluje', 'kieruje', 'ciagnie']), WESOLE = new Set(['macha', 'cieszy', 'chlapie', 'leci', 'hustawka', 'opowiada', 'gitara']);
+export const SIEDZACE = new Set(['siedzi', 'czyta', 'drzemie', 'gitara', 'hustawka', 'wiosluje', 'kieruje', 'ciagnie']), WESOLE = new Set(['smieje', 'kopnie', 'macha', 'cieszy', 'chlapie', 'leci', 'hustawka', 'opowiada', 'gitara']);
 
  
 const kroki4 = (F, dl, wys, d = .62, przes = [0, .75, .5, .25]) => { const o = []; for (let i = 0; i < 4; i++) { const f = frac(F + przes[i]); if (f < d) o.push([dl * (.5 - f / d), 0]); else { const q = (f - d) / (1 - d); o.push([dl * (gl(q) - .5), sin(PI * q) * wys]); } } return o; };  
